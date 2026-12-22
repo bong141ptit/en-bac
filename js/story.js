@@ -33,10 +33,10 @@ function buyItem(id) {
 
 /* ---------- Nhân vật và bộ đàm ---------- */
 const CAST = {
-  lam: { n: 'Lam', c: '#8fe3ff', i: 'M4 15c4 1 7-1 9-5 1-3 4-4 6-3l2 1-3 1c0 5-4 9-9 9l-3 3 1-4c-2 0-3-1-3-2z' },
-  seu: { n: 'Bác Sếu', c: '#fff4de', i: 'M3 17c5 1 8-1 9-5V6c0-2 3-3 4-1l5 2-5 1v5c0 4-3 7-7 7l-1 3-1-3c-2 0-3-1-4-3z' },
-  chua: { n: 'Quạ Chúa', c: '#ff6a4a', i: 'M2 9l6 1 3-4 2 3 3-3 1 4 5 2-6 2-2 5-3-3-4 3-1-5z' },
-  trang: { n: 'Quạ Trắng', c: '#c9d2ff', i: 'M2 9l6 1 3-4 2 3 3-3 1 4 5 2-6 2-2 5-3-3-4 3-1-5z' }
+  lam: { n: 'Lam', f: 330, c: '#8fe3ff', i: 'M4 15c4 1 7-1 9-5 1-3 4-4 6-3l2 1-3 1c0 5-4 9-9 9l-3 3 1-4c-2 0-3-1-3-2z' },
+  seu: { n: 'Bác Sếu', f: 165, c: '#fff4de', i: 'M3 17c5 1 8-1 9-5V6c0-2 3-3 4-1l5 2-5 1v5c0 4-3 7-7 7l-1 3-1-3c-2 0-3-1-4-3z' },
+  chua: { n: 'Quạ Chúa', f: 105, c: '#ff6a4a', i: 'M2 9l6 1 3-4 2 3 3-3 1 4 5 2-6 2-2 5-3-3-4 3-1-5z' },
+  trang: { n: 'Quạ Trắng', f: 250, c: '#c9d2ff', i: 'M2 9l6 1 3-4 2 3 3-3 1 4 5 2-6 2-2 5-3-3-4 3-1-5z' }
 };
 const RADIO = { q: [], t: 0 };
 const talk = (who, text) => RADIO.q.push([who, text]);
@@ -48,7 +48,7 @@ function updateRadio(dt) {
   if (!m) { el.hidden = true; return; }
   const c = CAST[m[0]]; el.style.setProperty('--c', c.c);
   $('rI').firstChild.setAttribute('d', c.i); $('rN').textContent = c.n; $('rT').textContent = m[1];
-  el.classList.toggle('low', ents.some(e => e.kind == 'king' || e.kind == 'fort')); el.hidden = false; RADIO.t = Math.max(3.2, 1.6 + m[1].length * .055); SND.play('tick');
+  el.classList.toggle('low', ents.some(e => e.kind == 'king' || e.kind == 'fort')); el.hidden = false; RADIO.t = Math.max(3.2, 1.6 + m[1].length * .055); SND.play('voice', { f: c.f, n: m[1].length });
 }
 
 /* ---------- Lời bộ đàm ngắn theo diễn biến trận đánh, thưa thôi để khỏi ồn ---------- */
@@ -81,7 +81,7 @@ function coach(dt) {
   if (G.free || G.over) return coachOff(); const d = PROG.tips = PROG.tips || {}, p = COACH.p, did = { fl: PL.fl < p.fl, mis: PL.mis < p.mis, sp: PL.sw < p.sp - .5, bst: PL.bk > .6, hg: PL.hg > .9 }; COACH.p = { fl: PL.fl, mis: PL.mis, sp: PL.sw };
   for (const k in did) if (did[k] && !d[k]) { d[k] = 1; G.dirty = true; if (COACH.on && COACH.on.k == k) coachOff(); }
   if (COACH.on) { if ((COACH.t -= dt) < 0) { coachOff(); COACH.cd = 12; } return; } if ((COACH.cd -= dt) > 0) return;
-  const s = TIPS.find(s => !d[s.k] && s.on()); if (s) { COACH.on = s; COACH.t = 6; $(s.b)?.classList.add('hint'); if (s.slow) G.slow = Math.max(G.slow, s.slow); }
+  const s = TIPS.find(s => !d[s.k] && (s.slow || !(RADIO.t > 0)) && s.on()); if (s) { COACH.on = s; COACH.t = 6; $(s.b)?.classList.add('hint'); if (s.slow) G.slow = Math.max(G.slow, s.slow); }
 }
 
 /* ---------- Chiến dịch ---------- */

@@ -55,6 +55,9 @@ const SND = (() => {
     kill: [.05, o => { const r = 523 * 2 ** (Math.min(o.n || 1, 9) / 6); tone({ f: r, d: .12, g: .12, type: 'triangle' }); tone({ f: r * 1.5, d: .4, g: .12, type: 'triangle', t: N() + .06, wet: .5 }); }],
     fly: [.35, o => { hiss({ ...o, d: .9, g: .7, f: 2300, to: 260, type: 'bandpass', q: .8, a: .16 }); tone({ ...o, f: 210, to: 90, d: .8, g: .22, type: 'sawtooth', lp: 900, a: .14 }); }],
     thunder: [.5, o => { hiss({ ...o, d: .25, g: .5, f: 1800, to: 300 }); hiss({ ...o, d: 3.4, g: .9, f: 420, to: 45, a: .12, wet: .9 }); tone({ ...o, f: 70, to: 24, d: 2.2, g: .6, type: 'sine', a: .1 }); }],
+    pull: [.25, () => { for (let i = 0; i < 2; i++) tone({ f: 420, to: 1150, d: .2, g: .14, type: 'triangle', lp: 3200, a: .02, t: N() + i * .24 }); }],
+    // Giọng bộ đàm: chuỗi âm ngắn theo nhịp câu nói, mỗi nhân vật một cao độ, có tiếng rè mở và đóng máy
+    voice: [.4, o => { hiss({ d: .07, g: .1, f: 3200, type: 'bandpass', q: 2 }); let t = N() + .09; const n = Math.min(16, Math.round((o.n || 30) / 4.5)); for (let i = 0; i < n; i++) { const last = i > n - 3, f = o.f * (1 + .22 * Math.sin(i * 1.7 + (o.n || 0)) + (Math.random() - .5) * .16) * (last ? .88 : 1), d = .055 + Math.random() * .045; tone({ t, f, to: f * (Math.random() < .5 ? 1.12 : .9), d, g: .085, type: 'sawtooth', lp: 900 + o.f * 3.2 }); t += d + .012 + (Math.random() < .16 ? .09 : 0); } hiss({ t: t + .03, d: .05, g: .08, f: 2600, type: 'bandpass', q: 2 }); }],
     click: [0, () => tone({ f: 740, to: 1100, d: .07, g: .1, type: 'triangle' })]
   };
   function play(k, o = {}) { if (!ac || ac.state != 'running' || !vol.sfx) return; const [gap, fn] = FXS[k], t = ac.currentTime; if (o.v !== undefined && o.v < .02) return; if (t - (last[k] ?? -9) < gap) return; last[k] = t; fn(o); }
