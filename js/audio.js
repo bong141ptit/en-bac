@@ -45,6 +45,7 @@ const SND = (() => {
     tick: [.05, () => tone({ f: 1250, d: .045, g: .06 })], lock: [.05, () => { tone({ f: 1750, d: .09, g: .09 }); tone({ f: 1750, d: .14, g: .09, t: N() + .11 }); }],
     alarm: [.05, () => { tone({ f: 920, d: .08, g: .13, lp: 3000 }); tone({ f: 700, d: .08, g: .13, lp: 3000, t: N() + .09 }); }],
     splash: [.2, o => hiss({ ...o, d: 1.200, g: .7, f: 1500, to: 300, a: .03, wet: .3 })],
+    drop: [.05, () => [0, 7, 12].forEach((n, i) => tone({ f: 880 * 2 ** (n / 12), d: .16, g: .13, type: 'triangle', t: N() + i * .05, wet: .3 }))],
     lantern: [0, () => [0, 4, 7, 11, 14].forEach((n, i) => tone({ f: 587 * 2 ** (n / 12), d: .9, g: .12, type: 'sine', t: N() + i * .07, wet: .8 }))],
     wave: [0, () => [0, 7, 12].forEach((n, i) => tone({ f: 147 * 2 ** (n / 12), d: .9, g: .2, type: 'sawtooth', lp: 1300, a: .05, t: N() + i * .16, wet: .7 }))],
     win: [0, () => [0, 4, 7, 12, 16, 19].forEach((n, i) => tone({ f: 294 * 2 ** (n / 12), d: 1.400, g: .16, type: 'sawtooth', lp: 2200, a: .02, t: N() + i * .13, wet: .8 }))],
