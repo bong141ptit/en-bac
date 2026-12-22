@@ -26,7 +26,7 @@ function setDay(d, th = 0) {
   U.uDay.value = d; const el = nt ? .3 : lerp(.055, .20, d); U.uSun.value.set(.12, Math.sin(el), -Math.cos(el)).normalize(); sunL.color.setRGB(1, lerp(.55, .78, d), lerp(.32, .60, d)); sunL.color.multiply(new THREE.Color(lerp(S[0], 1, .4), lerp(S[1], 1, .4), lerp(S[2], 1, .4))); if (nt) sunL.color.setRGB(.55, .7, 1); sunL.intensity = lerp(3, 4.2, d) * (1 - S[3] * .45); hemi.intensity = lerp(.9, 1.5, d) + nt * .9;
   U.uDisk.value = 0; const n = pm.fromScene(envSc, .02); U.uDisk.value = 1; if (envRT) envRT.dispose(); envRT = n; scene.environment = n.texture;
 }
-function setHero() { if (PL.mesh) scene.remove(PL.mesh); HE = null; PL.mesh = jetMesh(heroGeo(opt.hero), true); PL.mesh.add(gearMesh(hero())); PL.span = hero().shape.span; scene.add(PL.mesh); applyTrail(); }
+function setHero() { if (PL.mesh) { freeGear(PL.mesh); scene.remove(PL.mesh); } HE = null; PL.mesh = jetMesh(heroGeo(opt.hero), true); PL.mesh.add(gearMesh(hero())); PL.span = hero().shape.span; scene.add(PL.mesh); applyTrail(); }
 function applyQ() { const q = QUAL[opt.q]; cl.detail = q.cl; cl.dirty = true; FX.scale = q.fx; sunL.castShadow = opt.q > 0; resize(); }
 // Điện thoại cầm dọc mà trình duyệt không cho khóa hướng (iPhone): tự xoay khung game 90 độ
 let ROT = false;

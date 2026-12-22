@@ -44,6 +44,8 @@ function loot(best) {
   const r = Math.random(), t = best ? 2 : r < .12 + G.wave * .03 ? 2 : r < .5 ? 1 : 0; let c = ITEMS.filter(i => i.t == t && (BAG.own[i.id] || 0) < 3); if (!c.length) c = ITEMS.filter(i => (BAG.own[i.id] || 0) < 3); if (!c.length) { pay(80); return 'Kho đã đầy, thưởng 80 xu'; } const nw = c.filter(i => !BAG.own[i.id]); if (nw.length && Math.random() < .75) c = nw;
   const it = c[Math.random() * c.length | 0], lv = BAG.own[it.id] = (BAG.own[it.id] || 0) + 1; HE = null; const e = BAG.eq[opt.hero] = { ...fitted() }, au = !e[it.s]; if (au) e[it.s] = it.id; /* vị trí còn trống thì lắp luôn */ saveBag(); const s = it.n + (lv > 1 ? ' lên cấp ' + lv : '') + (au ? ', đã lắp' : ''); (G.loot = G.loot || []).push(s); return 'Nhặt được ' + s;
 }
+// Khối linh kiện dựng riêng cho từng lần lắp, thay máy bay thì phải trả lại bộ nhớ đồ họa
+const freeGear = o => o.traverse(m => { if (m.userData.own) m.geometry.dispose(); });
 // Linh kiện hiện hẳn lên thân máy bay
 function gearMesh(h) {
   const e = fitted(), b = new Build(), g = new THREE.Group(), s = h.shape.span, w = h.shape.w, tz = h.shape.sweep, ty = h.shape.tipY, col = k => { const i = itemOf(e[k]); return i && ['#aaa4b6', '#2fb4d9', '#f5b02e'][i.t]; }; let c;
@@ -53,5 +55,5 @@ function gearMesh(h) {
   if (c = col('arm')) for (const x of [-1, 1]) { for (let i = 0; i < 3; i++) b.at(GEO.box, i % 2 ? '#2a2236' : c, x * .78 * w, .66 - i * .02, -.6 + i * 1.500, 0, 0, -x * .42, .74, .1, 1.300); b.at(GEO.box, c, x * .66, .12, -3.500, 0, x * -.13, -x * 1.250, .5, .09, 1.700); }
   if (c = col('win')) { b.wing([s, ty, tz - .7], [s + .35, ty + 1.500, tz + 1], [s + .35, ty + 1.500, tz + 1.700], [s, ty, tz + 1.200], .13, .05, [[0, .7, c], [.7, 1, '#f6f2fa']]); b.wing([s, ty, tz - .2], [s + .15, ty - .7, tz + .8], [s + .15, ty - .7, tz + 1.200], [s, ty, tz + 1.100], .1, .04, [[0, 1, c]]); }
   if (c = col('cor')) { b.loft([[-.6, .05, .05, .95], [.2, .3, .3, 1.020], [1.800, .3, .28, .95], [2.900, .05, .05, .8]], c, 0, 12); const m = new THREE.Mesh(GEO.sph, MAT.cold); m.scale.set(.15, .15, .3); m.position.set(0, 1.300, .7); g.add(m); }
-  if (b.p.length) { const m = new THREE.Mesh(b.geo(), MAT.body); m.castShadow = true; g.add(m); } return g;
+  if (b.p.length) { const m = new THREE.Mesh(b.geo(), MAT.body); m.castShadow = true; m.userData.own = true; g.add(m); } return g;
 }
