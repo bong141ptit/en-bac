@@ -38,9 +38,11 @@ const FEATS = [
   { id: 'm1', t: 'Giải phóng vịnh', d: 'Hoàn thành 12 nhiệm vụ', v: () => Object.keys(PROG.stars).length, n: 12, c: 500 }, { id: 'm2', t: 'Huyền thoại', d: 'Đủ 36 sao', v: starSum, n: 36, c: 1000 }
 ];
 const featV = f => Math.min(f.n, f.v ? f.v() : (PROG.tot || {})[f.k] || 0), featNew = () => FEATS.some(f => featV(f) >= f.n && !(PROG.feat || {})[f.id]);
+// Tin vui: đang bay thì hiện nhỏ ở mép dưới để khỏi che trận đánh, hết trận thì nằm trong bảng kết quả
+function note(s) { SND.play('lantern'); if (G.mode != 'play') return toast(s); G.note = { s, t: 4 }; (G.notes = G.notes || []).push(s); }
 function countFeat(k, n) {
   const t = PROG.tot = PROG.tot || {}, o = t[k] || 0; t[k] = o + n; G.dirty = true;
-  for (const f of FEATS) if (f.k == k && o < f.n && t[k] >= f.n) { toast('Thành tích mới: ' + f.t); SND.play('lantern'); }
+  for (const f of FEATS) if (f.k == k && o < f.n && t[k] >= f.n) { note('Thành tích mới: ' + f.t); }
 }
 function drawFeats() {
   return '<h3>Thành tích</h3>' + FEATS.map(f => { const v = featV(f), ok = v >= f.n, g = (PROG.feat || {})[f.id]; return { s: g ? 2 : ok ? 0 : 1, h: `<button type="button" class="task" data-f="${f.id}" ${ok && !g ? '' : 'disabled'}><span><b>${f.t}</b><small>${f.d}</small>${g ? '' : `<u style="--p:${v / f.n}"></u>`}</span><em>${g ? 'Đã nhận' : ok ? 'Nhận ' + f.c + ' xu' : vn(v) + '/' + vn(f.n)}</em></button>` }; }).sort((a, b) => a.s - b.s).map(x => x.h).join('');

@@ -36,7 +36,7 @@ function equip(id) { const it = itemOf(id), e = BAG.eq[opt.hero] = { ...fitted()
 // Nhặt đồ: ưu tiên món chưa có, trùng thì nâng cấp (tối đa cấp 3)
 function loot(best) {
   const r = Math.random(), t = best ? 2 : r < .12 + G.wave * .03 ? 2 : r < .5 ? 1 : 0; let c = ITEMS.filter(i => i.t == t && (BAG.own[i.id] || 0) < 3); if (!c.length) c = ITEMS.filter(i => (BAG.own[i.id] || 0) < 3); if (!c.length) { pay(80); return 'Kho đã đầy, thưởng 80 xu'; } const nw = c.filter(i => !BAG.own[i.id]); if (nw.length && Math.random() < .75) c = nw;
-  const it = c[Math.random() * c.length | 0], lv = BAG.own[it.id] = (BAG.own[it.id] || 0) + 1; HE = null; saveBag(); const s = it.n + (lv > 1 ? ' lên cấp ' + lv : ''); (G.loot = G.loot || []).push(s); return 'Nhặt được ' + s;
+  const it = c[Math.random() * c.length | 0], lv = BAG.own[it.id] = (BAG.own[it.id] || 0) + 1; HE = null; const e = BAG.eq[opt.hero] = { ...fitted() }, au = !e[it.s]; if (au) e[it.s] = it.id; /* vị trí còn trống thì lắp luôn */ saveBag(); const s = it.n + (lv > 1 ? ' lên cấp ' + lv : '') + (au ? ', đã lắp' : ''); (G.loot = G.loot || []).push(s); return 'Nhặt được ' + s;
 }
 // Linh kiện hiện hẳn lên thân máy bay
 function gearMesh(h) {

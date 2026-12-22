@@ -194,7 +194,7 @@ function finishMission() {
   const dare = G.mod, first = dare && win && !rollDay().dare; if (dare) { coin = first ? 200 : 30; if (first) PROG.day.dare = true; } else if (st > old) PROG.stars[i] = st; pay(coin); if (win && !dare) { ev('mis'); if (st == 3) ev('star'); }
   const got = win && (!old || Math.random() < .3) ? loot(m.steps.some(s => s.king || s.fort)) : ''; const un = HEROES.filter((_, h) => h >= before && heroOk(h)).map(h => h.name), next = win && !dare && i < MIS.length - 1;
   $('oT').textContent = win ? 'Hoàn thành' : 'Thất bại'; $('oS').innerHTML = win ? starRow(st) : ''; $('oS').hidden = !win; $('oD').textContent = win ? `${clock(MI.t)} so với mốc ${clock(m.par)}, vỏ thấp nhất ${Math.round(MI.low * 100)}%` : why || 'Máy bay đã rơi. Thử đổi chiến cơ hoặc nâng cấp linh kiện.'; if (!win) $('oD').textContent += ' Lượt sau địch bắn nhẹ hơn một chút.';
-  $('oC').textContent = '+' + vn(coin) + ' xu'; $('oL').textContent = [un.length && 'Mở khóa ' + un.join(', '), got].filter(Boolean).join('. '); $('oL').hidden = !$('oL').textContent;
+  $('oC').textContent = '+' + vn(coin) + ' xu'; $('oL').textContent = [un.length && 'Mở khóa ' + un.join(', '), got, ...(G.notes || [])].filter(Boolean).slice(0, 3).join('. '); G.notes = []; $('oL').hidden = !$('oL').textContent;
   $('oQ').hidden = !win; if (win) $('oQ').innerHTML = `<b style="color:${CAST[m.out[0]].c}">${CAST[m.out[0]].n}</b> ${m.out[1]}`;
   $('again').textContent = next ? 'Nhiệm vụ tiếp theo' : 'Bay lại'; $('again').onclick = () => begin(false, null, next ? i + 1 : i, dare); $('revive').hidden = true; $('share').onclick = () => shareCard(win ? st + ' sao' : vn(G.score) + ' điểm', `Nhiệm vụ ${i + 1}: ${m.n}`); $('swap').onclick = () => openHangar({ mi: next ? i + 1 : i, mod: dare }); $('home').textContent = 'Bản đồ'; $('home').onclick = () => { show('menu'); openPage('camp', next ? i + 1 : i); };
   show('over'); if (!win) SND.mood(0);
@@ -236,7 +236,7 @@ function rollDay() {
   let s = 0; for (const c of d) s = (s * 31 + c.charCodeAt(0)) >>> 0; const pool = TASKS.map((_, i) => i), t = []; while (t.length < 3) { s = (s * 1103515245 + 12345) >>> 0; t.push(pool.splice((s >>> 8) % pool.length, 1)[0]); }
   PROG.streak = PROG.last == yd ? Math.min(7, PROG.streak + 1) : 1; PROG.last = d; PROG.day = { d, t, p: {}, got: {}, gift: false }; saveProg(); return PROG.day;
 }
-function ev(k, n = 1) { countFeat(k, n); const d = rollDay(); for (const i of d.t) { const t = TASKS[i]; if (t.k == k && (d.p[k] || 0) < t.n) { d.p[k] = (d.p[k] || 0) + n; if (d.p[k] >= t.n) { toast('Xong nhiệm vụ ngày: ' + t.t); SND.play('lantern'); } G.dirty = true; } } }
+function ev(k, n = 1) { countFeat(k, n); const d = rollDay(); for (const i of d.t) { const t = TASKS[i]; if (t.k == k && (d.p[k] || 0) < t.n) { d.p[k] = (d.p[k] || 0) + n; if (d.p[k] >= t.n) { note('Xong nhiệm vụ ngày: ' + t.t); } G.dirty = true; } } }
 const giftOf = () => 40 + 20 * PROG.streak, dayReady = () => { const d = rollDay(); return !d.gift || d.t.some(i => (d.p[TASKS[i].k] || 0) >= TASKS[i].n && !d.got[i]); };
 function dareRow() { const x = dayDare(); if (!x) return ''; const m = MODS[x.mod], g = PROG.day.dare; return `<button type="button" class="task" id="dare"><span><b>Thử thách: ${m.n}</b><small>${MIS[x.mi].n}. ${m.d}</small></span><em>${g ? 'Chơi lại' : 'Chơi, thưởng 200 xu'}</em></button>`; }
 function drawDay() {
