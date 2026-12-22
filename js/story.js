@@ -184,7 +184,7 @@ function finishMission() {
   $('oT').textContent = win ? 'Hoàn thành' : 'Thất bại'; $('oS').innerHTML = win ? starRow(st) : ''; $('oS').hidden = !win; $('oD').textContent = win ? `${clock(MI.t)} so với mốc ${clock(m.par)}, vỏ thấp nhất ${Math.round(MI.low * 100)}%` : why || 'Máy bay đã rơi. Thử đổi chiến cơ hoặc nâng cấp linh kiện.'; if (!win) $('oD').textContent += ' Lượt sau địch bắn nhẹ hơn một chút.';
   $('oC').textContent = '+' + vn(coin) + ' xu'; $('oL').textContent = [un.length && 'Mở khóa ' + un.join(', '), got].filter(Boolean).join('. '); $('oL').hidden = !$('oL').textContent;
   $('oQ').hidden = !win; if (win) $('oQ').innerHTML = `<b style="color:${CAST[m.out[0]].c}">${CAST[m.out[0]].n}</b> ${m.out[1]}`;
-  $('again').textContent = next ? 'Nhiệm vụ tiếp theo' : 'Bay lại'; $('again').onclick = () => begin(false, null, next ? i + 1 : i); $('revive').hidden = true; $('swap').onclick = () => openHangar({ mi: next ? i + 1 : i }); $('home').textContent = 'Bản đồ'; $('home').onclick = () => { show('menu'); openPage('camp', next ? i + 1 : i); };
+  $('again').textContent = next ? 'Nhiệm vụ tiếp theo' : 'Bay lại'; $('again').onclick = () => begin(false, null, next ? i + 1 : i); $('revive').hidden = true; $('share').onclick = () => shareCard(win ? st + ' sao' : vn(G.score) + ' điểm', `Nhiệm vụ ${i + 1}: ${m.n}`); $('swap').onclick = () => openHangar({ mi: next ? i + 1 : i }); $('home').textContent = 'Bản đồ'; $('home').onclick = () => { show('menu'); openPage('camp', next ? i + 1 : i); };
   show('over'); if (!win) SND.mood(0);
 }
 const starRow = n => [0, 1, 2].map(k => `<svg class="st${k < n ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.300 4.800 1.600 7.200L12 17.800 5.700 21.600l1.600-7.200L2 9.600 9 9z"/></svg>`).join('');
@@ -209,7 +209,7 @@ function offerPerks(then) {
   const at = performance.now(); $('perks').onclick = e => { const b = e.target.closest('button'); if (!b || performance.now() - at < 350) return; takePerk(b.dataset.k); $('perks').onclick = null; show('play'); then(); }; if (!isTouch) $('perk0').focus({ preventScroll: true });
 }
 function takePerk(k) { G.perks[k] = (G.perks[k] || 0) + 1; HE = null; const h = hero(); if (k == 'hp') PL.hp = h.hp; PL.mis = h.mis; SND.play('lantern'); if (k == 'wing') dressWings(); }
-function dressWings() { const n = G.perks.wing || 0; for (const w of PL.wings || []) w.removeFromParent(); PL.wings = []; for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1, m = new THREE.Mesh(GEO.players[opt.hero], MAT.body); m.scale.setScalar(.3); m.position.set(s * (11 + (i >> 1) * 4), 1.5, 5 + (i >> 1) * 4); PL.mesh.add(m); PL.wings.push(m); } }
+function dressWings() { const n = G.perks.wing || 0; for (const w of PL.wings || []) w.removeFromParent(); PL.wings = []; for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1, m = new THREE.Mesh(heroGeo(opt.hero), MAT.body); m.scale.setScalar(.3); m.position.set(s * (11 + (i >> 1) * 4), 1.5, 5 + (i >> 1) * 4); PL.mesh.add(m); PL.wings.push(m); } }
 function updatePerks(dt) { const n = G.perks.wing || 0; if (!n) return; if ((G.wt = (G.wt || 0) - dt) > 0) return; G.wt = 2.4 / n; let b = null, bd = 1600; for (const e of ents) if (alive(e) && !e.dead && !e.shield) { const d = e.pos.distanceTo(PL.pos); if (d < bd && inFront(e, .1)) { bd = d; b = e; } } if (!b) return; const w = PL.wings && PL.wings[Math.random() * PL.wings.length | 0], o = w ? w.getWorldPosition(v3()) : PL.pos.clone(); launch(o, PL.f, b, false, PL.spd + 80, { dmg: 22 + 4 * (G.loop * 6 + G.wave), turn: 3.6 }); }
 function perkKill(e) { const p = G.perks; if (p.leech) PL.hp = Math.min(hero().hp, PL.hp + 6 * p.leech); if (p.chain && !e.par) { const at = e.pos.clone(), n = 45 * p.chain; puff(at.x, at.y, at.z, 0, 0, 0, .6, 20, 300, RING, 4, 2, .8, .8); queue.push({ t: .12, f() { for (const x of ents) if (alive(x) && !x.dead && x.pos.distanceTo(at) < 320 + x.r) damage(x, n); } }); } }
 
@@ -223,16 +223,16 @@ function rollDay() {
   let s = 0; for (const c of d) s = (s * 31 + c.charCodeAt(0)) >>> 0; const pool = TASKS.map((_, i) => i), t = []; while (t.length < 3) { s = (s * 1103515245 + 12345) >>> 0; t.push(pool.splice((s >>> 8) % pool.length, 1)[0]); }
   PROG.streak = PROG.last == yd ? Math.min(7, PROG.streak + 1) : 1; PROG.last = d; PROG.day = { d, t, p: {}, got: {}, gift: false }; saveProg(); return PROG.day;
 }
-function ev(k, n = 1) { const d = rollDay(); for (const i of d.t) { const t = TASKS[i]; if (t.k == k && (d.p[k] || 0) < t.n) { d.p[k] = (d.p[k] || 0) + n; if (d.p[k] >= t.n) { toast('Xong nhiệm vụ ngày: ' + t.t); SND.play('lantern'); } G.dirty = true; } } }
+function ev(k, n = 1) { countFeat(k, n); const d = rollDay(); for (const i of d.t) { const t = TASKS[i]; if (t.k == k && (d.p[k] || 0) < t.n) { d.p[k] = (d.p[k] || 0) + n; if (d.p[k] >= t.n) { toast('Xong nhiệm vụ ngày: ' + t.t); SND.play('lantern'); } G.dirty = true; } } }
 const giftOf = () => 40 + 20 * PROG.streak, dayReady = () => { const d = rollDay(); return !d.gift || d.t.some(i => (d.p[TASKS[i].k] || 0) >= TASKS[i].n && !d.got[i]); };
 function drawDay() {
   const d = rollDay(); $('dayS').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i <= PROG.streak ? 'on' : ''}">${i}</i>`).join('');
-  $('dayL').innerHTML = `<button type="button" class="task" id="gift" ${d.gift ? 'disabled' : ''}><span><b>Điểm danh ngày ${PROG.streak}</b><small>Thưởng tăng dần đến ngày thứ bảy</small></span><em>${d.gift ? 'Đã nhận' : 'Nhận ' + giftOf() + ' xu'}</em></button>` + d.t.map(i => { const t = TASKS[i], p = Math.min(t.n, d.p[t.k] || 0), ok = p >= t.n, g = d.got[i]; return `<button type="button" class="task" id="task${i}" data-i="${i}" ${ok && !g ? '' : 'disabled'}><span><b>${t.t}</b><u style="--p:${p / t.n}"></u></span><em>${g ? 'Đã nhận' : ok ? 'Nhận ' + t.c + ' xu' : p + '/' + t.n}</em></button>`; }).join(''); drawCoin();
+  $('dayL').innerHTML = `<button type="button" class="task" id="gift" ${d.gift ? 'disabled' : ''}><span><b>Điểm danh ngày ${PROG.streak}</b><small>Thưởng tăng dần đến ngày thứ bảy</small></span><em>${d.gift ? 'Đã nhận' : 'Nhận ' + giftOf() + ' xu'}</em></button>` + d.t.map(i => { const t = TASKS[i], p = Math.min(t.n, d.p[t.k] || 0), ok = p >= t.n, g = d.got[i]; return `<button type="button" class="task" id="task${i}" data-i="${i}" ${ok && !g ? '' : 'disabled'}><span><b>${t.t}</b><u style="--p:${p / t.n}"></u></span><em>${g ? 'Đã nhận' : ok ? 'Nhận ' + t.c + ' xu' : p + '/' + t.n}</em></button>`; }).join('') + drawFeats(); drawCoin();
 }
 
 /* ---------- Trang bản đồ chiến dịch và trang mỗi ngày ---------- */
 let page = '', selM = 0;
-function drawCoin() { for (const e of document.querySelectorAll('.coin')) e.textContent = vn(PROG.coin) + ' xu'; $('bDay').classList.toggle('dot', dayReady()); }
+function drawCoin() { for (const e of document.querySelectorAll('.coin')) e.textContent = vn(PROG.coin) + ' xu'; $('bDay').classList.toggle('dot', dayReady() || featNew()); }
 function openPage(p, i) { page = p; $('menu').hidden = !!p; $('camp').hidden = p != 'camp'; $('daily').hidden = p != 'daily'; if (p == 'camp') { selM = i ?? nextMission(); drawCamp(); } if (p == 'daily') drawDay(); if (!p && G.mode == 'menu' && !G.hangar) { drawMenu(); if (!isTouch) $('go').focus({ preventScroll: true }); } }
 function drawCamp() {
   $('cSum').textContent = starSum() + '/' + MIS.length * 3 + ' sao';
@@ -247,6 +247,6 @@ function drawMenu() {
 function bindStory() {
   $('cList').onclick = e => { const b = e.target.closest('button'); if (!b) return; SND.init(); SND.play('click'); selM = +b.dataset.i; drawCamp(); }; $('cGo').onclick = () => { page = ''; openHangar({ mi: selM }); };
   for (const b of document.querySelectorAll('.back')) b.onclick = () => { SND.play('click'); openPage(''); }; $('bDay').onclick = () => { SND.init(); SND.play('click'); openPage('daily'); };
-  $('dayL').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = rollDay(); SND.init(); if (b.id == 'gift') { if (d.gift) return; d.gift = true; pay(giftOf()); } else { const i = +b.dataset.i; if (d.got[i]) return; d.got[i] = true; pay(TASKS[i].c); } SND.play('lantern'); drawDay(); };
+  $('dayL').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = rollDay(); SND.init(); if (b.dataset.f) takeFeat(b.dataset.f); else if (b.id == 'gift') { if (d.gift) return; d.gift = true; pay(giftOf()); } else { const i = +b.dataset.i; if (d.got[i]) return; d.got[i] = true; pay(TASKS[i].c); } SND.play('lantern'); drawDay(); };
   addEventListener('keydown', e => { if (e.code == 'Escape' && page) openPage(''); });
 }

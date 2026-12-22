@@ -1,0 +1,65 @@
+'use strict';
+/* Màu sơn, thành tích, thẻ khoe điểm. Dữ liệu nằm chung trong PROG (localStorage "enbac3d.prog"). */
+
+/* ---------- Màu sơn ---------- */
+// Giữ nguyên id: bản lưu dựa vào chúng. c = [thân, bụng, viền 1, viền 2]; mi: mở bằng cách qua nhiệm vụ
+const PAINTS = [
+  { id: 'goc', n: 'Nguyên bản', d: 'Màu xuất xưởng', cost: 0 },
+  { id: 'sen', n: 'Sen hồng', d: 'Dịu mà vẫn dữ', cost: 200, c: ['#f7c6d0', '#8a4a63', '#e0457b', '#ffe9b8'] },
+  { id: 'bien', n: 'Xanh vịnh', d: 'Màu nước lúc nắng lên', cost: 200, c: ['#2f7fb5', '#17405f', '#ffd25e', '#ffffff'] },
+  { id: 'rung', n: 'Rừng già', d: 'Sơn lính cũ của Bác Sếu', cost: 350, c: ['#5f7346', '#39452b', '#c9b27a', '#e8dfc0'] },
+  { id: 'dem', n: 'Đêm sao', d: 'Thân tím than, viền xanh lạnh', cost: 500, c: ['#2b2348', '#120d22', '#8fe3ff', '#c58bff'] },
+  { id: 'vang', n: 'Vàng ròng', d: 'Dành cho người dư xu', cost: 1200, c: ['#f0b93a', '#9a6412', '#fff2c4', '#d6402a'] },
+  { id: 'qua', n: 'Quạ Chúa', d: 'Chiến lợi phẩm', mi: 7, c: ['#15111d', '#07060b', '#a63cff', '#ffcf5a'] },
+  { id: 'binh', n: 'Bình minh', d: 'Phần thưởng của người giải phóng vịnh', mi: 11, c: ['#ff9a5c', '#a63d4f', '#ffe08a', '#fff4de'] }
+];
+const paintOf = i => PAINTS.find(p => p.id == ((PROG.paint || {})[i] || 'goc')) || PAINTS[0];
+const paintOk = p => p.mi !== undefined ? !!PROG.stars[p.mi] : !p.cost || (PROG.paints || []).includes(p.id);
+const paintGeo = {};
+function heroGeo(i) {
+  const p = paintOf(i); if (!p.c) return GEO.players[i];
+  const k = i + p.id; return paintGeo[k] || (paintGeo[k] = jetGeo({ ...HEROES[i].shape, c: p.c }));
+}
+function drawPaints() {
+  const cur = paintOf(opt.hero);
+  return '<h3>Màu sơn</h3>' + PAINTS.map(p => { const c = p.c || HEROES[opt.hero].shape.c, ok = paintOk(p), on = p == cur; return `<div class="it${ok ? '' : ' no'}" style="--t:var(--cream)"><button type="button" id="pt-${p.id}" aria-pressed="${on}"><s style="background:linear-gradient(120deg,${c[0]} 45%,${c[2]} 45% 65%,${c[3]} 65% 78%,${c[1]} 78%)"></s><span><b>${p.n}</b><small>${p.d}</small></span><em>${ok ? (on ? 'Đang sơn' : 'Sơn') : p.mi !== undefined ? 'Qua nhiệm vụ ' + (p.mi + 1) : 'Mua ' + p.cost}</em></button></div>`; }).join('');
+}
+function takePaint(id) {
+  const p = PAINTS.find(x => x.id == id);
+  if (!paintOk(p)) { if (p.mi !== undefined) { toast('Hoàn thành nhiệm vụ ' + (p.mi + 1) + ' để mở'); return false; } if (PROG.coin < p.cost) { toast('Cần thêm ' + vn(p.cost - PROG.coin) + ' xu'); return false; } (PROG.paints = PROG.paints || []).push(id); pay(-p.cost); }
+  (PROG.paint = PROG.paint || {})[opt.hero] = id; saveProg(); return true;
+}
+
+/* ---------- Thành tích: k = bộ đếm trong PROG.tot, hoặc hàm v ---------- */
+const FEATS = [
+  { id: 'k1', t: 'Tân binh', d: 'Hạ 25 mục tiêu', k: 'kill', n: 25, c: 80 }, { id: 'k2', t: 'Phi công át chủ bài', d: 'Hạ 200 mục tiêu', k: 'kill', n: 200, c: 250 }, { id: 'k3', t: 'Nỗi sợ của Binh đoàn Quạ', d: 'Hạ 1.000 mục tiêu', k: 'kill', n: 1000, c: 800 },
+  { id: 'a1', t: 'Thợ săn Quạ Đỏ', d: 'Hạ 30 Quạ Đỏ', k: 'ace', n: 30, c: 250 }, { id: 'l1', t: 'Người giữ đèn', d: 'Tìm 30 đèn trời', k: 'lamp', n: 30, c: 200 }, { id: 's1', t: 'Tay chơi chiêu', d: 'Tung tuyệt chiêu 50 lần', k: 'spec', n: 50, c: 200 },
+  { id: 'w1', t: 'Bền bỉ', d: 'Tới đợt 7 vô tận', v: () => PROG.bestWave || 0, n: 7, c: 200 }, { id: 'w2', t: 'Không biết mệt', d: 'Tới đợt 15 vô tận', v: () => PROG.bestWave || 0, n: 15, c: 600 },
+  { id: 'm1', t: 'Giải phóng vịnh', d: 'Hoàn thành 12 nhiệm vụ', v: () => Object.keys(PROG.stars).length, n: 12, c: 500 }, { id: 'm2', t: 'Huyền thoại', d: 'Đủ 36 sao', v: starSum, n: 36, c: 1000 }
+];
+const featV = f => Math.min(f.n, f.v ? f.v() : (PROG.tot || {})[f.k] || 0), featNew = () => FEATS.some(f => featV(f) >= f.n && !(PROG.feat || {})[f.id]);
+function countFeat(k, n) {
+  const t = PROG.tot = PROG.tot || {}, o = t[k] || 0; t[k] = o + n; G.dirty = true;
+  for (const f of FEATS) if (f.k == k && o < f.n && t[k] >= f.n) { toast('Thành tích mới: ' + f.t); SND.play('lantern'); }
+}
+function drawFeats() {
+  return '<h3>Thành tích</h3>' + FEATS.map(f => { const v = featV(f), ok = v >= f.n, g = (PROG.feat || {})[f.id]; return { s: g ? 2 : ok ? 0 : 1, h: `<button type="button" class="task" data-f="${f.id}" ${ok && !g ? '' : 'disabled'}><span><b>${f.t}</b><small>${f.d}</small>${g ? '' : `<u style="--p:${v / f.n}"></u>`}</span><em>${g ? 'Đã nhận' : ok ? 'Nhận ' + f.c + ' xu' : vn(v) + '/' + vn(f.n)}</em></button>` }; }).sort((a, b) => a.s - b.s).map(x => x.h).join('');
+}
+function takeFeat(id) { const f = FEATS.find(x => x.id == id), g = PROG.feat = PROG.feat || {}; if (!f || g[id] || featV(f) < f.n) return; g[id] = 1; pay(f.c); }
+
+/* ---------- Khoe kết quả: vẽ một tấm ảnh rồi mở bảng chia sẻ của máy ---------- */
+const HOME = 'https://bong141ptit.github.io/en-bac/';
+async function shareCard(big, small) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1200; c.height = 630; draw();
+  const s = R.domElement, k = Math.max(1200 / s.width, 630 / s.height); x.drawImage(s, 600 - s.width * k / 2, 315 - s.height * k / 2, s.width * k, s.height * k);
+  const g = x.createLinearGradient(0, 0, 900, 0); g.addColorStop(0, 'rgb(44 22 54/.92)'); g.addColorStop(1, 'rgb(44 22 54/0)'); x.fillStyle = g; x.fillRect(0, 0, 1200, 630);
+  const w = (t, y, z, col, f) => { x.font = z + 'px ' + (f || '"Saira Stencil One",Saira,sans-serif'); x.fillStyle = col; x.fillText(t, 64, y, 760); };
+  w('Én Bạc', 150, 92, '#fff4de'); w(big, 330, 120, '#ffd98a'); w(small, 400, 38, '#fff4de', 'Saira,sans-serif'); w('Lái ' + HEROES[opt.hero].name, 455, 34, '#fff4de', 'Saira,sans-serif'); w('Chơi trên trình duyệt: ' + HOME.slice(8, -1), 566, 30, '#ffb08a', 'Saira,sans-serif');
+  if (HG.pics && HG.pics[opt.hero]) { x.beginPath(); x.roundRect ? x.roundRect(800, 340, 350, 222, 28) : x.rect(800, 340, 350, 222); x.clip(); x.drawImage(HG.pics[opt.hero], 800, 340, 350, 222); }
+  const text = `Mình vừa đạt ${big} trong Én Bạc. ${small}. Thử vượt xem: ${HOME}`, blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)), file = new File([blob], 'en-bac.jpg', { type: 'image/jpeg' });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], text }); if (navigator.share) return await navigator.share({ text }); } catch (e) { if (e.name == 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); toast('Đã chép lời khoe, dán vào tin nhắn là xong'); } catch { toast('Trình duyệt này chưa cho chia sẻ'); }
+}
+
+// Trên trang riêng thì lưu game vào máy để chơi được khi mất mạng
+if ('serviceWorker' in navigator && location.origin == new URL(HOME).origin || window.__sw) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
