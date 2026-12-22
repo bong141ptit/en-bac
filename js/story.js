@@ -100,7 +100,7 @@ const MIS = [
   { n: 'Đón Bác Sếu', ch: 2, day: .1, par: 90, b: 'Bác Sếu tự lái chiếc máy bay cũ ra trận. Máy bay già, vỏ mỏng. Bay sát bác.', out: ['seu', 'Tay ta còn nóng. Đi, thầy trò mình lấy lại mặt trời.'], steps: [
     { ally: 'seu', dur: 95, wave: [{ jet: 3 }, { ace: 2 }, { jet: 2, ace: 2 }], g: 'Giữ Bác Sếu', fail: 'Bác Sếu bị bắn hạ', say: [['seu', 'Hai mươi năm rồi ta mới nghe lại tiếng động cơ này.'], ['chua', 'Sếu già. Cuối cùng ông cũng chịu ra mặt.']] }] },
   { n: 'Tổng tấn công', ch: 2, day: .3, par: 150, b: 'Tất cả những gì Binh đoàn Quạ còn lại, trên trời lẫn dưới biển.', out: ['lam', 'Đường tới pháo đài đã trống. Cả vịnh đang nhìn lên trời, Én Bạc.'], steps: [
-    { foe: { ship: 2, jet: 3 }, g: 'Phá vòng ngoài', say: [['lam', 'Vòng ngoài: hai tàu chiến và tốp Quạ hộ tống!']] },
+    { foe: { ship: 2, jet: 2 }, g: 'Phá vòng ngoài', say: [['lam', 'Vòng ngoài: hai tàu chiến và tốp Quạ hộ tống!']] },
     { foe: { bomber: 1, zep: 1, ace: 3 }, g: 'Phá vòng trong', say: [['seu', 'Khí cầu pháo kia chậm nhưng vỏ dày. Đánh từ dưới bụng lên!']] }] },
   { n: 'Pháo đài Màn Đêm', ch: 2, fin: 1, day: .0, par: 240, b: 'Phá bốn động cơ, đánh vào lõi, và trả mặt trời về cho vịnh.', out: ['lam', 'Bình minh rồi, Én Bạc. Bình minh thật rồi.'], steps: [
     { fort: 1, g: 'Phá pháo đài', say: [['lam', 'Nó đây rồi. Bốn động cơ, sáu tháp pháo. Phá động cơ trước!'], ['seu', 'Bay sát bụng nó, pháo khó xoay kịp.']] },
