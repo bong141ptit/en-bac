@@ -35,7 +35,7 @@ const FEATS = [
   { id: 'k1', t: 'Tân binh', d: 'Hạ 25 mục tiêu', k: 'kill', n: 25, c: 80 }, { id: 'k2', t: 'Phi công át chủ bài', d: 'Hạ 200 mục tiêu', k: 'kill', n: 200, c: 250 }, { id: 'k3', t: 'Nỗi sợ của Binh đoàn Quạ', d: 'Hạ 1.000 mục tiêu', k: 'kill', n: 1000, c: 800 },
   { id: 'a1', t: 'Thợ săn Quạ Đỏ', d: 'Hạ 30 Quạ Đỏ', k: 'ace', n: 30, c: 250 }, { id: 'l1', t: 'Người giữ đèn', d: 'Tìm 30 đèn trời', k: 'lamp', n: 30, c: 200 }, { id: 's1', t: 'Tay chơi chiêu', d: 'Tung tuyệt chiêu 50 lần', k: 'spec', n: 50, c: 200 },
   { id: 'w1', t: 'Bền bỉ', d: 'Tới đợt 7 vô tận', v: () => PROG.bestWave || 0, n: 7, c: 200 }, { id: 'w2', t: 'Không biết mệt', d: 'Tới đợt 15 vô tận', v: () => PROG.bestWave || 0, n: 15, c: 600 },
-  { id: 'm1', t: 'Giải phóng vịnh', d: 'Hoàn thành 12 nhiệm vụ', v: () => Object.keys(PROG.stars).length, n: 12, c: 500 }, { id: 'm2', t: 'Huyền thoại', d: 'Đủ 36 sao', v: starSum, n: 36, c: 1000 }
+  { id: 'm1', t: 'Giải phóng vịnh', d: 'Hoàn thành 12 nhiệm vụ', v: () => Object.keys(PROG.stars).length, n: 12, c: 500 }, { id: 'h1', t: 'Cánh thép', d: 'Đủ 12 huy hiệu Khó', v: () => Object.keys(PROG.hard || {}).length, n: 12, c: 1000 }, { id: 'm2', t: 'Huyền thoại', d: 'Đủ 36 sao', v: starSum, n: 36, c: 1000 }
 ];
 const featV = f => Math.min(f.n, f.v ? f.v() : (PROG.tot || {})[f.k] || 0), featNew = () => FEATS.some(f => featV(f) >= f.n && !(PROG.feat || {})[f.id]);
 // Tin vui: đang bay thì hiện nhỏ ở mép dưới để khỏi che trận đánh, hết trận thì nằm trong bảng kết quả

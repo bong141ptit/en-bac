@@ -192,12 +192,19 @@ function finishMission() {
   // Thua nhiều lần cùng một nhiệm vụ thì địch bắn nhẹ dần, thắng thì trở lại như cũ
   PROG.fail = PROG.fail || {}; PROG.fail[i] = win ? 0 : Math.min(3, (PROG.fail[i] || 0) + 1);
   const dare = G.mod, first = dare && win && !rollDay().dare; if (dare) { coin = first ? 200 : 30; if (first) PROG.day.dare = true; } else if (st > old) PROG.stars[i] = st; pay(coin); if (win && !dare) { ev('mis'); if (st == 3) ev('star'); }
+  // Qua nhiệm vụ ở mức Khó thì nhận huy hiệu, mỗi nhiệm vụ một lần
+  const med = win && !dare && opt.diff == 2 && !(PROG.hard || {})[i]; if (med) { (PROG.hard = PROG.hard || {})[i] = 1; coin += 100; pay(100); }
   const got = win && (!old || Math.random() < .3) ? loot(m.steps.some(s => s.king || s.fort)) : ''; const un = HEROES.filter((_, h) => h >= before && heroOk(h)).map(h => h.name), next = win && !dare && i < MIS.length - 1;
   $('oT').textContent = win ? 'Hoàn thành' : 'Thất bại'; $('oS').innerHTML = win ? starRow(st) : ''; $('oS').hidden = !win; $('oD').textContent = win ? `${clock(MI.t)} so với mốc ${clock(m.par)}, vỏ thấp nhất ${Math.round(MI.low * 100)}%` : why || 'Máy bay đã rơi. Thử đổi chiến cơ hoặc nâng cấp linh kiện.'; if (!win) $('oD').textContent += ' Lượt sau địch bắn nhẹ hơn một chút.';
-  $('oC').textContent = '+' + vn(coin) + ' xu'; $('oL').textContent = [un.length && 'Mở khóa ' + un.join(', '), got, ...(G.notes || [])].filter(Boolean).slice(0, 3).join('. '); G.notes = []; $('oL').hidden = !$('oL').textContent;
+  $('oC').textContent = '+' + vn(coin) + ' xu'; $('oL').textContent = [med && 'Nhận huy hiệu Khó', un.length && 'Mở khóa ' + un.join(', '), got, ...(G.notes || [])].filter(Boolean).slice(0, 3).join('. '); G.notes = []; $('oL').hidden = !$('oL').textContent;
   $('oQ').hidden = !win; if (win) $('oQ').innerHTML = `<b style="color:${CAST[m.out[0]].c}">${CAST[m.out[0]].n}</b> ${m.out[1]}`;
-  $('again').textContent = next ? 'Nhiệm vụ tiếp theo' : 'Bay lại'; $('again').onclick = () => begin(false, null, next ? i + 1 : i, dare); $('revive').hidden = true; $('share').onclick = () => shareCard(win ? st + ' sao' : vn(G.score) + ' điểm', `Nhiệm vụ ${i + 1}: ${m.n}`); $('swap').onclick = () => openHangar({ mi: next ? i + 1 : i, mod: dare }); $('home').textContent = 'Bản đồ'; $('home').onclick = () => { show('menu'); openPage('camp', next ? i + 1 : i); };
+  const end = win && !dare && i == MIS.length - 1; $('again').textContent = next ? 'Nhiệm vụ tiếp theo' : end ? 'Bay giữa bình minh' : 'Bay lại'; $('again').onclick = () => end ? epilogue() : begin(false, null, next ? i + 1 : i, dare); $('revive').hidden = true; $('share').onclick = () => shareCard(win ? st + ' sao' : vn(G.score) + ' điểm', `Nhiệm vụ ${i + 1}: ${m.n}`); $('swap').onclick = () => openHangar({ mi: next ? i + 1 : i, mod: dare }); $('home').textContent = 'Bản đồ'; $('home').onclick = () => { show('menu'); openPage('camp', next ? i + 1 : i); };
   show('over'); if (!win) SND.mood(0);
+}
+// Đoạn kết: bay tự do trên vịnh đã yên, ba người nói lời cuối
+function epilogue() {
+  begin(true); setDay(1); G.msgT = 0; say('Bình minh thật', 'Vịnh Đèn Trời, sáng hôm sau', 5);
+  for (const [w, t] of [['lam', 'Ra đa sạch bóng. Lần đầu tiên tôi được tắt còi báo động.'], ['seu', 'Ta từng nghĩ hai chữ Én Bạc đã rơi cùng ta năm ấy.'], ['seu', 'Hóa ra nó chỉ chờ một đôi cánh khác.'], ['lam', 'Cả vịnh đang thả đèn trời. Bay một vòng cho họ xem đi.'], ['chua', 'Én Bạc... Trời còn rộng lắm. Ta sẽ còn quay lại.'], ['lam', 'Hắn vừa phát sóng từ đâu đó trong chế độ Vô tận. Khi nào rảnh thì ghé nhé.']]) talk(w, t);
 }
 const starRow = n => [0, 1, 2].map(k => `<svg class="st${k < n ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.300 4.800 1.600 7.200L12 17.800 5.700 21.600l1.600-7.200L2 9.600 9 9z"/></svg>`).join('');
 
@@ -241,7 +248,7 @@ const giftOf = () => 40 + 20 * PROG.streak, dayReady = () => { const d = rollDay
 function dareRow() { const x = dayDare(); if (!x) return ''; const m = MODS[x.mod], g = PROG.day.dare; return `<button type="button" class="task" id="dare"><span><b>Thử thách: ${m.n}</b><small>${MIS[x.mi].n}. ${m.d}</small></span><em>${g ? 'Chơi lại' : 'Chơi, thưởng 200 xu'}</em></button>`; }
 function drawDay() {
   const d = rollDay(); $('dayS').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i <= PROG.streak ? 'on' : ''}">${i}</i>`).join('');
-  $('dayL').innerHTML = `<button type="button" class="task" id="gift" ${d.gift ? 'disabled' : ''}><span><b>Điểm danh ngày ${PROG.streak}</b><small>Thưởng tăng dần đến ngày thứ bảy</small></span><em>${d.gift ? 'Đã nhận' : 'Nhận ' + giftOf() + ' xu'}</em></button>` + dareRow() + d.t.map(i => { const t = TASKS[i], p = Math.min(t.n, d.p[t.k] || 0), ok = p >= t.n, g = d.got[i]; return `<button type="button" class="task" id="task${i}" data-i="${i}" ${ok && !g ? '' : 'disabled'}><span><b>${t.t}</b><u style="--p:${p / t.n}"></u></span><em>${g ? 'Đã nhận' : ok ? 'Nhận ' + t.c + ' xu' : p + '/' + t.n}</em></button>`; }).join('') + drawFeats(); drawCoin();
+  $('dayL').innerHTML = `<button type="button" class="task" id="gift" ${d.gift ? 'disabled' : ''}><span><b>Điểm danh ngày ${PROG.streak}</b><small>${d.gift ? 'Mai quay lại nhận ' + (40 + 20 * Math.min(7, PROG.streak + 1)) + ' xu' : 'Thưởng tăng dần đến ngày thứ bảy'}</small></span><em>${d.gift ? 'Đã nhận' : 'Nhận ' + giftOf() + ' xu'}</em></button>` + dareRow() + d.t.map(i => { const t = TASKS[i], p = Math.min(t.n, d.p[t.k] || 0), ok = p >= t.n, g = d.got[i]; return `<button type="button" class="task" id="task${i}" data-i="${i}" ${ok && !g ? '' : 'disabled'}><span><b>${t.t}</b><u style="--p:${p / t.n}"></u></span><em>${g ? 'Đã nhận' : ok ? 'Nhận ' + t.c + ' xu' : p + '/' + t.n}</em></button>`; }).join('') + drawFeats(); drawCoin();
 }
 
 /* ---------- Trang bản đồ chiến dịch và trang mỗi ngày ---------- */
@@ -250,8 +257,8 @@ function drawCoin() { for (const e of document.querySelectorAll('.coin')) e.text
 function openPage(p, i) { page = p; $('menu').hidden = !!p; $('camp').hidden = p != 'camp'; $('daily').hidden = p != 'daily'; if (p == 'camp') { selM = i ?? nextMission(); drawCamp(); } if (p == 'daily') drawDay(); if (!p && G.mode == 'menu' && !G.hangar) { drawMenu(); if (!isTouch) $('go').focus({ preventScroll: true }); } }
 function drawCamp() {
   $('cSum').textContent = starSum() + '/' + MIS.length * 3 + ' sao';
-  $('cList').innerHTML = CHAP.map((c, k) => `<h3>${c}</h3><div>` + MIS.map((m, i) => m.ch != k ? '' : `<button type="button" id="mis${i}" data-i="${i}" ${missionOk(i) ? '' : 'disabled'} aria-pressed="${i == selM}"><b>${i + 1}</b><span>${missionOk(i) ? m.n : 'Chưa mở'}</span><i>${starRow(PROG.stars[i] || 0)}</i></button>`).join('') + '</div>').join('');
-  const m = MIS[selM], s = PROG.stars[selM] || 0; $('cN').textContent = m.n; $('cB').textContent = m.b; $('cG').innerHTML = `<li>Hoàn thành nhiệm vụ</li><li>Xong trong ${clock(m.par)}</li><li>Vỏ không xuống dưới 50%</li>`; $('cR').textContent = s ? 'Bay lại: 45 xu, thêm 50 xu mỗi sao mới' : 'Thưởng ' + (110 + selM * 15) + ' xu, 50 xu mỗi sao, 1 linh kiện';
+  $('cList').innerHTML = CHAP.map((c, k) => `<h3>${c}</h3><div>` + MIS.map((m, i) => m.ch != k ? '' : `<button type="button" id="mis${i}" data-i="${i}" ${missionOk(i) ? '' : 'disabled'} aria-pressed="${i == selM}" ${(PROG.hard || {})[i] ? 'class="hard"' : ''}><b>${i + 1}</b><span>${missionOk(i) ? m.n : 'Chưa mở'}</span><i>${starRow(PROG.stars[i] || 0)}</i></button>`).join('') + '</div>').join('');
+  const m = MIS[selM], s = PROG.stars[selM] || 0; $('cN').textContent = m.n; $('cB').textContent = m.b; $('cG').innerHTML = `<li>Hoàn thành nhiệm vụ</li><li>Xong trong ${clock(m.par)}</li><li>Vỏ không xuống dưới 50%</li>`; $('cR').textContent = s ? 'Bay lại: 45 xu, thêm 50 xu mỗi sao mới' + ((PROG.hard || {})[selM] ? '' : '. Mức Khó: huy hiệu và 100 xu') : 'Thưởng ' + (110 + selM * 15) + ' xu, 50 xu mỗi sao, 1 linh kiện';
   $('mis' + selM).scrollIntoView({ block: 'nearest' });
 }
 function drawMenu() {
