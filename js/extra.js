@@ -61,6 +61,7 @@ const FEATS = [
   { id: 'm3', t: 'Kẻ thù cũ, bạn mới', d: 'Hoàn thành chương Tàn quân Quạ', v: () => [12, 13, 14, 15].filter(i => PROG.stars[i]).length, n: 4, c: 600 },
   { id: 'b1', t: 'Kẻ săn trùm', d: 'Hạ trọn năm trùm ở Đấu trùm', v: () => PROG.rush ? PROG.rush.n : 0, n: 5, c: 800 },
   { id: 'r1', t: 'Tay đua vịnh', d: 'Lấy huy chương vàng cả ba đường Đua vòng sáng', v: () => Object.values(PROG.race || {}).filter(r => r.m == 3).length, n: 3, c: 600 },
+  { id: 'p1', t: 'Người gác vịnh', d: 'Bay xong 10 cấp Tuần tra', v: () => ((PROG.patrol || {}).lv || 1) - 1, n: 10, c: 600 }, { id: 'p2', t: 'Mắt thần của vịnh', d: 'Bay xong 25 cấp Tuần tra', v: () => ((PROG.patrol || {}).lv || 1) - 1, n: 25, c: 1500 },
   { id: 'g1', t: 'Săn vàng', d: 'Hạ 10 Quạ Vàng', k: 'gold', n: 10, c: 400 },
   { id: 'x1', t: 'Nhà thám hiểm', d: 'Tìm đủ 6 kỳ quan khi bay ngắm cảnh', v: () => Object.keys(PROG.sight || {}).length, n: 6, c: 300 }
 ];

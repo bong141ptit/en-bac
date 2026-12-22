@@ -169,7 +169,7 @@ function nextStep() {
   MI.c = MI.wi = MI.det = MI.lw = 0; MI.more = false; for (const [w, t] of s.say || []) talk(w, typeof t == 'function' ? t() : t);
   if (MI.k) { PL.hp = Math.min(hero().hp, PL.hp + 30); PL.mis = hero().mis; PL.fl = hero().fl; }
   if (s.day !== undefined) { setDay(s.day, s.th || 0); G.white = .6; } if (MI.rush) say(s.n, s.g, 3.5);
-  if (s.low && !MI.k) PL.pos.y = 170; if (s.rings) layRings(s.rings); if (s.foe) { formation(crowd(s.foe), s.far); if (MI.i > 2) maybeGold(.2); } if (s.ally && !MI.ally) MI.ally = makeAlly(s.ally, s.tough);
+  if (s.low && !MI.k) PL.pos.y = 170; if (s.rings) layRings(s.rings); if (s.foe) { formation(crowd(s.foe), s.far); if (MI.i > 2 || MI.patrol) maybeGold(.2); } if (s.ally && !MI.ally) MI.ally = makeAlly(s.ally, s.tough);
   if (s.king) { SND.mood(2); const p = PL.pos.clone().addScaledVector(PL.f, 2200).setY(clamp(PL.pos.y + 200, 600, 1800)), e = spawn('king', p, PL.f.clone().negate()); e.max = e.hp *= s.king; e.next = .66; MI.king = e; }
   if (s.fort) { SND.mood(2); spawnFort(); } if (s.drag) { SND.mood(2); spawnDragon(s.drag); }
   if (s.twin) { SND.mood(2); [-1, 1].forEach((k, i) => { const e = spawn('king', PL.pos.clone().addScaledVector(PL.f, 2200).addScaledVector(PL.r, k * 420).setY(clamp(PL.pos.y + 150, 600, 1800)), PL.f.clone().negate(), i ? 'twinB' : 'twinA'); e.max = e.hp *= s.twin; e.name = i ? 'Quạ Xám' : 'Quạ Trắng'; }); }
@@ -239,7 +239,7 @@ function missionGoal() {
 }
 function clearMission() { if (!MI) return; clearRace(); dropRings(); if (MI.ally && !MI.ally.gone) scene.remove(MI.ally.m); MI = null; clearRadio(); }
 function finishMission() {
-  if (MI.race) return finishRace(); if (MI.rush) return finishRush();
+  if (MI.race) return finishRace(); if (MI.rush) return finishRush(); if (MI.patrol) return finishPatrol();
   const { m, i, win, why } = MI, fast = MI.t <= m.par, safe = MI.low >= .5, st = win ? 1 + fast + safe : 0, old = PROG.stars[i] || 0, before = HERO_AT.filter((_, h) => heroOk(h)).length;
   let coin = win ? (old ? 45 : 110 + i * 15) + Math.max(0, st - old) * 50 : 0; coin = Math.round((coin + Math.min(120, G.score / 80)) * [.8, 1, 1.3][opt.diff]);
   // Thua nhiều lần cùng một nhiệm vụ thì địch bắn nhẹ dần, thắng thì trở lại như cũ
