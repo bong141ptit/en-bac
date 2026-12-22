@@ -51,6 +51,25 @@ function drawFeats() {
 }
 function takeFeat(id) { const f = FEATS.find(x => x.id == id), g = PROG.feat = PROG.feat || {}; if (!f || g[id] || featV(f) < f.n) return; g[id] = 1; pay(f.c); }
 
+/* ---------- Mã lưu: chuyển tiến trình sang máy hoặc trang khác, vì dữ liệu chỉ nằm trong trình duyệt ---------- */
+const sumOf = t => { let h = 5381; for (const c of t) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
+function saveCode() { saveProg(); const d = {}; for (const k of ['prog', 'bag', 'best', 'cp']) { const v = store.get(k); if (v != null) d[k] = v; } d.hero = opt.hero; const b = btoa(encodeURIComponent(JSON.stringify(d)).replace(/%([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))); return 'ENBAC1.' + sumOf(b) + '.' + b; }
+function readCode(t) { // trả về dữ liệu đã kiểm, hoặc null nếu mã thiếu chữ hay bị sửa
+  try {
+    const [a, h, b] = String(t).replace(/\s+/g, '').split('.'); if (a != 'ENBAC1' || sumOf(b) != h) return null; const d = JSON.parse(decodeURIComponent([...atob(b)].map(c => '%' + c.charCodeAt(0).toString(16).padStart(2, '0')).join(''))), p = d.prog, g = d.bag || {}, int = (v, m) => Math.max(0, Math.min(m, Math.floor(+v) || 0));
+    if (!p || typeof p != 'object' || !p.stars || typeof p.stars != 'object') return null; p.coin = int(p.coin, 1e7); for (const k in p.stars) if (!MIS[k] || !(p.stars[k] = int(p.stars[k], 3))) delete p.stars[k];
+    const own = {}; for (const k in g.own || {}) if (itemOf(k)) own[k] = Math.max(1, int(g.own[k], 3)); return { prog: p, bag: { own: { e1: 1, g1: 1, a1: 1, ...own }, eq: g.eq && typeof g.eq == 'object' ? g.eq : {} }, best: int(d.best, 1e9), cp: d.cp && typeof d.cp == 'object' ? d.cp : null, hero: int(d.hero, HEROES.length - 1) };
+  } catch { return null; }
+}
+const drawSave = () => `<h3>Chuyển tiến trình</h3><p class="sv">Tiến trình nằm trong trình duyệt này. Chép mã rồi dán ở máy khác hoặc trang khác để chơi tiếp.</p><div class="sv"><button type="button" id="svOut" class="sub">Chép mã lưu</button><input id="svIn" type="text" placeholder="Dán mã lưu vào đây" aria-label="Mã lưu" autocomplete="off" spellcheck="false"><button type="button" id="svGo" class="sub">Nạp mã</button></div>`;
+async function copySave() { const c = saveCode(), i = $('svIn'); try { await navigator.clipboard.writeText(c); toast('Đã chép mã lưu'); } catch { i.value = c; i.focus(); i.select(); toast('Mã đang nằm trong ô nhập, chép nó nhé'); } }
+let svSure = '';
+function loadSave() {
+  const t = $('svIn').value, d = readCode(t); if (!d) return toast(t.trim() ? 'Mã lưu chưa đúng, thử chép lại cả đoạn' : 'Dán mã lưu vào ô trước đã');
+  if (svSure != t) { svSure = t; $('svGo').textContent = 'Ghi đè, chắc chưa?'; return toast(`Mã có ${Object.values(d.prog.stars).reduce((a, b) => a + b, 0)} sao, ${vn(d.prog.coin)} xu. Bấm lần nữa để thay tiến trình hiện tại`); }
+  for (const k of ['prog', 'bag', 'best', 'cp']) store.set(k, d[k]); opt.hero = d.hero; saveOpt(); G.dirty = false; location.reload();
+}
+
 /* ---------- Khoe kết quả: vẽ một tấm ảnh rồi mở bảng chia sẻ của máy ---------- */
 const HOME = 'https://bong141ptit.github.io/en-bac/';
 async function shareCard(big, small) {
