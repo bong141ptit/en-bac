@@ -74,6 +74,7 @@ const TIPS = [
   { k: 'mis', b: 'tMis', t: tipT('Đã khóa mục tiêu, bấm Tên lửa', 'Đã khóa mục tiêu, bấm chuột phải'), on: () => PL.lock >= 1 && PL.mis >= 1 },
   { k: 'sp', b: 'tSw', t: tipT('Đầy năng lượng, bấm Chiêu', 'Đầy năng lượng, bấm R tung tuyệt chiêu'), on: () => PL.sw >= 1 && !!PL.tgt },
   { k: 'hg', b: '', t: tipT('Địch ở sau lưng, đẩy cần hết cỡ để cua gắt', 'Địch ở sau lưng, rê chuột hết cỡ để cua gắt'), on: () => foes() > 0 && !ents.some(e => alive(e) && !e.dead && inFront(e, .3)) },
+  { k: 'risk', b: '', t: () => 'Bay sát mặt biển để nạp nhanh Tăng tốc và Chiêu', on: () => PL.boost < .45 && PL.pos.y < 900 && foes() > 0 && starSum() > 2 },
   { k: 'bst', b: 'tBoost', t: tipT('Giữ Tăng tốc để bay nhanh', 'Giữ Shift để bay nhanh'), on: () => MI && MI.rings.length > 0 && MI.t > 5 && PL.boost > .5 }
 ];
 const COACH = { on: null, t: 0, cd: 0, p: {} };
@@ -253,7 +254,7 @@ function finishMission() {
   $('oT').textContent = win ? 'Hoàn thành' : 'Thất bại'; $('oS').innerHTML = win ? starRow(st) : ''; $('oS').hidden = !win; $('oD').textContent = win ? `${clock(MI.t)} so với mốc ${clock(m.par)}, vỏ thấp nhất ${Math.round(MI.low * 100)}%` : why ? why + '.' : 'Máy bay đã rơi. Thử đổi chiến cơ hoặc nâng cấp linh kiện.'; if (!win) $('oD').textContent += ' Lượt sau địch bắn nhẹ hơn một chút.';
   $('oC').textContent = '+' + vn(coin) + ' xu'; $('oL').textContent = [chap && 'Mở chương mới: ' + CHAP[chap.ch], win && !old && !dare && { 5: 'Mở chế độ Tuần tra trong Thử sức', 7: 'Mở chế độ Đấu trùm trong Thử sức' }[i], med && 'Nhận huy hiệu Khó', un.length && 'Mở khóa ' + un.join(', '), got, ...(G.notes || [])].filter(Boolean).slice(0, 3).join('. '); G.notes = []; $('oL').hidden = !$('oL').textContent;
   $('oQ').hidden = !win; if (win) $('oQ').innerHTML = `<b style="color:${CAST[m.out[0]].c}">${CAST[m.out[0]].n}</b> ${m.out[1]}`;
-  const end = win && !dare && m.fin; $('again').textContent = next ? 'Nhiệm vụ tiếp theo' : end ? 'Bay giữa bình minh' : 'Bay lại'; $('again').onclick = () => end ? epilogue(m.ch) : begin(false, null, next ? i + 1 : i, dare); $('revive').hidden = true; $('share').onclick = () => shareCard(win ? st + ' sao' : vn(G.score) + ' điểm', `Nhiệm vụ ${i + 1}: ${m.n}`); $('swap').onclick = () => openHangar({ mi: next ? i + 1 : i, mod: dare }); $('home').textContent = 'Bản đồ'; $('home').onclick = () => { show('menu'); openPage('camp', next || chap ? i + 1 : i); };
+  const end = win && !dare && m.fin; $('again').textContent = next ? 'Nhiệm vụ tiếp' : end ? 'Bay giữa bình minh' : 'Bay lại'; $('again').onclick = () => end ? epilogue(m.ch) : begin(false, null, next ? i + 1 : i, dare); $('revive').hidden = true; $('share').onclick = () => shareCard(win ? st + ' sao' : vn(G.score) + ' điểm', `Nhiệm vụ ${i + 1}: ${m.n}`); $('swap').onclick = () => openHangar({ mi: next ? i + 1 : i, mod: dare }); $('home').textContent = 'Bản đồ'; $('home').onclick = () => { show('menu'); openPage('camp', next || chap ? i + 1 : i); };
   show('over'); if (!win) SND.mood(0); else for (let k = 0; k < st; k++) setTimeout(() => G.mode == 'over' && SND.play('kill', { n: 2 + k * 2 }), 250 + k * 300); // tiếng chuông theo từng ngôi sao
 }
 // Đoạn kết: bay tự do trên vịnh đã yên, ba người nói lời cuối
@@ -291,7 +292,8 @@ function perkKill(e) { const p = G.perks; if (p.leech) PL.hp = Math.min(hero().h
 /* ---------- Nhiệm vụ mỗi ngày ---------- */
 const TASKS = [
   { k: 'kill', n: 20, t: 'Hạ 20 mục tiêu', c: 120 }, { k: 'mis', n: 2, t: 'Hoàn thành 2 nhiệm vụ chiến dịch', c: 120 }, { k: 'wave', n: 5, t: 'Vượt 5 đợt vô tận', c: 140 },
-  { k: 'lamp', n: 5, t: 'Tìm 5 đèn trời', c: 100 }, { k: 'spec', n: 5, t: 'Tung tuyệt chiêu 5 lần', c: 100 }, { k: 'ace', n: 4, t: 'Hạ 4 Quạ Đỏ', c: 140 }, { k: 'perk', n: 4, t: 'Chọn 4 thẻ sức mạnh', c: 100 }
+  { k: 'lamp', n: 5, t: 'Tìm 5 đèn trời', c: 100 }, { k: 'spec', n: 5, t: 'Tung tuyệt chiêu 5 lần', c: 100 }, { k: 'ace', n: 4, t: 'Hạ 4 Quạ Đỏ', c: 140 }, { k: 'perk', n: 4, t: 'Chọn 4 thẻ sức mạnh', c: 100 },
+  { k: 'risk', n: 6, t: 'Bay liều 6 lần', c: 120 }, { k: 'skim', n: 40, t: 'Lướt sát sóng 40 giây', c: 120 }
 ];
 function rollDay() {
   const d = today(); if (PROG.day && PROG.day.d == d) return PROG.day; const y = new Date(); y.setDate(y.getDate() - 1); const yd = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();

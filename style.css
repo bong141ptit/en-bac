@@ -11,7 +11,7 @@ h1,h2,.main,#oS{font-family:"Saira Stencil One",Saira,Impact,sans-serif;font-wei
 #load{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-size:20px;background:linear-gradient(#4a3a78,#d9775c 62%,#ffc27a)}
 #menu{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:clamp(18px,5cqh,56px) clamp(18px,5cqw,72px);width:min(100%,540px);overflow-y:auto}
 #menu h1{font-size:clamp(64px,17cqh,132px);text-shadow:0 4px 0 #a8382c,0 10px 40px rgb(44 22 54/.5)}
-#best{font-weight:700;font-size:18px;text-shadow:0 1px 6px var(--plum)}
+#best{text-wrap:balance;font-weight:700;font-size:18px;text-shadow:0 1px 6px var(--plum)}
 .panel{display:grid;gap:10px;max-width:380px;background:rgb(44 22 54/.8);border-radius:14px;padding:16px}
 .keys{font-size:14px;line-height:1.75}
 kbd{font:700 13px Saira,sans-serif;background:var(--cream);color:var(--plum);border-radius:4px;padding:1px 6px}
