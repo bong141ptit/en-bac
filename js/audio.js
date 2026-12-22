@@ -63,7 +63,7 @@ const SND = (() => {
     if (ac.state != 'running' || document.hidden) { next = Math.max(next, ac.currentTime + .1); return; } if (next < ac.currentTime) next = ac.currentTime + .05;
     const bpm = [76, 126, 140][mood], dt = 60 / bpm / 4;
     while (next < ac.currentTime + .22) {
-      const s = step % 16, bar = step >> 4, B = { t: next, bus: mus }, sec = bar % 16, brk = sec == 12 || sec == 13, fill = sec % 8 == 7 && s >= 10, root = (mood ? (mood == 2 ? 48 : 50) : 50) + [0, -2, -4][key], C = (mood ? CB : CH)[bar % 4];
+      const s = step % 16, bar = step >> 4, B = { t: next, bus: mus }, sec = bar % 16, brk = sec == 12 || sec == 13, fill = sec % 8 == 7 && s >= 10, root = (mood ? (mood == 2 ? 48 : 50) : 50) + [0, -2, -4, 3][key], C = (mood ? CB : CH)[bar % 4];
       if (s == 0) C.forEach((n, i) => { const d = dt * 17; tone({ ...B, f: hz(root + n), d, a: mood ? .15 : .9, g: mood ? .045 : .06, type: 'sawtooth', lp: mood ? 1000 : 700, pan: (i - 1.500) * .4, wet: .6 }); tone({ ...B, f: hz(root + n) * 1.006, d, a: mood ? .15 : 1.200, g: .04, type: 'sawtooth', lp: 620, pan: (1.500 - i) * .4 }); });
       if (!mood) { if (s == 0) tone({ ...B, f: hz(root - 12 + C[0]), d: dt * 15, a: .2, g: .16, type: 'sine' }); if ([0, 3, 6, 8, 11, 14].includes(s) && Math.random() < .72) { pk = clamp(pk + (Math.random() * 5 | 0) - 2, 0, 10); const f = hz(root + 12 + PEN[pk]); tone({ ...B, f: f * 1.012, to: f, d: 1.300, g: .15, type: 'triangle', wet: .7, pan: Math.random() - .5 }); tone({ ...B, f: f * 2, d: .35, g: .045, type: 'sine', wet: .5 }); } }
       else {

@@ -34,9 +34,9 @@ function puffTexture() { // 4 kiểu cụm mây/khói: r = khối sáng tối, a
 }
 
 /* Biến dùng chung cho mọi shader */
-const U = { uSun: { value: v3(0, .1, -1).normalize() }, uDay: { value: .2 }, uT: { value: 0 }, uWave: { value: null }, uPuff: { value: null }, uDisk: { value: 1 }, uTint: { value: v3(1, 1, 1) }, uGrey: { value: 0 } };
+const U = { uSun: { value: v3(0, .1, -1).normalize() }, uDay: { value: .2 }, uT: { value: 0 }, uWave: { value: null }, uPuff: { value: null }, uDisk: { value: 1 }, uTint: { value: v3(1, 1, 1) }, uGrey: { value: 0 }, uNight: { value: 0 } };
 const SKY = `
-uniform vec3 uSun,uTint; uniform float uDay,uGrey;
+uniform vec3 uSun,uTint; uniform float uDay,uGrey,uNight;
 // Sắc trời theo chương: uGrey rút màu về xám xanh, uTint nhuộm màu
 vec3 tone(vec3 c){ return mix(c,vec3(.62,.74,1.)*dot(c,vec3(.3,.59,.11)),uGrey)*uTint; }
 vec3 skyCol(vec3 d){
@@ -81,9 +81,12 @@ function makeSky() {
 void main(){ vec3 v=normalize(d); vec3 c=skyCol(v); float s=max(dot(v,uSun),0.);
  if(v.y>0.){ vec2 p=v.xz/(v.y+.16); vec2 q=p*vec2(.055,.16)+uT*.0006; float a=texture2D(uWave,q).a*.55+texture2D(uWave,q*2.7+.3).a*.3+texture2D(uWave,p*.03).a*.45;
   float k=smoothstep(.62,.98,a)*smoothstep(.02,.22,v.y)*(1.-smoothstep(.55,1.,v.y)*.5); vec3 cc=mix(vec3(.62,.36,.52),vec3(.95,.86,.90),uDay)+vec3(1.1,.42,.16)*pow(s,3.)*.9; c=mix(c,tone(cc),k*.55);
-  float st=pow(texture2D(uWave,v.xz*7.+v.y*3.).a,24.)*(1.-uDay)*smoothstep(.25,.7,v.y)*.0; c+=st; }
+  if(uNight>.5){ // sao trên lưới ô, dải cực quang uốn chậm
+   vec2 g=v.xz/(1.+v.y)*70., i=floor(g), r=fract(sin(vec2(dot(i,vec2(127.1,311.7)),dot(i,vec2(269.5,183.3))))*43758.5); vec2 e=fract(g)-.2-r*.6;
+   float st=smoothstep(.075,.0,length(e))*step(.62,fract(r.x*7.7+r.y*3.1))*(.35+.65*r.y)*(.75+.25*sin(uT*2.+r.x*40.)); c+=vec3(.85,.92,1.2)*st*1.3*smoothstep(.03,.2,v.y)*(1.-k);
+   float w=texture2D(uWave,vec2(p.x*.05+uT*.0011,p.y*.02)).a, y=v.y-.07-w*.3, b=smoothstep(.0,.03,y)*exp(-max(y,0.)*7.)*smoothstep(-.35,.5,abs(v.x)*1.1+w-.45); c+=mix(vec3(.10,.75,.50),vec3(.35,.22,.75),clamp(y*4.,0.,1.))*b*(.5+.5*texture2D(uWave,vec2(p.x*.6+uT*.004,.5)).a)*.55; } }
  else c=mix(c,vec3(.02,.09,.12)+c*.25,smoothstep(0.,-.12,v.y));
- c+=vec3(1.,.72,.42)*(smoothstep(.99935,.9996,s)*22.+pow(s,1500.)*2.)*uDisk*(1.-uGrey*.93); gl_FragColor=vec4(c,1.); }`
+ c+=uNight>.5?vec3(.8,.9,1.1)*(smoothstep(.9986,.9988,s)*(2.1+1.3*texture2D(uWave,v.xy*9.).a)+pow(s,500.)*.35)*uDisk:vec3(1.,.72,.42)*(smoothstep(.99935,.9996,s)*22.+pow(s,1500.)*2.)*uDisk*(1.-uGrey*.93); gl_FragColor=vec4(c,1.); }`
   }));
   m.frustumCulled = false; m.renderOrder = 20; return m; // vẽ sau cùng trong nhóm vật đặc để khỏi tô những chỗ bị che
 }
@@ -100,9 +103,9 @@ void main(){ vec3 e=cameraPosition-w; float l=length(e); vec3 V=e/l; vec2 p=w.xz
  float nv=max(dot(N,V),0.02),F=.02+.98*pow(1.-nv,5.); F*=mix(.62,1.,f1); vec3 R=reflect(-V,N); R.y=abs(R.y)+.01; R=normalize(R);
  float up=max(V.y,0.); vec3 deep=mix(vec3(.010,.045,.085),vec3(.006,.085,.125),uDay),tq=mix(vec3(.05,.15,.19),vec3(.03,.27,.28),uDay);
  vec3 body=mix(deep,tq,clamp(g.b*1.2-.28,0.,1.)*.65+c.b*b.b*.35*f2); body=tone(body)*(.72+.5*up);
- vec3 col=mix(body,skyCol(R),F); float s=max(dot(R,uSun),0.)*(1.-uGrey*.3);
- float rough=mix(260.,46.,1.-f1); col+=vec3(1.4,.66,.28)*(pow(s,rough)*mix(4.,1.1,1.-f1)+pow(s,14.)*.10);
- float sp=smoothstep(.72,.95,a.b*b.b*1.7)*f1; col+=vec3(1.6,.9,.5)*sp*pow(s,6.)*3.*f0;
+ vec3 col=mix(body,skyCol(R),F); float s=max(dot(R,uSun),0.)*(1.-uGrey*.3*(1.-uNight));
+ float rough=mix(260.,46.,1.-f1); col+=mix(vec3(1.4,.66,.28),vec3(.5,.62,.85),uNight)*(pow(s,rough)*mix(4.,1.1,1.-f1)+pow(s,14.)*.10);
+ float sp=smoothstep(.72,.95,a.b*b.b*1.7)*f1; col+=mix(vec3(1.6,.9,.5),vec3(.7,.8,1.),uNight)*sp*pow(s,6.)*3.*f0;
  float foam=smoothstep(.60,.80,b.b*.65+a.b*.4)*smoothstep(.44,.62,c.b)*(f1*.8+f2*.2); col=mix(col,vec3(.75,.62,.60)+vec3(.3,.2,.1)*uDay,foam*.55);
  float cs=smoothstep(.45,.75,texture2D(uWave,p/7400.+.2).b); col*=1.-.22*cs;
  gl_FragColor=vec4(haze(col,-e),1.); }`
