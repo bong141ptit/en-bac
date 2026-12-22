@@ -189,7 +189,7 @@ function updateAlly(dt) {
 }
 function hitAlly(n) { const a = MI && MI.ally; if (!a || a.gone || MI.end) return; a.hp -= n * D().dmg; a.hitT = G.t; if (!a.warn && a.hp < a.max * .4) { a.warn = 1; talk('lam', a.jet ? 'Máy bay ' + a.name + ' đang cháy! Kéo địch ra chỗ khác!' : 'Khí cầu sắp không chịu nổi nữa! Quay lại ngay!'); } }
 function updateMission(dt) {
-  if (MI.rush && updateRush(dt)) return;
+  if (MI.race) return updateRace(dt); if (MI.rush && updateRush(dt)) return;
   MI.t += MI.end ? 0 : dt; MI.low = Math.min(MI.low, PL.hp / hero().hp); updateAlly(dt);
   if (MI.end) { if ((MI.end -= dt) <= 0) finishMission(); return; }
   const s = MI.s; MI.c += dt;
@@ -212,15 +212,16 @@ function endMission(win, why = '') {
   if (MI.end || G.over) return; MI.end = win ? 4.2 : 3; MI.win = win; MI.why = why; clearRadio(); if (win) { SND.mood(0); SND.play('win'); say('Hoàn thành nhiệm vụ', '', 4); if (MI.m.fin) { setDay(1); G.white = .8; } PL.inv = 9; for (const m of missiles) if (m.foe) m.tgt = null; } else { say('Nhiệm vụ thất bại', why, 3); }
 }
 function missionGoal() {
+  if (MI.race) return raceGoal();
   const s = MI.s; if (MI.end || !s) return MI.m.n;
   if (s.rings) return s.g + ' ' + (s.rings - MI.rings.length) + '/' + s.rings + (s.limit ? '  ' + clock(s.limit - MI.c) : '');
   if (s.dur) return s.g + ' ' + clock(s.dur - MI.c);
   if (s.king || s.fort) return s.g; if (s.twin) return s.g + ': còn ' + foes('king');
   return s.g + ': còn ' + foes(s.only) + (s.limit ? '  ' + clock(s.limit - MI.c) : '');
 }
-function clearMission() { if (!MI) return; dropRings(); if (MI.ally && !MI.ally.gone) scene.remove(MI.ally.m); MI = null; clearRadio(); }
+function clearMission() { if (!MI) return; clearRace(); dropRings(); if (MI.ally && !MI.ally.gone) scene.remove(MI.ally.m); MI = null; clearRadio(); }
 function finishMission() {
-  if (MI.rush) return finishRush();
+  if (MI.race) return finishRace(); if (MI.rush) return finishRush();
   const { m, i, win, why } = MI, fast = MI.t <= m.par, safe = MI.low >= .5, st = win ? 1 + fast + safe : 0, old = PROG.stars[i] || 0, before = HERO_AT.filter((_, h) => heroOk(h)).length;
   let coin = win ? (old ? 45 : 110 + i * 15) + Math.max(0, st - old) * 50 : 0; coin = Math.round((coin + Math.min(120, G.score / 80)) * [.8, 1, 1.3][opt.diff]);
   // Thua nhiều lần cùng một nhiệm vụ thì địch bắn nhẹ dần, thắng thì trở lại như cũ
@@ -288,7 +289,7 @@ function drawDay() {
 /* ---------- Trang bản đồ chiến dịch và trang mỗi ngày ---------- */
 let page = '', selM = 0;
 function drawCoin() { for (const e of document.querySelectorAll('.coin')) e.textContent = vn(PROG.coin) + ' xu'; $('bDay').classList.toggle('dot', dayReady() || featNew()); }
-function openPage(p, i) { page = p; $('menu').hidden = !!p; $('camp').hidden = p != 'camp'; $('daily').hidden = p != 'daily'; if (p == 'camp') { selM = i ?? nextMission(); drawCamp(); } if (p == 'daily') drawDay(); if (!p && G.mode == 'menu' && !G.hangar) { drawMenu(); if (!isTouch) $('go').focus({ preventScroll: true }); } }
+function openPage(p, i) { page = p; $('menu').hidden = !!p; $('camp').hidden = p != 'camp'; $('daily').hidden = p != 'daily'; $('modes').hidden = p != 'modes'; if (p == 'modes') drawModes(); if (p == 'camp') { selM = i ?? nextMission(); drawCamp(); } if (p == 'daily') drawDay(); if (!p && G.mode == 'menu' && !G.hangar) { drawMenu(); if (!isTouch) $('go').focus({ preventScroll: true }); } }
 function drawCamp() {
   $('cSum').textContent = starSum() + '/' + MIS.length * 3 + ' sao';
   $('cList').innerHTML = CHAP.map((c, k) => `<h3>${c}</h3><div>` + MIS.map((m, i) => m.ch != k ? '' : `<button type="button" id="mis${i}" data-i="${i}" ${missionOk(i) ? '' : 'disabled'} aria-pressed="${i == selM}" ${(PROG.hard || {})[i] ? 'class="hard"' : ''}><b>${i + 1}</b><span>${missionOk(i) ? m.n : 'Chưa mở'}</span><i>${starRow(PROG.stars[i] || 0)}</i></button>`).join('') + '</div>').join('');
@@ -296,7 +297,6 @@ function drawCamp() {
   $('mis' + selM).scrollIntoView({ block: 'nearest' });
 }
 function drawMenu() {
-  $('rush').classList.toggle('lock', !rushOk());
   const i = nextMission(), n = starSum(), cp = store.get('cp'); $('go').innerHTML = `Chiến dịch<small>${n ? 'Nhiệm vụ ' + (i + 1) + ': ' + MIS[i].n : 'Bay chuyến đầu tiên'}</small>`; const run = cp && (cp.wave || cp.loop); $('endless').textContent = run ? 'Vô tận: tiếp đợt ' + (cp.loop * 6 + cp.wave + 1) : 'Vô tận';
   const b = store.get('best', 0); $('best').textContent = n >= MIS.length * 3 ? 'Phi công huyền thoại của Vịnh Đèn Trời' : b ? `Kỷ lục vô tận ${vn(b)} điểm` : 'Giành lại bình minh trên Vịnh Đèn Trời'; drawCoin();
 }

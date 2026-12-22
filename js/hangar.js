@@ -54,7 +54,7 @@ function hangarPlane() {
 }
 let updHangar = () => {};
 const lockFly = () => { const ok = heroOk(opt.hero), f = $('fly'); f.disabled = !ok; f.textContent = ok ? (G.pend && G.pend.free ? 'Bay ngắm cảnh' : 'Cất cánh') : 'Cần ' + HERO_AT[opt.hero] + ' sao'; };
-function openHangar(pend) { page = ''; $('camp').hidden = $('daily').hidden = true; layout(true);
+function openHangar(pend) { page = ''; $('camp').hidden = $('daily').hidden = $('modes').hidden = true; layout(true);
   if (G.mode != 'menu') show('menu'); G.pend = pend; G.hangar = true; Object.assign(HG, { ya: 2.450, yv: .25, pi: .17, zm: 1, f: -1, go: 0 }); FX.n = 0; FX.sparks = []; FX.debris = []; HG.sc.add(FX.mesh, FX.lines, FX.dm); setDay(.1); HG.sc.environment = scene.environment; post.rayK = .28; HG.key.castShadow = opt.q > 0; HG.snap = true; pops.length = 0; hx.clearRect(0, 0, W, H);
   $('menu').hidden = true; $('hangar').hidden = false; $('hangar').classList.remove('go'); $('fly').textContent = pend.free ? 'Bay ngắm cảnh' : 'Cất cánh'; hangarPlane(); updHangar(); setTab(false); if (!isTouch) $('fly').focus({ preventScroll: true });
 }

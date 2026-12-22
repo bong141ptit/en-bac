@@ -39,7 +39,7 @@
       <button id="go" class="main"></button>
       <button id="endless" class="sub">Vô tận</button>
       <button id="free" class="sub">Bay ngắm cảnh</button>
-      <div class="chips"><span class="coin"></span><button id="rush">Đấu trùm</button><button id="bDay">Hôm nay</button></div>
+      <div class="chips"><span class="coin"></span><button id="bModes">Thử sức</button><button id="bDay">Hôm nay</button></div>
       <p class="keys">Chuột để lái, chuột trái bắn, chuột phải phóng tên lửa đuổi. <kbd>Shift</kbd> tăng tốc, <kbd>F</kbd> bẫy nhiệt, <kbd>Q</kbd> <kbd>E</kbd> lộn vòng, <kbd>R</kbd> tuyệt chiêu, <kbd>V</kbd> toàn màn hình.</p>
     </div>
   </section>
@@ -51,6 +51,10 @@
   <section id="daily" class="page" hidden>
     <div class="ph"><button class="back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg>Quay lại</button><h2>Hôm nay</h2><p><span class="coin"></span></p></div>
     <div id="dBox"><div id="dayS"></div><div id="dayL"></div></div>
+  </section>
+  <section id="modes" class="page" hidden>
+    <div class="ph"><button class="back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg>Quay lại</button><h2>Thử sức</h2><p><span class="coin"></span></p></div>
+    <div class="box"><div id="modeL"></div></div>
   </section>
   <section id="perk" class="ov" hidden><h2 id="perkT"></h2><p>Chọn một thẻ sức mạnh cho lượt này</p><div id="perks"></div></section>
   <div id="radio" hidden role="status"><svg viewBox="0 0 24 24" id="rI"><path d=""/></svg><p><b id="rN"></b><span id="rT"></span></p></div>
@@ -111,7 +115,7 @@
 <script src="js/pad.js"></script>
 <script src="js/photo.js"></script>
 <script src="js/drops.js"></script>
-<script src="js/boss.js"></script><script src="js/rush.js"></script>
+<script src="js/boss.js"></script><script src="js/rush.js"></script><script src="js/race.js"></script>
 <script src="js/hangar.js"></script>
 <script src="js/game.js"></script>
 </body>

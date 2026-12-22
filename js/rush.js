@@ -30,7 +30,10 @@ function finishRush() {
   $('oT').textContent = MI.win ? 'Hạ trọn năm trùm' : best && old ? 'Kỷ lục mới' : 'Rơi máy bay'; $('oS').hidden = false; $('oS').textContent = MI.win ? clock(t) : n + '/' + N;
   $('oD').textContent = (MI.win ? 'Kỷ lục: ' : `Gục trước ${MI.s ? MI.s.n : 'trùm'}. Kỷ lục: `) + (PROG.rush ? rushText(PROG.rush) : 'chưa có') + '.'; $('oC').textContent = '+' + vn(coin) + ' xu'; $('oQ').hidden = true;
   $('oL').textContent = [got, ...(G.notes || [])].filter(Boolean).slice(0, 3).join('. '); G.notes = []; $('oL').hidden = !$('oL').textContent; $('revive').hidden = true;
-  $('again').textContent = 'Đấu lại'; $('again').onclick = () => begin(false, null, 'rush'); $('swap').onclick = () => openHangar({ mi: 'rush' }); $('share').onclick = () => shareCard(MI && MI.win || n == N ? clock(t) : n + '/' + N + ' trùm', 'Chế độ Đấu trùm'); $('home').textContent = 'Về sân bay'; $('home').onclick = () => show('menu');
+  $('again').textContent = 'Đấu lại'; $('again').onclick = () => begin(false, null, 'rush'); $('swap').onclick = () => openHangar({ mi: 'rush' }); $('share').onclick = () => shareCard(MI && MI.win || n == N ? clock(t) : n + '/' + N + ' trùm', 'Chế độ Đấu trùm'); $('home').textContent = 'Về Thử sức'; $('home').onclick = () => { show('menu'); openPage('modes'); };
   show('over'); SND.mood(0);
 }
-function bindRush() { $('rush').onclick = () => { SND.init(); SND.play('click'); if (!rushOk()) return toast('Qua nhiệm vụ 8 để mở Đấu trùm'); if (PROG.rush) toast('Kỷ lục: ' + rushText(PROG.rush)); openHangar({ mi: 'rush' }); }; }
+function bindRush() {
+  $('bModes').onclick = () => { SND.init(); SND.play('click'); openPage('modes'); };
+  $('modeL').onclick = e => { const b = e.target.closest('button'); if (!b) return; SND.init(); SND.play('click'); if (b.dataset.go == 'rush' && !rushOk()) return toast('Qua nhiệm vụ 8 để mở Đấu trùm'); openHangar({ mi: b.dataset.go }); };
+}
