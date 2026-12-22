@@ -102,7 +102,7 @@ input[type=range]{accent-color:var(--coral);width:100%;height:30px}input[type=ch
 #pause:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:2px 28px;justify-content:center;align-content:safe center;padding:12px 66px}#pause>*{max-width:none}#pause h2{font-size:30px;text-align:left}#pause .main{min-height:46px;font-size:22px}#pause>p{display:none}#pause .seg{align-self:center}
 #over h2{font-size:34px}#oS{font-size:44px}#over{gap:7px}#over .main{min-height:48px}}
 /* Trong buồng chứa, góc phải là bảng thông số nên nút toàn màn hình nằm cạnh nút quay lại */
-#app:has(#hangar:not([hidden])) #bFull{right:auto;left:150px}@container (max-width:560px){#app:has(#hangar:not([hidden])) #bFull{left:116px}}#tip{margin-left:58px}
+#app:has(#hangar:not([hidden])) #bFull{right:auto;left:150px}@container (max-width:560px){#app:has(#hangar:not([hidden])) #bFull{left:142px}}#tip{margin-left:58px}
 @container (orientation:portrait) and (max-height:700px){.ov label{min-height:36px}#pause{gap:6px;padding-top:10px;padding-bottom:10px}#pause h2{font-size:34px}}
 /* Màn rất thấp: trình duyệt điện thoại còn thanh địa chỉ, hoặc game nằm trong khung của trang khác */
 @container (orientation:portrait) and (max-height:620px){#menu{padding:12px 16px;gap:8px}#menu h1{font-size:min(20cqw,17cqh)}#best{font-size:15px}.panel{padding:10px;gap:7px}#pickHero canvas{width:72px;height:48px}.panel .main{min-height:50px}.panel .sub{min-height:44px}
@@ -153,3 +153,7 @@ p.sv{font-size:15px;line-height:1.35}div.sv{display:grid;grid-template-columns:a
 #items #allBest{background:rgb(255 211 94/.2);box-shadow:inset 0 0 0 1px var(--butter)}
 @keyframes starIn{0%{transform:scale(0) rotate(-50deg)}65%{transform:scale(1.35) rotate(8deg)}100%{transform:none}}
 @media (prefers-reduced-motion:no-preference){#over:not([hidden]) #oS .st.on{animation:starIn .45s cubic-bezier(.3,.8,.4,1) backwards}#oS .st:nth-child(1){animation-delay:.15s!important}#oS .st:nth-child(2){animation-delay:.45s!important}#oS .st:nth-child(3){animation-delay:.75s!important}}
+
+#cxN{display:none;color:var(--gold,#ffd98a);font-weight:700;margin:0}#hangar.codex .tabs,#hangar.codex #stats,#hangar.codex #bag,#hangar.codex #fly,#hangar.codex #strip,#hangar.codex #spots{display:none!important}#hangar.codex #cxN,#hangar.codex #hInfo{display:block!important}
+#hangar.codex .spec{justify-content:flex-start}#hangar.codex .sp{margin-top:auto;display:flex!important}
+#hangar.codex #hSpD{display:block!important}

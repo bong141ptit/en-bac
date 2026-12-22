@@ -68,5 +68,6 @@ function drawModes() {
   const R = PROG.race || {}, row = (id, t, d, e, off) => `<button type="button" class="task${off ? ' off' : ''}" data-go="${id}"><span><b>${t}</b><small>${d}</small></span><em>${e}</em></button>`;
   $('modeL').innerHTML = row('rush', 'Đấu trùm', rushOk() ? (PROG.rush ? 'Kỷ lục: ' + rushText(PROG.rush) : 'Năm trùm nối tiếp, giữa hai trận chọn một thẻ sức mạnh') : 'Qua nhiệm vụ 8 để mở', rushOk() ? 'Chơi' : 'Chưa mở', !rushOk()) + '<h3>Đua vòng sáng</h3>' +
     RACES.map(r => { const b = R[r.id]; return row('race:' + r.id, r.n + (b && b.m ? `<i class="md" style="--c:${MCOL[b.m]}" title="Huy chương ${MEDAL[b.m]}"></i>` : ''), b ? `Kỷ lục ${secs(b.t)}. ${b.m < 3 ? 'Huy chương ' + MEDAL[b.m + 1] + ': ' + secs([r.bronze, r.silver, r.gold][b.m]) : 'Bay lại để phá bóng ma của mình'}` : r.d + '. Vàng: ' + secs(r.gold), b ? 'Đua lại' : 'Đua'); }).join('');
+  $('modeL').innerHTML += '<h3>Sổ tay</h3>' + row('codex', 'Sổ tay kẻ địch', 'Xoay ngắm từng loại Quạ trong buồng chứa, kèm mẹo đánh', CODEX.filter(codexOk).length + '/' + CODEX.length);
   drawCoin();
 }
