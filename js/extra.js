@@ -31,6 +31,27 @@ function takePaint(id) {
   (PROG.paint = PROG.paint || {})[opt.hero] = id; saveProg(); return true;
 }
 
+/* ---------- Vệt cánh và lửa động cơ: c = màu vệt, f = màu lửa; r: đổi màu theo thời gian ---------- */
+const TRAILS = [
+  { id: 'may', n: 'Hơi nước', d: 'Vệt trắng tự nhiên', cost: 0, c: [1, .95, .9], f: [1.2, 2.6, 6] },
+  { id: 'lua', n: 'Đuôi lửa', d: 'Đỏ cam như than hồng', cost: 800, c: [2.2, .26, .05], f: [6, 1.1, .2] },
+  { id: 'luc', n: 'Lân tinh', d: 'Xanh lục như đom đóm vịnh', cost: 800, c: [.35, 1.9, .75], f: [.9, 5.4, 1.8] },
+  { id: 'tim', n: 'Tử điện', d: 'Tím sáng, hợp trời đêm', cost: 1500, c: [1.35, .5, 2.5], f: [3.4, 1.1, 6.4] },
+  { id: 'kim', n: 'Kim tuyến', d: 'Vàng óng, thấy từ xa', cost: 2500, c: [2.3, 1.6, .4], f: [5.6, 3.5, .8] },
+  { id: 'cau', n: 'Cầu vồng', d: 'Đổi màu liên tục', cost: 5000, c: [2, 1.2, 2], f: [4, 3, 5], r: 1 }
+];
+const trailOk = t => !t.cost || (PROG.trails || []).includes(t.id), trailOf = () => { const t = TRAILS.find(x => x.id == PROG.trail); return t && trailOk(t) ? t : TRAILS[0]; };
+function applyTrail() { const t = trailOf(); U.uTr.value.set(...t.c, t == TRAILS[0] ? 0 : t.r ? 2 : 1); MAT.flame.uniforms.uC.value.setRGB(...t.f); }
+function tickTrail() { if (U.uTr.value.w < 2) return; const h = U.uT.value * .35, c = k => .5 + .5 * Math.cos(6.2832 * (h + k)); MAT.flame.uniforms.uC.value.setRGB(1 + c(0) * 5, 1 + c(.33) * 4, 1 + c(.67) * 5); }
+function drawTrails() {
+  const cur = trailOf(), css = c => { const m = Math.max(...c); return `rgb(${c.map(v => Math.round(255 * Math.pow(v / m, .6))).join(' ')})`; };
+  return '<h3>Vệt cánh và lửa động cơ</h3>' + TRAILS.map(t => { const ok = trailOk(t), on = t == cur; return `<div class="it${ok ? '' : ' no'}" style="--t:var(--cream)"><button type="button" id="tr-${t.id}" aria-pressed="${on}"><s style="background:${t.r ? 'linear-gradient(120deg,#ff5a5a,#ffd35a,#5aff8c,#5ac8ff,#b45aff)' : `linear-gradient(120deg,${css(t.c)} 40%,${css(t.f)})`}"></s><span><b>${t.n}</b><small>${t.d}</small></span><em>${ok ? (on ? 'Đang dùng' : 'Dùng') : 'Mua ' + vn(t.cost)}</em></button></div>`; }).join('');
+}
+function takeTrail(id) {
+  const t = TRAILS.find(x => x.id == id); if (!trailOk(t)) { if (PROG.coin < t.cost) { toast('Cần thêm ' + vn(t.cost - PROG.coin) + ' xu'); return false; } (PROG.trails = PROG.trails || []).push(id); pay(-t.cost); }
+  PROG.trail = id; saveProg(); applyTrail(); return true;
+}
+
 /* ---------- Thành tích: k = bộ đếm trong PROG.tot, hoặc hàm v ---------- */
 const FEATS = [
   { id: 'k1', t: 'Tân binh', d: 'Hạ 25 mục tiêu', k: 'kill', n: 25, c: 80 }, { id: 'k2', t: 'Phi công át chủ bài', d: 'Hạ 200 mục tiêu', k: 'kill', n: 200, c: 250 }, { id: 'k3', t: 'Nỗi sợ của Binh đoàn Quạ', d: 'Hạ 1.000 mục tiêu', k: 'kill', n: 1000, c: 800 },

@@ -63,13 +63,15 @@ function updateFx(dt, cam) {
 function flushStreaks() { FX.sl.forEach(a => a.needsUpdate = true); FX.lines.geometry.instanceCount = FX.sn; FX.sn = 0; }
 
 /* Dải hơi nước đầu cánh */
-let ribMat;
+let ribMat, ribOwn;
 class Ribbon {
-  constructor(scene, n = 60, w = .3, step = 6, col = [1, .93, .9]) {
+  constructor(scene, n = 60, w = .3, step = 6, own = false) {
     this.n = n; this.w = w; this.step = step; this.P = []; this.g = new THREE.BufferGeometry(); this.a = new THREE.BufferAttribute(new Float32Array(n * 6), 3); this.t = new THREE.BufferAttribute(new Float32Array(n * 6), 3); this.b = new THREE.BufferAttribute(new Float32Array(n * 6), 3); const I = []; for (let i = 0; i < n - 1; i++) { const k = i * 2; I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
     this.g.setAttribute('position', this.a); this.g.setAttribute('tn', this.t); this.g.setAttribute('sd', this.b); this.g.setIndex(I);
     ribMat = ribMat || shader({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'attribute vec3 tn,sd; varying vec3 v; void main(){ vec3 e=cameraPosition-position; vec3 p=position+normalize(cross(tn,e)+1e-5)*sd.x*max(sd.z,length(e)*.0007); v=vec3(sd.x,sd.y,length(e)); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }', fragmentShader: `varying vec3 v;${SKY} void main(){ gl_FragColor=vec4(mix(vec3(.95,.62,.52),vec3(1.05,.95,.88),uDay)*1.15,(1.-v.x*v.x)*v.y*smoothstep(1.,8.,v.z)); }` });
-    this.m = new THREE.Mesh(this.g, ribMat); this.m.frustumCulled = false; this.m.renderOrder = 6; this.sc = scene; scene.add(this.m);
+    // Vệt của người chơi: màu mua trong buồng chứa, w = 2 là cầu vồng chạy dọc vệt
+    if (own && !ribOwn) { ribOwn = ribMat.clone(); ribOwn.uniforms = ribMat.uniforms; ribOwn.fragmentShader = `varying vec3 v; uniform vec4 uTr; uniform float uT;${SKY} void main(){ vec3 c=mix(vec3(.95,.62,.52),vec3(1.05,.95,.88),uDay)*1.15; if(uTr.w>1.5) c=.35+1.7*(.5+.5*cos(6.2832*(v.y*5.+uT*.35+vec3(0.,.33,.67)))); else if(uTr.w>.5) c=uTr.rgb; gl_FragColor=vec4(c,(1.-v.x*v.x)*(uTr.w>.5?min(1.,v.y*1.5+.12*step(.001,v.y)):v.y)*smoothstep(1.,8.,v.z)); }`; }
+    this.m = new THREE.Mesh(this.g, own ? ribOwn : ribMat); this.m.frustumCulled = false; this.m.renderOrder = 6; this.sc = scene; scene.add(this.m);
   }
   push(p, k) { const P = this.P, l = P[1]; if (!l || l.p.distanceToSquared(p) > this.step ** 2) { P.unshift({ p: p.clone(), k }); if (P.length > this.n) P.pop(); } else { P[0].p.copy(p); P[0].k = k; }
     const L = P.length, A = this.a.array, T = this.t.array, B = this.b.array; for (let i = 0; i < this.n; i++) { const q = P[Math.min(i, L - 1)], a = P[Math.max(0, Math.min(i, L - 1) - 1)].p, b = P[Math.min(i + 1, L - 1)].p, f = 1 - i / (this.n - 1); for (let s = 0; s < 2; s++) { const k3 = (i * 2 + s) * 3; A[k3] = q.p.x; A[k3 + 1] = q.p.y; A[k3 + 2] = q.p.z; T[k3] = a.x - b.x; T[k3 + 1] = a.y - b.y; T[k3 + 2] = a.z - b.z; B[k3] = s * 2 - 1; B[k3 + 1] = q.k * f; B[k3 + 2] = this.w * (1 + (1 - f) * 3); } } this.a.needsUpdate = this.t.needsUpdate = this.b.needsUpdate = true; }

@@ -34,7 +34,7 @@ function puffTexture() { // 4 kiểu cụm mây/khói: r = khối sáng tối, a
 }
 
 /* Biến dùng chung cho mọi shader */
-const U = { uSun: { value: v3(0, .1, -1).normalize() }, uDay: { value: .2 }, uT: { value: 0 }, uWave: { value: null }, uPuff: { value: null }, uDisk: { value: 1 }, uTint: { value: v3(1, 1, 1) }, uGrey: { value: 0 }, uNight: { value: 0 } };
+const U = { uSun: { value: v3(0, .1, -1).normalize() }, uDay: { value: .2 }, uT: { value: 0 }, uWave: { value: null }, uPuff: { value: null }, uDisk: { value: 1 }, uTint: { value: v3(1, 1, 1) }, uGrey: { value: 0 }, uNight: { value: 0 }, uTr: { value: new THREE.Vector4(1, 1, 1, 0) } };
 const SKY = `
 uniform vec3 uSun,uTint; uniform float uDay,uGrey,uNight;
 // Sắc trời theo chương: uGrey rút màu về xám xanh, uTint nhuộm màu

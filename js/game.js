@@ -17,7 +17,7 @@ function init() {
   sky = makeSky(); sea = makeSea(); scene.add(sky, sea); makeIslands(scene); makeClouds(scene); initModels(); makeFx(scene); makeDecor(); post = makePost(R);
   sunL = new THREE.DirectionalLight('#ffc08a', 3.4); sunL.castShadow = true; sunL.shadow.mapSize.set(1024, 1024); Object.assign(sunL.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 90 }); sunL.shadow.bias = -.002; sunL.shadow.normalBias = .05;
   hemi = new THREE.HemisphereLight('#a9a2d8', '#2b4a58', 1.1); scene.add(sunL, sunL.target, hemi); pm = new THREE.PMREMGenerator(R); envSc = new THREE.Scene(); envSc.add(makeSky()); setDay(.3);
-  for (let i = 0; i < 2; i++) PL.rib.push(new Ribbon(scene, 70, .16, 5)); setHero(); applyQ(); hx = $('hud').getContext('2d');
+  for (let i = 0; i < 2; i++) PL.rib.push(new Ribbon(scene, 70, .16, 5, true)); setHero(); applyQ(); hx = $('hud').getContext('2d');
 }
 // Ba kiểu trời: 0 bình minh, 1 biển lửa (đỏ, tàn lửa bay), 2 dông bão (xám, mưa, chớp)
 const SKIES = [[1, 1, 1, 0], [1.16, .74, .6, 0], [.44, .48, .64, .76], [.29, .38, .64, .86], [.82, 1.12, .98, .12]]; // bình minh, biển lửa, dông bão, đêm trăng
@@ -26,7 +26,7 @@ function setDay(d, th = 0) {
   U.uDay.value = d; const el = nt ? .3 : lerp(.055, .20, d); U.uSun.value.set(.12, Math.sin(el), -Math.cos(el)).normalize(); sunL.color.setRGB(1, lerp(.55, .78, d), lerp(.32, .60, d)); sunL.color.multiply(new THREE.Color(lerp(S[0], 1, .4), lerp(S[1], 1, .4), lerp(S[2], 1, .4))); if (nt) sunL.color.setRGB(.55, .7, 1); sunL.intensity = lerp(3, 4.2, d) * (1 - S[3] * .45); hemi.intensity = lerp(.9, 1.5, d) + nt * .9;
   U.uDisk.value = 0; const n = pm.fromScene(envSc, .02); U.uDisk.value = 1; if (envRT) envRT.dispose(); envRT = n; scene.environment = n.texture;
 }
-function setHero() { if (PL.mesh) scene.remove(PL.mesh); HE = null; PL.mesh = jetMesh(heroGeo(opt.hero), true); PL.mesh.add(gearMesh(hero())); PL.span = hero().shape.span; scene.add(PL.mesh); }
+function setHero() { if (PL.mesh) scene.remove(PL.mesh); HE = null; PL.mesh = jetMesh(heroGeo(opt.hero), true); PL.mesh.add(gearMesh(hero())); PL.span = hero().shape.span; scene.add(PL.mesh); applyTrail(); }
 function applyQ() { const q = QUAL[opt.q]; cl.detail = q.cl; cl.dirty = true; FX.scale = q.fx; sunL.castShadow = opt.q > 0; resize(); }
 // Điện thoại cầm dọc mà trình duyệt không cho khóa hướng (iPhone): tự xoay khung game 90 độ
 let ROT = false;
@@ -388,7 +388,7 @@ function updateWeather(dt) {
 /* ---------- Vòng lặp ---------- */
 function tick(real) {
   if (G.hangar) return tickHangar(real); if (PH.on) return photoCam();
-  G.slow = Math.max(0, G.slow - real); const dt = real * (G.slow > 0 ? .35 : 1); if (G.mode != 'pause' && G.mode != 'perk') { G.t += dt; U.uT.value = G.t;
+  G.slow = Math.max(0, G.slow - real); const dt = real * (G.slow > 0 ? .35 : 1); if (G.mode != 'pause' && G.mode != 'perk') { G.t += dt; U.uT.value = G.t; tickTrail();
     if (G.mode != 'over') updatePlayer(dt); if (G.mode == 'play' && !G.over) updateSpecial(dt); if (G.mode == 'play') { queue = queue.filter(q => (q.t -= dt) > 0 || (q.f(), false)); updateEnts(dt); updateDrops(dt); updateRadio(dt); coach(dt); updatePull(dt); director(dt); if (G.mode == 'play') updatePerks(dt); if (G.comboT > 0 && (G.comboT -= dt) <= 0) G.combo = 0; } if (G.mode == 'play' || G.mode == 'over') updateShots(dt); updateDecor(dt); updateCam(real); updateIslands(PL.pos); cullIslands(cam); updateWeather(dt); updateFx(dt, cam); updateClouds(cam, PL.pos); flushStreaks(); }
   sunL.position.copy(PL.pos).addScaledVector(U.uSun.value, 40); sunL.target.position.copy(PL.pos); G.hurt = Math.max(0, G.hurt - real * 1.800); G.white = Math.max(0, G.white - real * .8);
   const c = post.comp; G.hz = lerp(G.hz || 0, cl.density * .62, 1 - Math.exp(-5 * real)); c.hz.value = G.hz; const az = clamp(cam.getWorldDirection(T1).dot(U.uSun.value) * .5 + .5, 0, 1), d = U.uDay.value; c.hc.value.setRGB(lerp(.5, .95, az), lerp(.40, .56, az) + d * .1, lerp(.58, .42, az) + d * .14); if (G.sky == 3) c.hc.value.multiplyScalar(.3).b *= 1.7; c.hurt.value = Math.max(G.hurt * .8, G.mode == 'play' && PL.hp < hero().hp * .3 && !G.free ? .28 + .12 * Math.sin(G.t * 5) : 0); c.boost.value = calm ? 0 : Math.max(PL.bk, PL.dash > 0 ? 1.300 : 0) * (G.mode == 'play'); c.white.value = calm ? 0 : G.white;
