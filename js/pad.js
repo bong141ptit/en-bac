@@ -22,7 +22,7 @@ function pollPad(now) {
   if (G.mode == 'play') {
     if (PAD.on && !inp.tj) { const z = v => Math.abs(v) < .12 ? 0 : v; inp.tx = z(x); inp.ty = z(y); }
     if (ch(7, 0)) inp.gun = dn(7) || dn(0); if (ch(6, 6)) inp.boost = dn(6);
-    if (hit(2)) fireMissile(); if (hit(1)) flare(); if (hit(3)) special(); if (hit(4)) barrel(-1); if (hit(5)) barrel(1); if (hit(9)) pause();
+    if (hit(2)) fireMissile(); if (hit(1)) flare(); if (hit(3)) special(); if (hit(4)) barrel(1); if (hit(5)) barrel(-1); if (hit(9)) pause();
   } else {
     const dx = dn(15) || x > .6 ? 1 : dn(14) || x < -.6 ? -1 : 0, dy = dn(13) || y > .6 ? 1 : dn(12) || y < -.6 ? -1 : 0; if (!dx && !dy) PAD.nav = 0; else if (now > PAD.nav) { PAD.nav = now + (PAD.nav ? 170 : 380); padNav(dy ? 0 : dx, dy); }
     if (hit(0)) { const a = document.activeElement; padBtns().includes(a) ? a.click() : padNav(0, 1); } else if (hit(1)) padBack(); else if (hit(9)) { if (G.mode == 'pause') resume(); }
