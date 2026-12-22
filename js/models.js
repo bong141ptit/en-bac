@@ -56,6 +56,9 @@ function initModels() {
   GEO.ace = jetGeo({ c: ['#23232b', '#131318', '#e8232a', '#f4f4f4'], span: 7.200, sweep: 5.200, tail: 'II', w: 1.15, tipY: .3 });
   { const b = new Build(); b.loft([[-5, .05, .05], [-3.4, .8, .7], [1.5, 1.1, .9], [4, .5, .5]], ['#ff5a3a', '#2a1626', '#3a2034'], 0, 14); for (const s of [-1, 1]) { b.at(GEO.box, '#4a2438', s * 2.6, 0, 1.4, 0, s * .35, 0, 4, .16, 1.7); b.at(GEO.box, '#ff5a3a', s * 4.5, .5, 2.2, 0, 0, 0, .16, 1.3, 1.3); } GEO.drone = b.geo(); }
   GEO.king = jetGeo({ c: ['#15111d', '#07060b', '#a63cff', '#ffcf5a'], span: 8.6, sweep: 5.6, tail: 'II', w: 1.25, tipY: .5, canard: true });
+  // Cặp song sinh: Quạ Trắng và Quạ Xám, cùng dáng với Quạ Chúa nhưng dễ phân biệt từ xa
+  GEO.twinA = jetGeo({ c: ['#eef0fb', '#a9b0cc', '#3f7bff', '#ff5a7a'], span: 8.6, sweep: 5.6, tail: 'II', w: 1.25, tipY: .5, canard: true });
+  GEO.twinB = jetGeo({ c: ['#6d7488', '#3a3f50', '#ff8a3c', '#ffe08a'], span: 8.6, sweep: 5.6, tail: 'II', w: 1.25, tipY: .5, canard: true });
   GEO.seu = jetGeo({ c: ['#e9e4d6', '#8c8577', '#c8402a', '#2f6f86'], span: 7.4, sweep: 1.2, tail: 'II', w: 1.05, tipY: .1 });
   GEO.ring = new THREE.TorusGeometry(44, 2.2, 10, 56); MAT.ring = new THREE.MeshBasicMaterial({ color: '#ffc870', transparent: true, depthWrite: false });
   { const b = new Build(); b.loft([[-46, .4, .4], [-41, 6, 6], [-28, 11.5, 11.5], [-6, 14, 14], [18, 12.5, 12.5], [36, 7, 7], [47, 1.5, 1.5]], ['#f3e6cf', '#d9553a', '#f3e6cf', '#d9553a', '#f3e6cf', '#d9553a', '#f3e6cf'], 0, 26); b.at(GEO.box, '#5b3422', 0, -16.5, -2, 0, 0, 0, 5, 4.5, 22); b.at(GEO.box, '#ffd98a', 0, -16, -2, 0, 0, 0, 5.3, 1.3, 19); for (const x of [-1, 1]) { b.at(GEO.box, '#c8402a', x * 9, 0, 38, 0, 0, 0, 13, .7, 12); b.at(GEO.cyl, '#3c2418', x * 6, -14, 6, 0, 0, 0, 1.6, 1.6, 5); } b.at(GEO.box, '#c8402a', 0, 9, 38, 0, 0, 0, .7, 13, 12); b.at(GEO.box, '#c8402a', 0, -8, 38, 0, 0, 0, .7, 10, 12); GEO.balloon = b.geo(); }

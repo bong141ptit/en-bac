@@ -135,14 +135,15 @@ function startMission(i, mod) {
   G.wave = i ? 1 + m.ch : 0; setDay(m.day, m.th ?? m.ch); SND.mood(1); say(m.n, mod ? 'Thử thách: ' + MODS[mod].n : 'Nhiệm vụ ' + (i + 1), 3.5); SND.play('wave'); nextStep();
 }
 function nextStep() {
+  if (MI.rush && MI.k >= 0 && MI.m.steps[MI.k + 1] && !MI.go) return rushRest(); MI.go = false; MI.solo = 0;
   const s = MI.s = MI.m.steps[++MI.k]; if (!s) return endMission(true);
   MI.c = 0; MI.wi = 0; MI.det = 0; for (const [w, t] of s.say || []) talk(w, typeof t == 'function' ? t() : t);
   if (MI.k) { PL.hp = Math.min(hero().hp, PL.hp + 30); PL.mis = hero().mis; PL.fl = hero().fl; }
-  if (s.day !== undefined) { setDay(s.day, 0); G.white = .6; }
+  if (s.day !== undefined) { setDay(s.day, s.th || 0); G.white = .6; } if (MI.rush) say(s.n, s.g, 3.5);
   if (s.low && !MI.k) PL.pos.y = 170; if (s.rings) layRings(s.rings); if (s.foe) formation(crowd(s.foe), s.far); if (s.ally && !MI.ally) MI.ally = makeAlly(s.ally, s.tough);
   if (s.king) { SND.mood(2); const p = PL.pos.clone().addScaledVector(PL.f, 2200).setY(clamp(PL.pos.y + 200, 600, 1800)), e = spawn('king', p, PL.f.clone().negate()); e.max = e.hp *= s.king; e.next = .66; MI.king = e; }
   if (s.fort) { SND.mood(2); spawnFort(); }
-  if (s.twin) { SND.mood(2); [-1, 1].forEach((k, i) => { const e = spawn('king', PL.pos.clone().addScaledVector(PL.f, 2200).addScaledVector(PL.r, k * 420).setY(clamp(PL.pos.y + 150, 600, 1800)), PL.f.clone().negate()); e.max = e.hp *= s.twin; e.name = i ? 'Quạ Xám' : 'Quạ Trắng'; }); }
+  if (s.twin) { SND.mood(2); [-1, 1].forEach((k, i) => { const e = spawn('king', PL.pos.clone().addScaledVector(PL.f, 2200).addScaledVector(PL.r, k * 420).setY(clamp(PL.pos.y + 150, 600, 1800)), PL.f.clone().negate(), i ? 'twinB' : 'twinA'); e.max = e.hp *= s.twin; e.name = i ? 'Quạ Xám' : 'Quạ Trắng'; }); }
 }
 const crowd = l => MODS[G.mod] && MODS[G.mod].x ? { ...l, ...MODS[G.mod].x } : l;
 function layRings(n) {
@@ -172,6 +173,7 @@ function updateAlly(dt) {
 }
 function hitAlly(n) { const a = MI && MI.ally; if (!a || a.gone || MI.end) return; a.hp -= n * D().dmg; a.hitT = G.t; if (!a.warn && a.hp < a.max * .4) { a.warn = 1; talk('lam', a.jet ? 'Máy bay ' + a.name + ' đang cháy! Kéo địch ra chỗ khác!' : 'Khí cầu sắp không chịu nổi nữa! Quay lại ngay!'); } }
 function updateMission(dt) {
+  if (MI.rush && updateRush(dt)) return;
   MI.t += MI.end ? 0 : dt; MI.low = Math.min(MI.low, PL.hp / hero().hp); updateAlly(dt);
   if (MI.end) { if ((MI.end -= dt) <= 0) finishMission(); return; }
   const s = MI.s; MI.c += dt;
@@ -202,6 +204,7 @@ function missionGoal() {
 }
 function clearMission() { if (!MI) return; dropRings(); if (MI.ally && !MI.ally.gone) scene.remove(MI.ally.m); MI = null; clearRadio(); }
 function finishMission() {
+  if (MI.rush) return finishRush();
   const { m, i, win, why } = MI, fast = MI.t <= m.par, safe = MI.low >= .5, st = win ? 1 + fast + safe : 0, old = PROG.stars[i] || 0, before = HERO_AT.filter((_, h) => heroOk(h)).length;
   let coin = win ? (old ? 45 : 110 + i * 15) + Math.max(0, st - old) * 50 : 0; coin = Math.round((coin + Math.min(120, G.score / 80)) * [.8, 1, 1.3][opt.diff]);
   // Thua nhiều lần cùng một nhiệm vụ thì địch bắn nhẹ dần, thắng thì trở lại như cũ
@@ -237,10 +240,10 @@ function withPerks(h) {
   const p = G.perks || {}; if (!Object.keys(p).length) return h; const g = k => p[k] || 0;
   h.gun = { ...h.gun, dmg: h.gun.dmg * (1 + .25 * g('gun')), cd: h.gun.cd / (1 + .18 * g('rate')) }; h.mis += 2 * g('mis'); h.misR = 1 + .5 * g('mis'); h.dmg *= 1 + .35 * g('dmg'); h.hp += 30 * g('hp'); h.reg += 2 * g('reg'); h.turn *= 1 + .12 * g('turn'); h.bst *= 1 + .5 * g('bst'); h.spd *= 1 + .06 * g('bst'); h.chg *= 1 + .4 * g('chg'); return h;
 }
-function offerPerks(then) {
+function offerPerks(then, title) {
   const c = Object.keys(PERKS).filter(k => (G.perks[k] || 0) < PERKS[k].max), pickd = []; while (pickd.length < 3 && c.length) pickd.push(c.splice(Math.random() * c.length | 0, 1)[0]); if (!pickd.length) return then();
   $('perks').innerHTML = pickd.map((k, i) => { const n = G.perks[k] || 0; return `<button type="button" id="perk${i}" data-k="${k}"><b>${PERKS[k].n}</b><span>${PERKS[k].d}</span><i>${n ? 'Đang có ' + n + ', lên ' + (n + 1) : 'Mới'}</i></button>`; }).join('');
-  $('perkT').textContent = 'Qua đợt ' + (G.loop * 6 + G.wave + 1); show('perk');
+  $('perkT').textContent = title || 'Qua đợt ' + (G.loop * 6 + G.wave + 1); show('perk');
   const at = performance.now(); $('perks').onclick = e => { const b = e.target.closest('button'); if (!b || performance.now() - at < 350) return; takePerk(b.dataset.k); $('perks').onclick = null; show('play'); then(); }; if (!isTouch) $('perk0').focus({ preventScroll: true });
 }
 function takePerk(k) { G.perks[k] = (G.perks[k] || 0) + 1; HE = null; const h = hero(); if (k == 'hp') PL.hp = h.hp; PL.mis = h.mis; SND.play('lantern'); if (k == 'wing') dressWings(); }
@@ -277,10 +280,12 @@ function drawCamp() {
   $('mis' + selM).scrollIntoView({ block: 'nearest' });
 }
 function drawMenu() {
+  $('rush').classList.toggle('lock', !rushOk());
   const i = nextMission(), n = starSum(), cp = store.get('cp'); $('go').innerHTML = `Chiến dịch<small>${n ? 'Nhiệm vụ ' + (i + 1) + ': ' + MIS[i].n : 'Bay chuyến đầu tiên'}</small>`; const run = cp && (cp.wave || cp.loop); $('endless').textContent = run ? 'Vô tận: tiếp đợt ' + (cp.loop * 6 + cp.wave + 1) : 'Vô tận';
   const b = store.get('best', 0); $('best').textContent = n >= MIS.length * 3 ? 'Phi công huyền thoại của Vịnh Đèn Trời' : b ? `Kỷ lục vô tận ${vn(b)} điểm` : 'Giành lại bình minh trên Vịnh Đèn Trời'; drawCoin();
 }
 function bindStory() {
+  bindRush();
   $('cList').onclick = e => { const b = e.target.closest('button'); if (!b) return; SND.init(); SND.play('click'); selM = +b.dataset.i; drawCamp(); }; $('cGo').onclick = () => { page = ''; openHangar({ mi: selM }); };
   for (const b of document.querySelectorAll('.back')) b.onclick = () => { SND.play('click'); openPage(''); }; $('bDay').onclick = () => { SND.init(); SND.play('click'); openPage('daily'); };
   $('dayL').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = rollDay(); SND.init(); if (b.id == 'svOut') return copySave(); if (b.id == 'svGo') return loadSave(); if (b.id == 'dare') { const x = dayDare(); page = ''; return openHangar({ mi: x.mi, mod: x.mod }); } if (b.dataset.f) takeFeat(b.dataset.f); else if (b.id == 'gift') { if (d.gift) return; d.gift = true; pay(giftOf()); } else { const i = +b.dataset.i; if (d.got[i]) return; d.got[i] = true; pay(TASKS[i].c); } SND.play('lantern'); drawDay(); };
