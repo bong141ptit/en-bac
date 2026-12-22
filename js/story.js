@@ -51,6 +51,20 @@ function updateRadio(dt) {
   el.classList.toggle('low', ents.some(e => e.kind == 'king' || e.kind == 'fort')); el.hidden = false; RADIO.t = Math.max(3.2, 1.6 + m[1].length * .055); SND.play('tick');
 }
 
+/* ---------- Lời bộ đàm ngắn theo diễn biến trận đánh, thưa thôi để khỏi ồn ---------- */
+const BARKS = {
+  multi: [['lam', 'Liên tiếp luôn! Tôi ghi không kịp!'], ['seu', 'Giữ nhịp đó đi cháu.'], ['lam', 'Cả vịnh vừa reo lên kìa!'], ['seu', 'Tay lái này ta nhận ra. Giống ta hồi trẻ.']],
+  low: [['lam', 'Vỏ mỏng lắm rồi! Giãn ra lấy lại sức đi!'], ['seu', 'Đừng liều. Chui vào mây cắt đuôi đã.'], ['lam', 'Khói đang ra từ cánh cậu đấy!']],
+  ace: [['seu', 'Hạ được Quạ Đỏ à. Khá.'], ['lam', 'Quạ Đỏ rơi rồi! Chúng đang rối loạn!'], ['seu', 'Hắn vòng đẹp đấy. Nhưng cháu vòng đẹp hơn.'], ['lam', 'Thêm một chiếc sơn đỏ xuống biển!']],
+  big: [['lam', 'Trúng rồi! To thế mà cũng rơi!'], ['seu', 'Thấy chưa, càng to càng dễ ngắm.'], ['lam', 'Mặt biển sáng rực luôn!'], ['seu', 'Một cú đó chúng xây cả năm.']],
+  cloud: [['seu', 'Đúng rồi, mây che cho mình.'], ['lam', 'Chúng mất dấu cậu rồi!']]
+};
+const BRK = { cd: 10, last: '' };
+function bark(k) {
+  if (BRK.cd > 0 || G.free || G.over || G.mode != 'play' || RADIO.t > 0 || RADIO.q.length || MI && (MI.end || MI.rest > 0)) return;
+  const L = BARKS[k].filter(b => b[1] != BRK.last), b = L[Math.random() * L.length | 0]; BRK.last = b[1]; BRK.cd = 16; talk(...b);
+}
+
 /* ---------- Chỉ dẫn đúng lúc: mỗi thao tác nhắc tới khi người chơi làm được một lần ---------- */
 const tipT = (a, b) => () => isTouch ? a : b;
 const TIPS = [
@@ -63,6 +77,7 @@ const TIPS = [
 const COACH = { on: null, t: 0, cd: 0, p: {} };
 function coachOff() { if (COACH.on) $(COACH.on.b)?.classList.remove('hint'); COACH.on = null; }
 function coach(dt) {
+  BRK.cd -= dt; if (PL.hp < hero().hp * .3 && PL.hp > 0) { if (!BRK.low) { BRK.low = 1; bark('low'); } } else if (PL.hp > hero().hp * .6) BRK.low = 0;
   if (G.free || G.over) return coachOff(); const d = PROG.tips = PROG.tips || {}, p = COACH.p, did = { fl: PL.fl < p.fl, mis: PL.mis < p.mis, sp: PL.sw < p.sp - .5, bst: PL.bk > .6, hg: PL.hg > .9 }; COACH.p = { fl: PL.fl, mis: PL.mis, sp: PL.sw };
   for (const k in did) if (did[k] && !d[k]) { d[k] = 1; G.dirty = true; if (COACH.on && COACH.on.k == k) coachOff(); }
   if (COACH.on) { if ((COACH.t -= dt) < 0) { coachOff(); COACH.cd = 12; } return; } if ((COACH.cd -= dt) > 0) return;
