@@ -12,7 +12,10 @@ function maybeDrop(e) {
   if (e.par || G.free || !e.sc || drops.length > 3 || Math.random() > (DROPP[e.kind] || 0)) return; const h = hero();
   // Ưu tiên thứ người chơi đang thiếu
   const w = { hp: PL.hp < h.hp * .55 ? 5 : PL.hp < h.hp ? 1.5 : 0, mis: h.mis && PL.mis < h.mis * .5 ? 2 : .5, pow: G.pow > 0 ? 0 : 1, sp: PL.sw < .5 ? 1 : .2 }; let r = Math.random() * (w.hp + w.mis + w.pow + w.sp), k; for (k in w) if ((r -= w[k]) <= 0) break;
-  const t = DROPS[k], m = new THREE.Mesh(DROPS.geo = DROPS.geo || new THREE.OctahedronGeometry(1), t.m = t.m || new THREE.MeshBasicMaterial({ color: new THREE.Color(...t.c) })); m.scale.set(3.4, 5, 3.4); const p = e.pos.clone(); p.y = Math.max(p.y, 60); m.position.copy(p); scene.add(m); drops.push({ k, m, p, t: 0, v: 0 });
+  putDrop(k, e.pos.clone());
+}
+function putDrop(k, p) {
+  const t = DROPS[k], m = new THREE.Mesh(DROPS.geo = DROPS.geo || new THREE.OctahedronGeometry(1), t.m = t.m || new THREE.MeshBasicMaterial({ color: new THREE.Color(...t.c) })); m.scale.set(3.4, 5, 3.4); p.y = Math.max(p.y, 60); m.position.copy(p); scene.add(m); drops.push({ k, m, p, t: 0, v: 0 });
 }
 function clearDrops() { for (const d of drops) scene.remove(d.m); drops = []; G.pow = 0; }
 function updateDrops(dt) {
@@ -25,6 +28,6 @@ function updateDrops(dt) {
   });
 }
 function drawDrops() {
-  for (const d of drops) { const s = scr(d.p), l = d.p.distanceTo(PL.pos), t = DROPS[d.k]; if (s.b || l > 1500 || l < 90 || (d.t > 12 && d.t * 5 % 2 < .8)) continue; hx.strokeStyle = t.h; hx.lineWidth = 2; hx.beginPath(); hx.arc(s.x, s.y, 13, 0, 6.3); hx.stroke(); txt(t.n, s.x, s.y + 30, 13, t.h, 'center'); }
+  for (const d of drops) { const s = scr(d.p), l = d.p.distanceTo(PL.pos), t = DROPS[d.k]; if (s.b || l > 1500 || l < 90 || (d.t > 12 && d.t * 5 % 2 < .8)) continue; hx.strokeStyle = t.h; hx.lineWidth = 2; hx.beginPath(); hx.arc(s.x, s.y, 13, 0, 6.3); hx.stroke(); if (kmFree(s.x, s.y + 30)) txt(t.n, s.x, s.y + 30, 13, t.h, 'center'); }
   if (G.pow > 0 && !G.over) { const s = scr(T1.copy(PL.pos).addScaledVector(PL.f, 900).clone()); hx.strokeStyle = DROPS.pow.h; hx.lineWidth = 4; hx.beginPath(); hx.arc(s.x, s.y, 30, -1.571, -1.571 + 6.283 * G.pow / 10); hx.stroke(); }
 }
