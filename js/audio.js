@@ -47,6 +47,8 @@ const SND = (() => {
     splash: [.2, o => hiss({ ...o, d: 1.200, g: .7, f: 1500, to: 300, a: .03, wet: .3 })],
     drop: [.05, () => [0, 7, 12].forEach((n, i) => tone({ f: 880 * 2 ** (n / 12), d: .16, g: .13, type: 'triangle', t: N() + i * .05, wet: .3 }))],
     lantern: [0, () => [0, 4, 7, 11, 14].forEach((n, i) => tone({ f: 587 * 2 ** (n / 12), d: .9, g: .12, type: 'sine', t: N() + i * .07, wet: .8 }))],
+    charge: [.3, () => { tone({ f: 180, to: 760, d: 1.1, g: .16, type: 'sawtooth', lp: 1500, a: .3 }); for (let i = 0; i < 3; i++) tone({ f: 988, d: .09, g: .13, type: 'square', lp: 2600, t: N() + i * .16 }); }],
+    ray: [.2, () => { tone({ f: 900, to: 70, d: .7, g: .4, type: 'sawtooth', lp: 3000, wet: .5 }); hiss({ d: .6, g: .4, f: 5000, to: 300 }); }],
     wave: [0, () => [0, 7, 12].forEach((n, i) => tone({ f: 147 * 2 ** (n / 12), d: .9, g: .2, type: 'sawtooth', lp: 1300, a: .05, t: N() + i * .16, wet: .7 }))],
     win: [0, () => [0, 4, 7, 12, 16, 19].forEach((n, i) => tone({ f: 294 * 2 ** (n / 12), d: 1.400, g: .16, type: 'sawtooth', lp: 2200, a: .02, t: N() + i * .13, wet: .8 }))],
     // Tiếng hạ gục: chuông lên cao dần theo chuỗi liên hoàn; fly: máy bay địch lướt sát
