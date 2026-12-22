@@ -6,9 +6,11 @@ const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random(
 const hash = (x, y, s) => { let n = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s, 982451653) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
 
 /* Nhiễu Perlin tuần hoàn, dùng cho sóng, mây, vách đá */
+const gradT = new Map(); // bảng hướng tính sẵn theo (seed, chu kỳ), nhanh gấp nhiều lần tính lại từng điểm
 function perlin(x, y, per, seed) {
+  const S = Math.min(per, 64), key = seed * 1000 + per; let T = gradT.get(key); if (!T) { T = new Float32Array(S * S * 2); for (let b = 0; b < S; b++) for (let a = 0; a < S; a++) { const q = hash(a, b, seed) * 6.2832; T[(b * S + a) * 2] = Math.cos(q); T[(b * S + a) * 2 + 1] = Math.sin(q); } gradT.set(key, T); }
   const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, f = t => t * t * t * (t * (t * 6 - 15) + 10);
-  const d = (a, b) => { const q = hash(((i + a) % per + per) % per, ((j + b) % per + per) % per, seed) * 6.2832; return Math.cos(q) * (u - a) + Math.sin(q) * (v - b); };
+  const d = (a, b) => { const k = ((((j + b) % per + per) % per) * S + ((i + a) % per + per) % per) * 2; return T[k] * (u - a) + T[k + 1] * (v - b); };
   const s = f(u), a = lerp(d(0, 0), d(1, 0), s), b = lerp(d(0, 1), d(1, 1), s); return lerp(a, b, f(v));
 }
 function waveTexture() { // rg: độ dốc, b: độ cao, a: nhiễu mịn

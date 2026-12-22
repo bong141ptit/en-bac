@@ -251,9 +251,18 @@ const WAVES = [
   { n: 'Tổng tấn công', s: 'Trên trời lẫn dưới biển', f: a => { a('ship', 2); a('bomber', 2); a('jet', 3); a('ace', 2); a('zep', 1); a('drone', 5); } },
   { n: 'Pháo đài bay', s: 'Phá bốn động cơ để làm lộ lõi', boss: true, f: () => spawnFort() }
 ];
+// Từ vòng thứ hai của chế độ vô tận, mỗi đợt rút một đội hình khác nhau; trùm luân phiên Quạ Chúa và pháo đài
+const MIX = [
+  { n: 'Bầy Quạ con', s: 'Bắn từ xa, đừng để chúng chạm vào mình', l: { drone: 12, jet: 2 } }, { n: 'Song kiếm đỏ', s: 'Hai tốp Quạ Đỏ kẹp hai bên', l: { ace: 5, drone: 3 } },
+  { n: 'Pháo trời', s: 'Hai Khí cầu pháo có tiêm kích hộ tống', l: { zep: 2, jet: 4 } }, { n: 'Thảm bom', s: 'Oanh tạc cơ bay dày đặc', l: { bomber: 5, ace: 2 } },
+  { n: 'Biển lửa', s: 'Hạm đội và Quạ con cùng đánh tới', l: { ship: 3, drone: 7, jet: 2 } }, { n: 'Hỗn chiến', s: 'Mỗi loại một ít, cái nào cũng khó chịu', l: { jet: 3, ace: 2, bomber: 1, zep: 1, drone: 4 } },
+  { n: 'Vòng vây', s: 'Chúng đông lắm. Bay nhanh mà thoát', l: { jet: 9 } }
+];
+const KINGW = { n: 'Quạ Chúa', s: 'Hắn quay lại đòi món nợ cũ', boss: true, f() { const p = PL.pos.clone().addScaledVector(PL.f, 2300).setY(clamp(PL.pos.y + 200, 600, 1800)); spawn('king', p, PL.f.clone().negate()); formation({ jet: 1 + G.loop }, 2700); } };
+function waveOf(i) { if (!G.loop) return WAVES[i]; if (i == 5) return G.loop % 2 ? KINGW : WAVES[5]; const m = MIX[(G.loop * 5 + i * 3 + (hash(G.loop, 1, 77) * 7 | 0)) % 7]; return { ...m, f: a => { for (const k in m.l) a(k, m.l[k]); } }; }
 function startWave(i) {
-  G.wave = i; G.next = 0; const w = WAVES[i], dir = U.uSun.value.clone().setY(0).normalize(); setDay(clamp(.08 + i * .16, 0, 1), [0, 0, 1, 1, 2, 2][i]); say(w.boss ? 'Cảnh báo: ' + w.n : 'Đợt ' + (G.loop * 6 + i + 1) + ': ' + w.n, w.s, 5); SND.play('wave'); SND.mood(w.boss ? 2 : 1); store.set('cp', { wave: i, score: G.score, loop: G.loop, hero: opt.hero, diff: opt.diff, perks: G.perks, revived: G.revived });
-  PROG.bestWave = Math.max(PROG.bestWave || 0, G.loop * 6 + i + 1); saveProg(); const l = {}; w.f((k, n) => l[k] = n + (G.loop && k != 'ship' ? Math.min(3, G.loop) : 0)); formation(l);
+  G.wave = i; G.next = 0; const w = waveOf(i), dir = U.uSun.value.clone().setY(0).normalize(); setDay(clamp(.08 + i * .16, 0, 1), [0, 0, 1, 1, 2, 2][i]); say(w.boss ? 'Cảnh báo: ' + w.n : 'Đợt ' + (G.loop * 6 + i + 1) + ': ' + w.n, w.s, 5); SND.play('wave'); SND.mood(w.boss ? 2 : 1); store.set('cp', { wave: i, score: G.score, loop: G.loop, hero: opt.hero, diff: opt.diff, perks: G.perks, revived: G.revived });
+  PROG.bestWave = Math.max(PROG.bestWave || 0, G.loop * 6 + i + 1); saveProg(); const l = {}; w.f((k, n) => l[k] = n + (G.loop > 1 && k != 'ship' && k != 'zep' ? Math.min(3, G.loop - 1) : 0)); formation(l);
 }
 // Thả một đội hình địch; near: đồng minh mà một phần địch sẽ nhắm vào
 function formation(list, dist = 2500, near) {
