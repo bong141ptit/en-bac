@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Én Bạc không chiến 3D</title>
-<meta name="claude:search" content="Game bắn máy bay 3D góc nhìn thứ ba chơi ngay trên trình duyệt: lái tiêm kích lượn tự do qua các tầng mây trên vịnh đảo đá lúc bình minh, bắn súng, phóng tên lửa đuổi, thả bẫy nhiệt và hạ pháo đài bay. Có buồng chứa máy bay 3D xoay ngắm được để chọn một trong sáu chiến cơ với tuyệt chiêu riêng, có kho linh kiện lắp vào máy bay để tăng chỉ số, và chế độ bay ngắm cảnh tìm đèn trời. Kiểu Ace Combat, flight combat, dogfight. Chơi bằng chuột, bàn phím hoặc cảm ứng.">
+<meta name="claude:search" content="Game bắn máy bay 3D góc nhìn thứ ba chơi ngay trên trình duyệt: lái tiêm kích lượn tự do qua các tầng mây trên vịnh đảo đá lúc bình minh, bắn súng, phóng tên lửa đuổi, thả bẫy nhiệt và hạ pháo đài bay. Có buồng chứa máy bay 3D xoay ngắm được để chọn một trong sáu chiến cơ với tuyệt chiêu riêng, có kho linh kiện lắp vào máy bay để tăng chỉ số, chiến dịch 12 nhiệm vụ có cốt truyện, chế độ vô tận chọn thẻ sức mạnh, nhiệm vụ mỗi ngày, và chế độ bay ngắm cảnh tìm đèn trời. Kiểu Ace Combat, flight combat, dogfight. Chơi bằng chuột, bàn phím hoặc cảm ứng.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira:wght@500;700&display=swap">
@@ -36,12 +36,25 @@
     <div class="panel">
       <button id="pickHero"><canvas id="curPic"></canvas><span>Chiến cơ<b id="curHero"></b></span><em>Đổi</em></button>
       <div id="diffs" class="seg" role="group" aria-label="Độ khó"></div>
-      <button id="go" class="main">Xuất kích</button>
-      <button id="cont" class="sub" hidden></button>
+      <button id="go" class="main"></button>
+      <button id="endless" class="sub">Vô tận</button>
       <button id="free" class="sub">Bay ngắm cảnh</button>
+      <div class="chips"><span class="coin"></span><button id="bDay">Hôm nay</button></div>
       <p class="keys">Chuột để lái, chuột trái bắn, chuột phải phóng tên lửa đuổi. <kbd>Shift</kbd> tăng tốc, <kbd>F</kbd> bẫy nhiệt, <kbd>Q</kbd> <kbd>E</kbd> lộn vòng, <kbd>R</kbd> tuyệt chiêu, <kbd>V</kbd> toàn màn hình.</p>
     </div>
   </section>
+  <section id="camp" class="page" hidden>
+    <div class="ph"><button class="back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg>Quay lại</button><h2>Chiến dịch</h2><p><span id="cSum"></span><span class="coin"></span></p></div>
+    <div id="cList"></div>
+    <div id="cInfo"><h3 id="cN"></h3><p id="cB"></p><ol id="cG"></ol><p id="cR"></p><button id="cGo" class="main">Vào buồng chứa</button></div>
+  </section>
+  <section id="daily" class="page" hidden>
+    <div class="ph"><button class="back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg>Quay lại</button><h2>Hôm nay</h2><p><span class="coin"></span></p></div>
+    <div id="dBox"><div id="dayS"></div><div id="dayL"></div></div>
+  </section>
+  <section id="perk" class="ov" hidden><h2 id="perkT"></h2><p>Chọn một thẻ sức mạnh cho lượt này</p><div id="perks"></div></section>
+  <div id="radio" hidden role="status"><svg viewBox="0 0 24 24" id="rI"><path d=""/></svg><p><b id="rN"></b><span id="rT"></span></p></div>
+  <section id="lost" class="ov" hidden><h2>Tạm mất tín hiệu</h2><p id="lostT"></p><button id="reload" class="main">Nạp lại</button></section>
   <section id="hangar" hidden>
     <div id="view" aria-hidden="true"></div>
     <div id="spots"></div>
@@ -74,16 +87,18 @@
     <button id="quit" class="sub">Về sân bay</button>
   </section>
   <section id="over" class="ov" hidden>
-    <h2 id="oT"></h2><p id="oS"></p><p id="oD"></p><p id="oL"></p>
-    <button id="again" class="main"></button><button id="swap" class="sub">Đổi chiến cơ</button><button id="home" class="sub">Về sân bay</button>
+    <h2 id="oT"></h2><p id="oS"></p><p id="oD"></p><p id="oC"></p><p id="oL"></p><p id="oQ"></p>
+    <button id="revive" class="main">Bay lại tại đây</button><button id="again" class="main"></button><button id="swap" class="sub">Đổi chiến cơ</button><button id="home" class="sub">Về sân bay</button>
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://unpkg.com/three@0.160.1/build/three.min.js"><\/script>')</script>
 <script src="js/world.js"></script>
 <script src="js/models.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/gear.js"></script>
+<script src="js/story.js"></script>
 <script src="js/hangar.js"></script>
 <script src="js/game.js"></script>
 </body>

@@ -31,11 +31,11 @@ function effective(hi) {
   return { ...h, spd: h.spd * (1 + a.spd), turn: h.turn * (1 + a.turn), hp: Math.round(h.hp * (1 + a.hp)), dmg: h.dmg * (1 + a.dmg), mis: h.mis + a.mis, gun: { cd: h.gun.cd / (1 + a.rate), dmg: h.gun.dmg * (1 + a.gun), n: h.gun.n }, fl: 3 + a.fl, bst: 1 + a.bst, lockT: .75 * (1 - Math.min(.8, a.lock)), reg: a.reg, red: a.red, chg: 1 + a.chg,
     st: [h.stat[0] * (1 + a.spd), h.stat[1] * (1 + a.turn), h.stat[2] * (1 + a.hp) / (1 - a.red), h.stat[3] * (1 + (a.gun + a.rate + a.dmg) / 2 + a.mis * .05)] };
 }
-let HE = null; const hero = () => HE || (HE = effective(opt.hero));
+let HE = null; const hero = () => HE || (HE = withPerks(effective(opt.hero)));
 function equip(id) { const it = itemOf(id), e = BAG.eq[opt.hero] = { ...fitted() }; if (!BAG.own[id]) return; if (e[it.s] == id) delete e[it.s]; else e[it.s] = id; HE = null; saveBag(); return e[it.s] == id; }
 // Nhặt đồ: ưu tiên món chưa có, trùng thì nâng cấp (tối đa cấp 3)
 function loot(best) {
-  const r = Math.random(), t = best ? 2 : r < .12 + G.wave * .03 ? 2 : r < .5 ? 1 : 0; let c = ITEMS.filter(i => i.t == t && (BAG.own[i.id] || 0) < 3); if (!c.length) c = ITEMS.filter(i => (BAG.own[i.id] || 0) < 3); if (!c.length) { G.score += 300; return 'Kho đã đầy, thưởng 300 điểm'; } const nw = c.filter(i => !BAG.own[i.id]); if (nw.length && Math.random() < .75) c = nw;
+  const r = Math.random(), t = best ? 2 : r < .12 + G.wave * .03 ? 2 : r < .5 ? 1 : 0; let c = ITEMS.filter(i => i.t == t && (BAG.own[i.id] || 0) < 3); if (!c.length) c = ITEMS.filter(i => (BAG.own[i.id] || 0) < 3); if (!c.length) { pay(80); return 'Kho đã đầy, thưởng 80 xu'; } const nw = c.filter(i => !BAG.own[i.id]); if (nw.length && Math.random() < .75) c = nw;
   const it = c[Math.random() * c.length | 0], lv = BAG.own[it.id] = (BAG.own[it.id] || 0) + 1; HE = null; saveBag(); const s = it.n + (lv > 1 ? ' lên cấp ' + lv : ''); (G.loot = G.loot || []).push(s); return 'Nhặt được ' + s;
 }
 // Linh kiện hiện hẳn lên thân máy bay
