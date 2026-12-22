@@ -1,11 +1,11 @@
 'use strict';
 // Toàn bộ âm thanh tổng hợp bằng WebAudio: động cơ, gió, súng, tên lửa, nổ có khoảng cách và hướng, nhạc nền theo tình huống.
 const SND = (() => {
-  let ac, mus, sfx, wet, noise, en, step = 0, next = 0, mood = 0, alarmT = 0; const vol = { mus: .6, sfx: .85 }, last = {};
+  let ac, mus, sfx, wet, noise, en, step = 0, next = 0, mood = 0, key = 0, alarmT = 0; const vol = { mus: .6, sfx: .85 }, last = {};
   function init() {
     if (ac) { ac.resume().catch(() => {}); return; }
     try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
-    const cp = ac.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; cp.connect(ac.destination);
+    const cp = ac.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; const lim = ac.createDynamicsCompressor(), top = ac.createGain(); lim.threshold.value = -9; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .12; top.gain.value = .7; cp.connect(lim).connect(top).connect(ac.destination); // chặn vỡ tiếng khi nhiều vụ nổ chồng nhau
     mus = ac.createGain(); sfx = ac.createGain(); mus.connect(cp); sfx.connect(cp); apply();
     const R = ac.sampleRate, ir = ac.createBuffer(2, R * 2.400, R); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.200; }
     const cv = ac.createConvolver(); cv.buffer = ir; wet = ac.createGain(); wet.gain.value = .5; wet.connect(cv); cv.connect(sfx); const mw = ac.createGain(); mw.gain.value = .5; cv.connect(mw); mw.connect(mus);
@@ -15,7 +15,7 @@ const SND = (() => {
     en = { roar: loop('lowpass', 300, .6), hiss: loop('bandpass', 1500, .5), wind: loop('bandpass', 500, .9), sea: loop('lowpass', 420, .4), ab: loop('lowpass', 130, 1.500), t1: osc('sawtooth', 70, 260), t2: osc('sawtooth', 71.500, 260), whine: osc('sine', 1900, 5000) };
     next = ac.currentTime + .1; setInterval(sched, 70);
   }
-  function apply() { if (ac) { mus.gain.value = vol.mus * .55; sfx.gain.value = vol.sfx * .8; } }
+  function apply() { if (ac) { mus.gain.value = vol.mus * .8; sfx.gain.value = vol.sfx * .8; } }
   const set = (p, v) => p.setTargetAtTime(v, ac.currentTime, .09);
   // Gọi mỗi khung hình: tiếng động cơ theo ga, gió theo tốc độ, tiếng sóng khi bay thấp, nghẹt tiếng trong mây
   function engine({ on, thr, boost, spd, alt, cloud, turn }) {
@@ -63,17 +63,21 @@ const SND = (() => {
     if (ac.state != 'running' || document.hidden) { next = Math.max(next, ac.currentTime + .1); return; } if (next < ac.currentTime) next = ac.currentTime + .05;
     const bpm = [76, 126, 140][mood], dt = 60 / bpm / 4;
     while (next < ac.currentTime + .22) {
-      const s = step % 16, bar = step >> 4, B = { t: next, bus: mus }, root = mood ? (mood == 2 ? 48 : 50) : 50, C = (mood ? CB : CH)[bar % 4];
+      const s = step % 16, bar = step >> 4, B = { t: next, bus: mus }, sec = bar % 16, brk = sec == 12 || sec == 13, fill = sec % 8 == 7 && s >= 10, root = (mood ? (mood == 2 ? 48 : 50) : 50) + [0, -2, -4][key], C = (mood ? CB : CH)[bar % 4];
       if (s == 0) C.forEach((n, i) => { const d = dt * 17; tone({ ...B, f: hz(root + n), d, a: mood ? .15 : .9, g: mood ? .045 : .06, type: 'sawtooth', lp: mood ? 1000 : 700, pan: (i - 1.500) * .4, wet: .6 }); tone({ ...B, f: hz(root + n) * 1.006, d, a: mood ? .15 : 1.200, g: .04, type: 'sawtooth', lp: 620, pan: (1.500 - i) * .4 }); });
       if (!mood) { if (s == 0) tone({ ...B, f: hz(root - 12 + C[0]), d: dt * 15, a: .2, g: .16, type: 'sine' }); if ([0, 3, 6, 8, 11, 14].includes(s) && Math.random() < .72) { pk = clamp(pk + (Math.random() * 5 | 0) - 2, 0, 10); const f = hz(root + 12 + PEN[pk]); tone({ ...B, f: f * 1.012, to: f, d: 1.300, g: .15, type: 'triangle', wet: .7, pan: Math.random() - .5 }); tone({ ...B, f: f * 2, d: .35, g: .045, type: 'sine', wet: .5 }); } }
       else {
-        const T = mood == 2 ? [1, 0, .5, 1, 0, .6, 1, 0, 1, .4, .6, 1, 0, 1, .7, .7] : [1, 0, 0, .6, 0, 0, 1, 0, .8, 0, .5, 0, 1, 0, .5, .5]; if (T[s]) { tone({ ...B, f: 118, to: 46, d: .34, g: .62 * T[s], type: 'sine', wet: .35 }); hiss({ ...B, d: .09, g: .16 * T[s], f: 700, to: 140, wet: .3 }); }
-        if (s % 8 == 4) hiss({ ...B, d: .2, g: .26, f: 1900, to: 700, type: 'bandpass', wet: .4 }); if (s % 2 == 0) hiss({ ...B, d: .03, g: .055, f: 8000, type: 'highpass' });
+        const T = mood == 2 ? [1, 0, .5, 1, 0, .6, 1, 0, 1, .4, .6, 1, 0, 1, .7, .7] : [1, 0, 0, .6, 0, 0, 1, 0, .8, 0, .5, 0, 1, 0, .5, .5]; if (T[s] && !(brk && s) && !fill) { tone({ ...B, f: 118, to: 46, d: .34, g: .62 * T[s], type: 'sine', wet: .35 }); hiss({ ...B, d: .09, g: .16 * T[s], f: 700, to: 140, wet: .3 }); }
+        // Đoạn nghỉ hai ô nhịp rồi dồn trống vào lại, để nhạc trận dài không đều đều
+        if (fill) { const k = (s - 10) / 5; tone({ ...B, f: 190 - k * 70, to: 60, d: .2, g: .3 + k * .25, type: 'sine', wet: .4, pan: k - .5 }); hiss({ ...B, d: .06, g: .1 + k * .08, f: 1200, to: 300 }); }
+        if (!s && sec % 8 == 0) hiss({ ...B, d: 1.8, g: .16, f: 7500, to: 1800, type: 'highpass', wet: .5 });
+        if (brk) { if (s % 4 == 0) tone({ ...B, f: hz(root + 12 + PEN[(s / 4 + (sec == 13) * 2) % 5 + 2]), d: .9, g: .12, type: 'triangle', wet: .8, pan: (s / 6 - 1) * .4 }); }
+        else if (s % 8 == 4) hiss({ ...B, d: .2, g: .26, f: 1900, to: 700, type: 'bandpass', wet: .4 }); if (s % 2 == 0) hiss({ ...B, d: .03, g: .055, f: 8000, type: 'highpass' });
         tone({ ...B, f: hz(root - 12 + C[0] + (s % 8 == 6 ? 7 : s % 4 == 3 ? 12 : 0)), d: dt * 1.100, g: .15, type: 'sawtooth', lp: 480 + (s % 4 == 0) * 420 });
         if (s % 4 == 0 && bar % 8 > 1) { const n = (bar % 16 > 7 ? ML2 : ML)[bar % 4][s / 4]; tone({ ...B, f: hz(root + 12 + n), d: dt * 4.200, a: .03, g: .10, type: 'sawtooth', lp: 1700, wet: .6 }); tone({ ...B, f: hz(root + n) * 1.004, d: dt * 4.200, a: .03, g: .08, type: 'sawtooth', lp: 1200 }); }
       }
       step++; next += dt;
     }
   }
-  return { init, engine, play, alarm, vol, apply, mood: m => { if (m != mood) { mood = m; step = 0; } }, hold: b => { if (ac) (b ? ac.suspend() : ac.resume()).catch(() => {}); } };
+  return { key: k => key = k, peak: () => ac && [ac.state, ac.currentTime], ctx: () => ac, init, engine, play, alarm, vol, apply, mood: m => { if (m != mood) { mood = m; step = 0; } }, hold: b => { if (ac) (b ? ac.suspend() : ac.resume()).catch(() => {}); } };
 })();
