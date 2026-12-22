@@ -56,7 +56,7 @@ function initModels() {
   GEO.ace = jetGeo({ c: ['#23232b', '#131318', '#e8232a', '#f4f4f4'], span: 7.200, sweep: 5.200, tail: 'II', w: 1.15, tipY: .3 });
   { const b = new Build(); b.loft([[-5, .05, .05], [-3.4, .8, .7], [1.5, 1.1, .9], [4, .5, .5]], ['#ff5a3a', '#2a1626', '#3a2034'], 0, 14); for (const s of [-1, 1]) { b.at(GEO.box, '#4a2438', s * 2.6, 0, 1.4, 0, s * .35, 0, 4, .16, 1.7); b.at(GEO.box, '#ff5a3a', s * 4.5, .5, 2.2, 0, 0, 0, .16, 1.3, 1.3); } GEO.drone = b.geo(); }
   GEO.king = jetGeo({ c: ['#15111d', '#07060b', '#a63cff', '#ffcf5a'], span: 8.6, sweep: 5.6, tail: 'II', w: 1.25, tipY: .5, canard: true });
-  foeArt(); GEO.gold = jetGeo({ c: ['#ffc53a', '#b06f10', '#fff3c4', '#e2342a'], span: 7, sweep: 6, tail: 'II', w: 1.1, tipY: .3, canard: true });
+  foeArt(); dragArt(); GEO.gold = jetGeo({ c: ['#ffc53a', '#b06f10', '#fff3c4', '#e2342a'], span: 7, sweep: 6, tail: 'II', w: 1.1, tipY: .3, canard: true });
   // Cặp song sinh: Quạ Trắng và Quạ Xám, cùng dáng với Quạ Chúa nhưng dễ phân biệt từ xa
   GEO.twinA = jetGeo({ c: ['#eef0fb', '#a9b0cc', '#3f7bff', '#ff5a7a'], span: 8.6, sweep: 5.6, tail: 'II', w: 1.25, tipY: .5, canard: true });
   GEO.twinB = jetGeo({ c: ['#6d7488', '#3a3f50', '#ff8a3c', '#ffe08a'], span: 8.6, sweep: 5.6, tail: 'II', w: 1.25, tipY: .5, canard: true });

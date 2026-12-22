@@ -35,6 +35,7 @@ const SND = (() => {
     hit: [.05, o => { tone({ ...o, f: 1700, to: 700, d: .05, g: .07, type: 'triangle' }); hiss({ ...o, d: .05, g: .12, f: 5000, type: 'highpass' }); }],
     missile: [.03, o => { hiss({ ...o, d: 1.500, g: .55, f: 500, to: 3400, type: 'bandpass', q: .6, a: .04, wet: .4 }); hiss({ ...o, d: .3, g: .5, f: 900, to: 120 }); tone({ ...o, f: 120, to: 48, d: .4, g: .3, type: 'sine' }); }],
     boom: [.04, o => { const far = o.far || 0, t = N() + far * 1.100; const L = 1 - far * .75; hiss({ ...o, t, d: .09, g: .8 * L, f: 6000 * L + 300, to: 900 }); hiss({ ...o, t, d: 1.300, g: .95, f: 2400 * L + 160, to: 70, wet: .9 }); tone({ ...o, t, f: 125, to: 26, d: .9, g: .9, type: 'sine' }); hiss({ ...o, t: t + .12, d: 2.200, g: .3, f: 420, to: 60, wet: .8 }); for (let i = 0; i < 5; i++) hiss({ ...o, t: t + .15 + Math.random() * .8, d: .06, g: .16 * L, f: 2600, to: 700 }); }],
+    roar: [.8, () => { for (const [f, w] of [[92, .3], [61, .34], [138, .13]]) { tone({ f: f * .7, to: f * 1.25, d: .5, g: w * .7, type: 'sawtooth', lp: 900, a: .12, wet: .6 }); tone({ t: N() + .38, f: f * 1.25, to: f * .45, d: 1.5, g: w, type: 'sawtooth', lp: 700, a: .06, wet: .8 }); } hiss({ d: 1.7, g: .4, f: 500, to: 1500, type: 'bandpass', q: 1.5, a: .3, wet: .7 }); }],
     hurt: [.12, o => { hiss({ d: .35, g: .7, f: 1500, to: 120 }); tone({ f: 260, to: 60, d: .3, g: .4, type: 'sawtooth', lp: 900 }); }],
     flare: [.1, () => { for (let i = 0; i < 5; i++) { hiss({ t: N() + i * .09, d: .4, g: .22, f: 3800, to: 900, type: 'bandpass', pan: i % 2 ? .5 : -.5, wet: .3 }); tone({ t: N() + i * .09, f: 240, to: 90, d: .09, g: .2, type: 'sine' }); } }],
     roll: [.1, () => hiss({ d: .8, g: .5, f: 320, to: 1500, type: 'bandpass', q: 1.200, a: .25 })],
@@ -69,7 +70,7 @@ const SND = (() => {
     if (ac.state != 'running' || document.hidden) { next = Math.max(next, ac.currentTime + .1); return; } if (next < ac.currentTime) next = ac.currentTime + .05;
     const bpm = [76, 126, 140][mood], dt = 60 / bpm / 4;
     while (next < ac.currentTime + .22) {
-      const s = step % 16, bar = step >> 4, B = { t: next, bus: mus }, sec = bar % 16, brk = sec == 12 || sec == 13, fill = sec % 8 == 7 && s >= 10, root = (mood ? (mood == 2 ? 48 : 50) : 50) + [0, -2, -4, 3][key], C = (mood ? CB : CH)[bar % 4];
+      const s = step % 16, bar = step >> 4, B = { t: next, bus: mus }, sec = bar % 16, brk = sec == 12 || sec == 13, fill = sec % 8 == 7 && s >= 10, root = (mood ? (mood == 2 ? 48 : 50) : 50) + [0, -2, -4, 3, 5][key], C = (mood ? CB : CH)[bar % 4];
       if (s == 0) C.forEach((n, i) => { const d = dt * 17; tone({ ...B, f: hz(root + n), d, a: mood ? .15 : .9, g: mood ? .045 : .06, type: 'sawtooth', lp: mood ? 1000 : 700, pan: (i - 1.500) * .4, wet: .6 }); tone({ ...B, f: hz(root + n) * 1.006, d, a: mood ? .15 : 1.200, g: .04, type: 'sawtooth', lp: 620, pan: (1.500 - i) * .4 }); });
       if (!mood) { if (s == 0) tone({ ...B, f: hz(root - 12 + C[0]), d: dt * 15, a: .2, g: .16, type: 'sine' }); if ([0, 3, 6, 8, 11, 14].includes(s) && Math.random() < .72) { pk = clamp(pk + (Math.random() * 5 | 0) - 2, 0, 10); const f = hz(root + 12 + PEN[pk]); tone({ ...B, f: f * 1.012, to: f, d: 1.300, g: .15, type: 'triangle', wet: .7, pan: Math.random() - .5 }); tone({ ...B, f: f * 2, d: .35, g: .045, type: 'sine', wet: .5 }); } }
       else {
