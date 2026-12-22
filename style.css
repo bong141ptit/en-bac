@@ -157,3 +157,4 @@ p.sv{font-size:15px;line-height:1.35}div.sv{display:grid;grid-template-columns:a
 #cxN{display:none;color:var(--gold,#ffd98a);font-weight:700;margin:0}#hangar.codex .tabs,#hangar.codex #stats,#hangar.codex #bag,#hangar.codex #fly,#hangar.codex #strip,#hangar.codex #spots{display:none!important}#hangar.codex #cxN,#hangar.codex #hInfo{display:block!important}
 #hangar.codex .spec{justify-content:flex-start}#hangar.codex .sp{margin-top:auto;display:flex!important}
 #hangar.codex #hSpD{display:block!important}
+ol.hiscore{list-style:none;margin:0;padding:0;display:grid;gap:4px}.hiscore li{display:flex;align-items:center;gap:12px;padding:7px 14px;background:rgb(255 244 222/.07);border-radius:8px}.hiscore b{color:#ffd98a;font-size:20px;width:18px}.hiscore span{flex:1;font-weight:700;font-size:17px}.hiscore small{display:block;font-weight:500;font-size:13px;opacity:.8}.hiscore em{font-style:normal;opacity:.75;font-size:14px}

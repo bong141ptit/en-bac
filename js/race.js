@@ -63,11 +63,17 @@ function finishRace() {
   $('again').textContent = 'Đua lại'; $('again').onclick = () => begin(false, null, 'race:' + r.id); $('swap').onclick = () => openHangar({ mi: 'race:' + r.id }); $('share').onclick = () => shareCard(secs(t), 'Đua vòng sáng: ' + r.n); $('home').textContent = 'Về Thử sức'; $('home').onclick = () => { show('menu'); openPage('modes'); }; show('over');
 }
 
+// Năm lượt vô tận cao nhất, ở PROG.top. Bay lại sau khi rơi vẫn là một lượt nên thay chỗ kết quả trước
+function keepTop(wave) {
+  if (!(G.score > 0)) return; const now = new Date(), rec = { s: G.score, w: wave, k: G.kills, h: opt.hero, d: opt.diff, t: now.getDate() + '/' + (now.getMonth() + 1) }; if (G.revived && PROG.topLast && Array.isArray(PROG.top)) PROG.top = PROG.top.filter(x => x.s !== PROG.topLast);
+  PROG.topLast = rec.s; PROG.top = [...(Array.isArray(PROG.top) ? PROG.top : []), rec].sort((a, b) => b.s - a.s).slice(0, 5); const i = PROG.top.indexOf(rec); if (i > 0) (G.notes = G.notes || []).push('Lượt cao thứ ' + (i + 1) + ' của bạn');
+}
 /* ---------- Trang Thử sức: Đấu trùm và các đường đua ---------- */
 function drawModes() {
   const R = PROG.race || {}, row = (id, t, d, e, off) => `<button type="button" class="task${off ? ' off' : ''}" data-go="${id}"><span><b>${t}</b><small>${d}</small></span><em>${e}</em></button>`;
   $('modeL').innerHTML = row('rush', 'Đấu trùm', rushOk() ? (PROG.rush ? 'Kỷ lục: ' + rushText(PROG.rush) : 'Năm trùm nối tiếp, giữa hai trận chọn một thẻ sức mạnh') : 'Qua nhiệm vụ 8 để mở', rushOk() ? 'Chơi' : 'Chưa mở', !rushOk()) + '<h3>Đua vòng sáng</h3>' +
     RACES.map(r => { const b = R[r.id]; return row('race:' + r.id, r.n + (b && b.m ? `<i class="md" style="--c:${MCOL[b.m]}" title="Huy chương ${MEDAL[b.m]}"></i>` : ''), b ? `Kỷ lục ${secs(b.t)}. ${b.m < 3 ? 'Huy chương ' + MEDAL[b.m + 1] + ': ' + secs([r.bronze, r.silver, r.gold][b.m]) : 'Bay lại để phá bóng ma của mình'}` : r.d + '. Vàng: ' + secs(r.gold), b ? 'Đua lại' : 'Đua'); }).join('');
+  const top = Array.isArray(PROG.top) ? PROG.top : []; if (top.length) $('modeL').innerHTML += '<h3>Vô tận, lượt cao nhất</h3><ol class="hiscore">' + top.map((x, i) => `<li><b>${i + 1}</b><span>${vn(+x.s || 0)}<small>Tới đợt ${+x.w || 1}, ${(HEROES[x.h] || HEROES[0]).name}, ${(DIFF[x.d] || DIFF[1]).name.toLowerCase()}</small></span><em>${String(x.t || '').replace(/[^\d/]/g, '')}</em></li>`).join('') + '</ol>';
   $('modeL').innerHTML += '<h3>Sổ tay</h3>' + row('codex', 'Sổ tay kẻ địch', 'Xoay ngắm từng loại Quạ trong buồng chứa, kèm mẹo đánh', CODEX.filter(codexOk).length + '/' + CODEX.length);
   drawCoin();
 }

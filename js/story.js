@@ -211,7 +211,8 @@ function updateMission(dt) {
     MI.rings.forEach((r, i) => { const u = r.m.material.color; i ? u.setRGB(.9, .7, .45) : u.setRGB(4, 2.4, .8); r.m.material.opacity = i ? .5 : 1; r.m.scale.setScalar(i ? 1 : 1 + .05 * Math.sin(G.t * 6)); });
     const r = MI.rings[0], d = r.p.distanceTo(PL.pos);
     if (d < 58) { puff(r.p.x, r.p.y, r.p.z, 0, 0, 0, .7, 30, 90, RING, 5, 3, 1, .9); SND.play('lantern'); PL.boost = 1; G.score += 100; scene.remove(r.m); r.m.material.dispose(); MI.rings.shift(); if (!MI.rings.length) return nextStep(); }
-    else if (d > 1300 && T1.copy(r.p).sub(PL.pos).dot(PL.f) < 0) { layRings(MI.rings.length); talk('lam', 'Lỡ vòng rồi. Tôi đặt lại phía trước cho cậu.'); }
+    else if ((MI.miss = T1.copy(r.p).sub(PL.pos).normalize().dot(PL.f) < .35 ? (MI.miss || 0) + dt : 0) > 3.2 || d > 1300 && T1.dot(PL.f) < 0) { // lạc vòng quá ba giây thì đặt lại trước mũi, khỏi phải lượn vòng tìm
+      MI.miss = 0; layRings(MI.rings.length); talk('lam', 'Lỡ vòng rồi. Tôi đặt lại phía trước cho cậu.'); }
     if (s.low) { MI.det = clamp(MI.det + (PL.pos.y > 200 ? dt / 2.6 : -dt / 3), 0, 1); if (MI.det >= 1) { MI.det = .25; if (!MI.seen) { MI.seen = 1; talk('lam', 'Lộ rồi! Xuống thấp ngay!'); } launch(T1.copy(PL.pos).addScaledVector(PL.f, 1300).addScaledVector(PL.r, rnd(-500, 500)).setY(20).clone(), UP, PL, true, 130, { coast: .8, dmg: 16 }); } }
     return;
   }
