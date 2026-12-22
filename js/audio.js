@@ -1,12 +1,15 @@
 'use strict';
 // Toàn bộ âm thanh tổng hợp bằng WebAudio: động cơ, gió, súng, tên lửa, nổ có khoảng cách và hướng, nhạc nền theo tình huống.
 const SND = (() => {
-  let ac, mus, sfx, wet, noise, en, step = 0, next = 0, mood = 0, key = 0, alarmT = 0; const vol = { mus: .6, sfx: .85 }, last = {};
+  let ac, mus, sfx, body, wet, noise, en, step = 0, next = 0, mood = 0, key = 0, alarmT = 0; const vol = { mus: .6, sfx: .85 }, last = {};
   function init() {
     if (ac) { ac.resume().catch(() => {}); return; }
     try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
     const cp = ac.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; const lim = ac.createDynamicsCompressor(), top = ac.createGain(); lim.threshold.value = -9; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .12; top.gain.value = .7; cp.connect(lim).connect(top).connect(ac.destination); // chặn vỡ tiếng khi nhiều vụ nổ chồng nhau
-    mus = ac.createGain(); sfx = ac.createGain(); mus.connect(cp); sfx.connect(cp); apply();
+    mus = ac.createGain(); sfx = ac.createGain(); if (isTouch) { const sf = ac.createBiquadFilter(); sf.type = 'lowshelf'; sf.frequency.value = 190; sf.gain.value = -9; sf.connect(cp); mus.connect(sf); sfx.connect(sf); } else { mus.connect(cp); sfx.connect(cp); } // máy cảm ứng: bớt trầm để bộ nén khỏi ghìm cả phần tai nghe được
+    apply();
+    // Loa điện thoại gần như câm dưới 400 Hz: bẻ cong phần trầm của tiếng nổ, tiếng trống để sinh họa âm trung, tai vẫn nghe ra cú đấm
+    body = ac.createGain(); const lo = ac.createBiquadFilter(), sh = ac.createWaveShaper(), hi = ac.createBiquadFilter(), top2 = ac.createBiquadFilter(), bg = ac.createGain(), cv2 = new Float32Array(513); for (let i = 0; i < 513; i++) { const x = i / 256 - 1; cv2[i] = Math.tanh(x * 5) * .7 + (Math.tanh(x * 5) ** 2) * .3; } lo.type = 'lowpass'; lo.frequency.value = 220; sh.curve = cv2; hi.type = 'highpass'; hi.frequency.value = 330; top2.type = 'lowpass'; top2.frequency.value = 1500; bg.gain.value = isTouch ? .9 : .2; body.connect(lo).connect(sh).connect(hi).connect(top2).connect(bg).connect(sfx);
     const R = ac.sampleRate, ir = ac.createBuffer(2, R * 2.400, R); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.200; }
     const cv = ac.createConvolver(); cv.buffer = ir; wet = ac.createGain(); wet.gain.value = .5; wet.connect(cv); cv.connect(sfx); const mw = ac.createGain(); mw.gain.value = .5; cv.connect(mw); mw.connect(mus);
     noise = ac.createBuffer(1, R * 2, R); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -20,17 +23,17 @@ const SND = (() => {
   // Gọi mỗi khung hình: tiếng động cơ theo ga, gió theo tốc độ, tiếng sóng khi bay thấp, nghẹt tiếng trong mây
   function engine({ on, thr, boost, spd, alt, cloud, turn }) {
     if (!ac || !en) return; const k = on ? 1 : 0, m = 1 - cloud * .55;
-    set(en.roar.g.gain, k * (.13 + thr * .13 + boost * .16)); set(en.roar.b.frequency, (220 + thr * 420 + boost * 620) * m); set(en.hiss.g.gain, k * (.014 + thr * .022 + boost * .03)); set(en.hiss.b.frequency, 1100 + thr * 1200);
+    set(en.roar.g.gain, k * (.13 + thr * .13 + boost * .12)); set(en.roar.b.frequency, (220 + thr * 420 + boost * 430) * m); set(en.hiss.g.gain, k * (.014 + thr * .022 + boost * .03)); set(en.hiss.b.frequency, 1100 + thr * 1200);
     set(en.wind.g.gain, k * (.02 + spd * .06 + turn * .09 + cloud * .16)); set(en.wind.b.frequency, 380 + spd * 500 + turn * 420); set(en.sea.g.gain, k * clamp(1 - alt / 160, 0, 1) * .2); set(en.ab.g.gain, k * boost * .55);
     const f = 54 + thr * 34 + boost * 22; set(en.t1.o.frequency, f); set(en.t2.o.frequency, f * 1.017); set(en.t1.g.gain, k * .075); set(en.t2.g.gain, k * .075); set(en.t1.b.frequency, (200 + thr * 300) * m); set(en.whine.o.frequency, 1300 + thr * 900 + boost * 500); set(en.whine.g.gain, k * .0045);
   }
-  function out(o) { const g = ac.createGain(); g.gain.value = o.v ?? 1; let n = g; if (o.pan) { const p = ac.createStereoPanner(); p.pan.value = clamp(o.pan, -1, 1); g.connect(p); n = p; } n.connect(o.bus || sfx); if (o.wet) { const w = ac.createGain(); w.gain.value = o.wet; n.connect(w); w.connect(wet); } return g; }
+  function out(o) { const g = ac.createGain(); g.gain.value = o.v ?? 1; let n = g; if (o.pan) { const p = ac.createStereoPanner(); p.pan.value = clamp(o.pan, -1, 1); g.connect(p); n = p; } n.connect(o.bus || sfx); if (!o.bus) n.connect(body); if (o.wet) { const w = ac.createGain(); w.gain.value = o.wet; n.connect(w); w.connect(wet); } return g; }
   function tone(o) { const { f, to = f, d = .15, type = 'square', g = .2, a = .004, lp } = o, t = o.t ?? ac.currentTime; const os = ac.createOscillator(), v = ac.createGain(); os.type = type; os.frequency.setValueAtTime(f, t); if (to != f) os.frequency.exponentialRampToValueAtTime(Math.max(18, to), t + d); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + a); v.gain.exponentialRampToValueAtTime(.0006, t + Math.max(d, a + .01)); let n = os; if (lp) { const q = ac.createBiquadFilter(); q.frequency.value = lp; os.connect(q); n = q; } n.connect(v).connect(out(o)); os.start(t); os.stop(t + d + a + .03); }
   function hiss(o) { const { d = .3, g = .3, f = 1200, to = f, type = 'lowpass', q = .7, a = .002 } = o, t = o.t ?? ac.currentTime; const s = ac.createBufferSource(), b = ac.createBiquadFilter(), v = ac.createGain(); s.buffer = noise; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(Math.max(30, to), t + d); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + a); v.gain.exponentialRampToValueAtTime(.0006, t + d); s.connect(b).connect(v).connect(out(o)); s.start(t, Math.random()); s.stop(t + d + .03); }
   const N = () => ac.currentTime;
   const FXS = {
-    gun: [.06, o => { hiss({ ...o, d: .07, g: .34, f: 2600, to: 500 }); tone({ ...o, f: 190, to: 55, d: .07, g: .3, type: 'square', lp: 900 }); hiss({ ...o, d: .16, g: .05, f: 900, to: 200, wet: .5 }); }],
-    egun: [.07, o => { hiss({ ...o, d: .08, g: .2, f: 1500, to: 300 }); tone({ ...o, f: 130, to: 50, d: .08, g: .18, lp: 600 }); }],
+    gun: [.06, o => { hiss({ ...o, d: .075, g: .55, f: 3600, to: 900 }); hiss({ ...o, d: .045, g: .5, f: 1500, to: 800, type: 'bandpass', q: .8 }); tone({ ...o, f: 190, to: 55, d: .07, g: .3, type: 'square', lp: 900 }); hiss({ ...o, d: .16, g: .05, f: 900, to: 200, wet: .5 }); }],
+    egun: [.07, o => { hiss({ ...o, d: .08, g: .28, f: 2100, to: 600 }); tone({ ...o, f: 130, to: 50, d: .08, g: .18, lp: 600 }); }],
     whiz: [.09, o => hiss({ ...o, d: .16, g: .3, f: 4200, to: 900, type: 'bandpass', q: 5 })],
     hit: [.05, o => { tone({ ...o, f: 1700, to: 700, d: .05, g: .07, type: 'triangle' }); hiss({ ...o, d: .05, g: .12, f: 5000, type: 'highpass' }); }],
     missile: [.03, o => { hiss({ ...o, d: 1.500, g: .55, f: 500, to: 3400, type: 'bandpass', q: .6, a: .04, wet: .4 }); hiss({ ...o, d: .3, g: .5, f: 900, to: 120 }); tone({ ...o, f: 120, to: 48, d: .4, g: .3, type: 'sine' }); }],
@@ -39,7 +42,7 @@ const SND = (() => {
     hurt: [.12, o => { hiss({ d: .35, g: .7, f: 1500, to: 120 }); tone({ f: 260, to: 60, d: .3, g: .4, type: 'sawtooth', lp: 900 }); }],
     flare: [.1, () => { for (let i = 0; i < 5; i++) { hiss({ t: N() + i * .09, d: .4, g: .22, f: 3800, to: 900, type: 'bandpass', pan: i % 2 ? .5 : -.5, wet: .3 }); tone({ t: N() + i * .09, f: 240, to: 90, d: .09, g: .2, type: 'sine' }); } }],
     roll: [.1, () => hiss({ d: .8, g: .5, f: 320, to: 1500, type: 'bandpass', q: 1.200, a: .25 })],
-    boost: [.3, () => { hiss({ d: 1.200, g: .7, f: 160, to: 900, a: .06 }); tone({ f: 48, to: 80, d: .8, g: .5, type: 'sine' }); }],
+    boost: [.3, () => { hiss({ d: 1.200, g: .7, f: 160, to: 900, a: .06 }); hiss({ d: .9, g: .4, f: 500, to: 2600, type: 'bandpass', q: .8, a: .08 }); tone({ f: 48, to: 80, d: .8, g: .5, type: 'sine' }); }],
     beam: [.3, () => { tone({ f: 70, to: 420, d: 3.200, g: .3, type: 'sawtooth', lp: 1500, a: .08, wet: .5 }); tone({ f: 640, to: 900, d: 3.200, g: .09, type: 'sine', a: .1 }); hiss({ d: 3.200, g: .3, f: 2400, to: 3600, type: 'bandpass', a: .1 }); }],
     clank: [.1, () => { tone({ f: 210, to: 90, d: .22, g: .3, type: 'triangle', wet: .6 }); hiss({ d: .5, g: .22, f: 2600, to: 500, type: 'bandpass', wet: .4 }); tone({ f: 1320, d: .25, g: .035, type: 'sine', wet: .7 }); }],
     weld: [.1, o => { for (let i = 0; i < 4; i++) hiss({ ...o, t: N() + i * .07, d: .05, g: .09, f: 5200, type: 'highpass', wet: .3 }); }],
@@ -58,7 +61,7 @@ const SND = (() => {
     thunder: [.5, o => { hiss({ ...o, d: .25, g: .5, f: 1800, to: 300 }); hiss({ ...o, d: 3.4, g: .9, f: 420, to: 45, a: .12, wet: .9 }); tone({ ...o, f: 70, to: 24, d: 2.2, g: .6, type: 'sine', a: .1 }); }],
     pull: [.25, () => { for (let i = 0; i < 2; i++) tone({ f: 420, to: 1150, d: .2, g: .14, type: 'triangle', lp: 3200, a: .02, t: N() + i * .24 }); }],
     // Giọng bộ đàm: chuỗi âm ngắn theo nhịp câu nói, mỗi nhân vật một cao độ, có tiếng rè mở và đóng máy
-    voice: [.4, o => { hiss({ d: .07, g: .1, f: 3200, type: 'bandpass', q: 2 }); let t = N() + .09; const n = Math.min(16, Math.round((o.n || 30) / 4.5)); for (let i = 0; i < n; i++) { const last = i > n - 3, f = o.f * (1 + .22 * Math.sin(i * 1.7 + (o.n || 0)) + (Math.random() - .5) * .16) * (last ? .88 : 1), d = .055 + Math.random() * .045; tone({ t, f, to: f * (Math.random() < .5 ? 1.12 : .9), d, g: .085, type: 'sawtooth', lp: 900 + o.f * 3.2 }); t += d + .012 + (Math.random() < .16 ? .09 : 0); } hiss({ t: t + .03, d: .05, g: .08, f: 2600, type: 'bandpass', q: 2 }); }],
+    voice: [.4, o => { hiss({ d: .07, g: .1, f: 3200, type: 'bandpass', q: 2 }); let t = N() + .09; const n = Math.min(16, Math.round((o.n || 30) / 4.5)); for (let i = 0; i < n; i++) { const last = i > n - 3, f = o.f * (1 + .22 * Math.sin(i * 1.7 + (o.n || 0)) + (Math.random() - .5) * .16) * (last ? .88 : 1), d = .055 + Math.random() * .045; tone({ t, f, to: f * (Math.random() < .5 ? 1.12 : .9), d, g: .17, type: 'sawtooth', lp: 1500 + o.f * 4 }); tone({ t, f: f * 4, to: f * 4.3, d: d * 1.1, g: .13, type: 'triangle' }); hiss({ t, d, g: .06, f: 1700, type: 'bandpass', q: 2.5 }); t += d + .012 + (Math.random() < .16 ? .09 : 0); } hiss({ t: t + .03, d: .05, g: .08, f: 2600, type: 'bandpass', q: 2 }); }],
     click: [0, () => tone({ f: 740, to: 1100, d: .07, g: .1, type: 'triangle' })]
   };
   function play(k, o = {}) { if (!ac || ac.state != 'running' || !vol.sfx) return; const [gap, fn] = FXS[k], t = ac.currentTime; if (o.v !== undefined && o.v < .02) return; if (t - (last[k] ?? -9) < gap) return; last[k] = t; fn(o); }
