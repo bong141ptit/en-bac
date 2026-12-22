@@ -234,7 +234,7 @@ function finishMission() {
   $('oC').textContent = '+' + vn(coin) + ' xu'; $('oL').textContent = [chap && 'Mở chương mới: ' + CHAP[chap.ch], med && 'Nhận huy hiệu Khó', un.length && 'Mở khóa ' + un.join(', '), got, ...(G.notes || [])].filter(Boolean).slice(0, 3).join('. '); G.notes = []; $('oL').hidden = !$('oL').textContent;
   $('oQ').hidden = !win; if (win) $('oQ').innerHTML = `<b style="color:${CAST[m.out[0]].c}">${CAST[m.out[0]].n}</b> ${m.out[1]}`;
   const end = win && !dare && m.fin; $('again').textContent = next ? 'Nhiệm vụ tiếp theo' : end ? 'Bay giữa bình minh' : 'Bay lại'; $('again').onclick = () => end ? epilogue(m.ch) : begin(false, null, next ? i + 1 : i, dare); $('revive').hidden = true; $('share').onclick = () => shareCard(win ? st + ' sao' : vn(G.score) + ' điểm', `Nhiệm vụ ${i + 1}: ${m.n}`); $('swap').onclick = () => openHangar({ mi: next ? i + 1 : i, mod: dare }); $('home').textContent = 'Bản đồ'; $('home').onclick = () => { show('menu'); openPage('camp', next || chap ? i + 1 : i); };
-  show('over'); if (!win) SND.mood(0);
+  show('over'); if (!win) SND.mood(0); else for (let k = 0; k < st; k++) setTimeout(() => G.mode == 'over' && SND.play('kill', { n: 2 + k * 2 }), 250 + k * 300); // tiếng chuông theo từng ngôi sao
 }
 // Đoạn kết: bay tự do trên vịnh đã yên, ba người nói lời cuối
 function epilogue(ch = 2) {

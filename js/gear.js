@@ -33,6 +33,12 @@ function effective(hi) {
 }
 let HE = null; const hero = () => HE || (HE = withPerks(effective(opt.hero)));
 function equip(id) { const it = itemOf(id), e = BAG.eq[opt.hero] = { ...fitted() }; if (!BAG.own[id]) return; if (e[it.s] == id) delete e[it.s]; else e[it.s] = id; HE = null; saveBag(); return e[it.s] == id; }
+// Bộ tốt nhất đang có cho chiếc hiện tại: hạng cao trước, rồi tới cấp
+const rank = id => { const i = itemOf(id); return i && BAG.own[id] ? i.t * 10 + BAG.own[id] : -1; };
+function bestSet() { const o = {}; for (const s of SLOTS) for (const i of ITEMS) if (i.s == s.k && rank(i.id) > rank(o[s.k])) o[s.k] = i.id; return o; }
+const canBetter = () => { const b = bestSet(), e = fitted(); return SLOTS.some(s => rank(b[s.k]) > rank(e[s.k])); };
+function fitBest() { const b = bestSet(), e = fitted(); for (const s of SLOTS) if (rank(e[s.k]) >= rank(b[s.k])) b[s.k] = e[s.k] || b[s.k]; for (const k in b) if (!b[k]) delete b[k]; BAG.eq[opt.hero] = b; HE = null; saveBag(); }
+const firstFit = () => { if (!BAG.eq[opt.hero]) fitBest(); }; // chiếc mới mở chưa từng lắp gì thì lắp sẵn cho người chơi
 // Nhặt đồ: ưu tiên món chưa có, trùng thì nâng cấp (tối đa cấp 3)
 function loot(best) {
   const r = Math.random(), t = best ? 2 : r < .12 + G.wave * .03 ? 2 : r < .5 ? 1 : 0; let c = ITEMS.filter(i => i.t == t && (BAG.own[i.id] || 0) < 3); if (!c.length) c = ITEMS.filter(i => (BAG.own[i.id] || 0) < 3); if (!c.length) { pay(80); return 'Kho đã đầy, thưởng 80 xu'; } const nw = c.filter(i => !BAG.own[i.id]); if (nw.length && Math.random() < .75) c = nw;
