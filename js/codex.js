@@ -18,7 +18,7 @@ const CODEX = [
 ];
 const foeKey = e => e.gold ? 'gold' : e.guard ? 'guard' : e.night ? 'night' : e.name == 'Quạ Trắng' || e.name == 'Quạ Xám' ? 'twin' : e.kind;
 const codexOk = c => !!(PROG.seen || {})[c.id] || c.mi !== undefined && !!PROG.stars[c.mi];
-function seeFoe(e) { const k = foeKey(e); if (e.par || !e.sc) return; const s = PROG.seen = PROG.seen || {}, c = CODEX.find(c => c.id == k); if (!c) return; if (!codexOk(c)) { (G.notes = G.notes || []).push('Sổ tay có thêm ' + c.n); } s[k] = (s[k] || 0) + 1; G.dirty = true; }
+function seeFoe(e) { const k = foeKey(e); if (e.par || !e.sc) return; const s = PROG.seen = PROG.seen || {}, c = CODEX.find(c => c.id == k); if (!c) return; if (!codexOk(c)) { logNote('Sổ tay có thêm ' + c.n); } s[k] = (s[k] || 0) + 1; G.dirty = true; }
 function codexModel(c) {
   const g = new THREE.Group(), dark = !codexOk(c); g.flames = []; g.gear = new THREE.Object3D(); MAT.shade = MAT.shade || new THREE.MeshBasicMaterial({ color: '#0e0914' });
   const add = (geo, mat = MAT.dull, s = 1, p) => { const m = new THREE.Mesh(geo, dark ? MAT.shade : mat); m.scale.setScalar(s); if (p) m.position.set(...p); m.castShadow = true; g.add(m); return m; };

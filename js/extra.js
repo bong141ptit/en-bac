@@ -68,7 +68,9 @@ const FEATS = [
 ];
 const featV = f => Math.min(f.n, f.v ? f.v() : (PROG.tot || {})[f.k] || 0), featNew = () => FEATS.some(f => featV(f) >= f.n && !(PROG.feat || {})[f.id]);
 // Tin vui: đang bay thì hiện nhỏ ở mép dưới để khỏi che trận đánh, hết trận thì nằm trong bảng kết quả
-function note(s) { SND.play('lantern'); if (G.mode != 'play') return toast(s); G.note = { s, t: 4 }; (G.notes = G.notes || []).push(s); }
+// Tin cùng loại gộp một dòng cho bảng kết quả khỏi lặp chữ
+function logNote(s) { const L = G.notes = G.notes || [], h = 'Sổ tay có thêm ', i = s.startsWith(h) ? L.findIndex(x => x.startsWith(h)) : -1; if (i < 0) L.push(s); else L[i] += ', ' + s.slice(h.length); }
+function note(s) { SND.play('lantern'); if (G.mode != 'play') return toast(s); G.note = { s, t: 4 }; logNote(s); }
 function countFeat(k, n) {
   const t = PROG.tot = PROG.tot || {}, o = t[k] || 0; t[k] = o + n; G.dirty = true;
   for (const f of FEATS) if (f.k == k && o < f.n && t[k] >= f.n) { note('Thành tích mới: ' + f.t); }

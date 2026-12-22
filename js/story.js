@@ -110,9 +110,10 @@ const MIS = [
     { foe: { ship: 1, jet: 2 }, g: 'Phá tàu ra đa', say: [['lam', 'Tàu ra đa kia rồi! Đánh chìm nó, hết phải nấp!']] }] },
   { n: 'Hạm đội Quạ', ch: 1, day: .25, par: 75, b: 'Ba tàu chiến chắn cửa Biển Lửa. Bổ nhào từ trên cao, thả tên lửa rồi thoát.', out: ['chua', 'Én Bạc. Cái tên cũ đó mà cũng có đứa dám dùng lại sao?'], steps: [
     { foe: { ship: 3, jet: 2 }, only: 'ship', g: 'Đánh chìm tàu', say: [['lam', 'Ba tàu chiến, pháo phòng không dày đặc.'], ['seu', 'Đổi độ cao liên tục. Pháo thủ ghét nhất kẻ không bay thẳng.']] }] },
-  { n: 'Phi đội Quạ Đỏ', ch: 1, day: .4, par: 48, b: 'Năm phi công giỏi nhất của Quạ Chúa đang săn riêng cậu.', out: ['seu', 'Hạ cả Quạ Đỏ... Hồi bằng tuổi cháu, ta còn chưa làm được.'], steps: [
+  { n: 'Phi đội Quạ Đỏ', ch: 1, day: .4, par: 80, b: 'Những phi công giỏi nhất của Quạ Chúa đang săn riêng cậu.', out: ['seu', 'Hạ cả Quạ Đỏ... Hồi bằng tuổi cháu, ta còn chưa làm được.'], steps: [
     { foe: { ace: 2 }, g: 'Hạ Quạ Đỏ', say: [['chua', 'Quạ Đỏ, mang cái đuôi con én đó về đây.'], ['lam', 'Hai chiếc đi trước, còn nữa phía sau!']] },
-    { foe: { ace: 3 }, g: 'Hạ Quạ Đỏ', say: [['lam', 'Ba chiếc cuối! Chúng biết thả bẫy nhiệt, bắn súng chắc ăn hơn.']] }] },
+    { foe: { ace: 3 }, g: 'Hạ Quạ Đỏ', say: [['lam', 'Thêm ba chiếc! Chúng biết thả bẫy nhiệt, bắn súng chắc ăn hơn.']] },
+    { foe: { ace: 2, jet: 4 }, g: 'Hạ tốp cứu viện', say: [['chua', 'Cả phi đội, cất cánh. Đừng để nó về tới tổ.'], ['seu', 'Hắn cuống rồi. Đánh nốt đi cháu.']] }] },
   { n: 'Quạ Chúa', ch: 1, day: .06, par: 105, b: 'Hắn đích thân cất cánh. Một mình cậu, một mình hắn. Chắc vậy.', out: ['chua', 'Khá lắm. Nhưng cứ nhìn lên trời đi, Én Bạc. Mặt trời của ngươi sắp tắt rồi.'], steps: [
     { king: 1, g: 'Hạ Quạ Chúa', say: [['chua', 'Sếu dạy ngươi bay ngược nắng chưa? Để ta dạy.'], ['seu', 'Bình tĩnh. Hắn luôn vòng trái trước khi phóng tên lửa.']] }] },
   { n: 'Bão tên lửa', ch: 2, day: .02, par: 86, b: 'Pháo đài Màn Đêm che kín mặt trời. Trụ lại đủ lâu để Lam tìm ra điểm yếu.', out: ['lam', 'Tìm ra rồi! Bốn động cơ nuôi lá chắn. Nhưng ta cần Bác Sếu.'], steps: [
@@ -138,15 +139,18 @@ const MIS = [
   { n: 'Vệt sóng lạ', ch: 4, day: .8, par: 85, b: 'Một cái bóng rất dài lướt dưới mặt biển, ngay sát làng chài.', out: ['trang', 'Khoan bắn! Tín hiệu bọn ta phát đêm đó... nó đánh thức một thứ dưới đáy vịnh. Bọn ta không biết là nó còn sống.'], steps: [
     { rings: 7, low: true, g: 'Lần theo vệt sóng', say: [['lam', 'Có gì đó dài lắm đang bơi dưới kia. Bám sát mặt nước giúp tôi.'], ['seu', 'Vịnh này ngày xưa có một cỗ máy bị chôn. Ta cứ tưởng là chuyện kể.']] },
     { foe: { night: 3, guard: 1, drone: 4 }, g: 'Hạ Quạ hoang', say: [['lam', 'Quạ, nhưng không có ai trong buồng lái! Có thứ gì đang điều khiển chúng!']] }] },
-  { n: 'Đàn Quạ hoang', ch: 4, day: .95, par: 100, b: 'Những chiếc Quạ rơi năm xưa tự cất cánh, bay về làng chài.', out: ['chua', 'Máy bay của ta mà không nghe lời ta. Kẻ nào đang cầm lái, ta muốn gặp mặt.'], steps: [
+  { n: 'Đàn Quạ hoang', ch: 4, day: .95, par: 140, b: 'Những chiếc Quạ rơi năm xưa tự cất cánh, bay về làng chài.', out: ['chua', 'Máy bay của ta mà không nghe lời ta. Kẻ nào đang cầm lái, ta muốn gặp mặt.'], steps: [
     { foe: { guard: 3, drone: 5 }, g: 'Phá tường khiên', say: [['chua', 'Quạ Khiên do ta thiết kế. Lưng chúng mỏng như giấy, cứ vòng ra sau.']] },
+    { foe: { zep: 1, jet: 3, drone: 3 }, g: 'Hạ khí cầu pháo', say: [['lam', 'Khí cầu pháo cũng tự bay à! Để dành bẫy nhiệt, nó phóng tên lửa từng cặp đấy.']] },
     { foe: { bomber: 2, night: 2, ace: 1 }, g: 'Chặn tốp ném bom', say: [['trang', 'Để bọn ta chỉ cho: Quạ Đêm giấu được thân, không giấu được khói cánh.'], ['lam', 'Tôi vẫn chưa quen được việc các người ở cùng phe đâu nhé.']] }] },
   { n: 'Bóng dài trong mây', ch: 4, day: .55, th: 2, par: 95, b: 'Nó trồi lên giữa cơn dông. Bắn vỡ ngọc, buộc nó lộ mặt.', out: ['seu', 'Rồng Thép. Người xưa rèn nó để giữ vịnh. Ngủ lâu quá, nó quên mất ai là bạn rồi.'], steps: [
     { foe: { jet: 3, night: 1 }, g: 'Dọn đường', say: [['lam', 'Mây dày quá, ra đa chỉ thấy một vệt dài. Rất dài.']] },
     { drag: { gem: 4, hp: .9, flee: true }, g: 'Bắn vỡ ngọc rồng', say: [['lam', 'Trời ơi. Đó là... một con rồng?'], ['seu', 'Ngọc trên lưng nuôi lá chắn của nó. Bám theo thân mà bắn!']] }] },
-  { n: 'Rồng Thép', ch: 4, day: .7, par: 190, fin: 1, b: 'Nó đang tới làng chài. Phải đánh thức con rồng, bằng rất nhiều đạn.', out: ['lam', 'Lớp vỏ thép bong hết rồi, bên trong toàn ánh sáng! Nó tỉnh rồi. Tôi nghĩ từ nay nó gác vịnh cho mình ngủ.'], steps: [
+  { n: 'Rồng Thép', ch: 4, day: .7, par: 240, fin: 1, b: 'Nó đang tới làng chài. Phải đánh thức con rồng, bằng rất nhiều đạn.', out: ['lam', 'Lớp vỏ thép bong hết rồi, bên trong toàn ánh sáng! Nó tỉnh rồi. Tôi nghĩ từ nay nó gác vịnh cho mình ngủ.'], steps: [
     { ally: 'chua', tough: 900, foe: { guard: 2, night: 2 }, g: 'Phá vòng gác', fail: 'Quạ Chúa bị bắn hạ', say: [['chua', 'Rồng à. Cuối cùng cũng có đối thủ xứng tầm.'], ['trang', 'Bọn ta giữ làng chài. Lần này là thật.']] },
-    { drag: { gem: 6 }, g: 'Đánh thức Rồng Thép', fail: 'Quạ Chúa bị bắn hạ', say: [['lam', 'Sáu viên ngọc trên lưng! Vỡ hết thì đầu nó mất khiên!'], ['seu', 'Nó hít hơi là sắp phun lửa. Đừng bay thẳng trước mặt nó.']] }] }
+    { drag: { gem: 5, flee: true }, g: 'Bắn vỡ ngọc rồng', fail: 'Quạ Chúa bị bắn hạ', say: [['lam', 'Năm viên ngọc trên lưng! Vỡ hết là nó mất khiên!'], ['seu', 'Nó hít hơi là sắp phun lửa. Đừng bay thẳng trước mặt nó.']] },
+    { foe: { jet: 3, ace: 2, drone: 5 }, g: 'Giữ làng chài', fail: 'Quạ Chúa bị bắn hạ', say: [['lam', 'Nó lặn mất rồi! Khoan, đàn Quạ hoang nhân lúc này ập vào làng!'], ['trang', 'Bọn ta chặn cánh trái. Cánh phải là của ngươi, Én Bạc.']] },
+    { drag: { gem: 5, hp: .95 }, g: 'Đánh thức Rồng Thép', fail: 'Quạ Chúa bị bắn hạ', say: [['lam', 'Biển sôi lên kìa! Nó trồi lên lại, ngọc sáng rực!'], ['chua', 'Dồn hết vào nó. Bây giờ, hoặc không bao giờ.']] }] }
 ];
 let MI = null;
 const foes = k => ents.filter(e => !e.dead && !e.gone && !e.par && !e.gold && (!k || e.kind == k)).length;
@@ -162,14 +166,17 @@ function dayDare() { // cùng một ngày thì mọi người gặp cùng một 
   const d = rollDay(); let s = 7; for (const c of d.d) s = (s * 33 + c.charCodeAt(0)) >>> 0; const L = [1, 2, 3, 5, 6, 8, 9, 10, 13, 14, 17].filter(missionOk); if (!L.length) return null;
   return { mi: L[s % L.length], mod: Object.keys(MODS)[(s >>> 5) % 4] };
 }
+let again = null; // thua giữa chừng: { k: chặng, t: giờ đã bay }, dùng một lần cho lượt kế
 function startMission(i, mod) {
   const m = MIS[i]; clearRadio(); MI = { m, i, k: -1, s: null, t: 0, low: 1, ease: 1 - Math.min(.45, .15 * ((PROG.fail || {})[i] || 0)), rings: [], ally: null, det: 0, end: 0, win: false, why: '' };
-  G.wave = i ? 1 + m.ch : 0; setDay(m.day, m.th ?? m.ch); SND.mood(1); say(m.n, mod ? 'Thử thách: ' + MODS[mod].n : 'Nhiệm vụ ' + (i + 1), 3.5); SND.play('wave'); nextStep();
+  G.wave = i ? 1 + m.ch : 0; setDay(m.day, m.th ?? m.ch); SND.mood(1); say(m.n, mod ? 'Thử thách: ' + MODS[mod].n : 'Nhiệm vụ ' + (i + 1), 3.5); SND.play('wave');
+  if (again) { const a = again; again = null; MI.k = a.k - 1; MI.t = a.t; MI.low = .45; const s = m.steps.slice(0, a.k).find(s => s.ally); if (s) MI.ally = makeAlly(s.ally, s.tough); G.sub = 'Bay tiếp từ chặng ' + (a.k + 1) + '/' + m.steps.length; }
+  nextStep();
 }
 function nextStep() {
   if (MI.rush && MI.k >= 0 && MI.m.steps[MI.k + 1] && !MI.go) return rushRest(); MI.go = false; MI.solo = 0;
   const s = MI.s = MI.m.steps[++MI.k]; if (!s) return endMission(true);
-  MI.c = MI.wi = MI.det = MI.lw = 0; MI.more = false; for (const [w, t] of s.say || []) talk(w, typeof t == 'function' ? t() : t);
+  MI.kt = MI.t; MI.c = MI.wi = MI.det = MI.lw = 0; MI.more = false; for (const [w, t] of s.say || []) talk(w, typeof t == 'function' ? t() : t);
   if (MI.k) { PL.hp = Math.min(hero().hp, PL.hp + 30); PL.mis = hero().mis; PL.fl = hero().fl; }
   if (s.day !== undefined) { setDay(s.day, s.th || 0); G.white = .6; } if (MI.rush) say(s.n, s.g, 3.5);
   if (s.low && !MI.k) PL.pos.y = 170; if (s.rings) layRings(s.rings); if (s.foe) { formation(crowd(s.foe), s.far); if (MI.i > 2 || MI.patrol) maybeGold(.2); if (MI.patrol > 2) maybeEvent(.35); } if (s.ally && !MI.ally) MI.ally = makeAlly(s.ally, s.tough);
@@ -254,7 +261,8 @@ function finishMission() {
   $('oT').textContent = win ? 'Hoàn thành' : 'Thất bại'; $('oS').innerHTML = win ? starRow(st) : ''; $('oS').hidden = !win; $('oD').textContent = win ? `${clock(MI.t)} so với mốc ${clock(m.par)}, vỏ thấp nhất ${Math.round(MI.low * 100)}%` : why ? why + '.' : 'Máy bay đã rơi. Thử đổi chiến cơ hoặc nâng cấp linh kiện.'; if (!win) $('oD').textContent += ' Lượt sau địch bắn nhẹ hơn một chút.';
   $('oC').textContent = '+' + vn(coin) + ' xu'; $('oL').textContent = [chap && 'Mở chương mới: ' + CHAP[chap.ch], win && !old && !dare && { 5: 'Mở chế độ Tuần tra trong Thử sức', 7: 'Mở chế độ Đấu trùm trong Thử sức' }[i], med && 'Nhận huy hiệu Khó', un.length && 'Mở khóa ' + un.join(', '), got, ...(G.notes || [])].filter(Boolean).slice(0, 3).join('. '); G.notes = []; $('oL').hidden = !$('oL').textContent;
   $('oQ').hidden = !win; if (win) $('oQ').innerHTML = `<b style="color:${CAST[m.out[0]].c}">${CAST[m.out[0]].n}</b> ${m.out[1]}`;
-  const end = win && !dare && m.fin; $('again').textContent = next ? 'Nhiệm vụ tiếp' : end ? 'Bay giữa bình minh' : 'Bay lại'; $('again').onclick = () => end ? epilogue(m.ch) : begin(false, null, next ? i + 1 : i, dare); $('revive').hidden = true; $('share').onclick = () => shareCard(win ? st + ' sao' : vn(G.score) + ' điểm', `Nhiệm vụ ${i + 1}: ${m.n}`); $('swap').onclick = () => openHangar({ mi: next ? i + 1 : i, mod: dare }); $('home').textContent = 'Bản đồ'; $('home').onclick = () => { show('menu'); openPage('camp', next || chap ? i + 1 : i); };
+  const end = win && !dare && m.fin; $('again').textContent = next ? 'Nhiệm vụ tiếp' : end ? 'Bay giữa bình minh' : 'Bay lại'; $('again').onclick = () => end ? epilogue(m.ch) : begin(false, null, next ? i + 1 : i, dare);
+  const k = !win && !dare ? Math.min(MI.k, m.steps.length - 1) : 0, kt = MI.kt; $('revive').hidden = !k; $('again').classList.toggle('sub', !!k); if (k) { $('revive').textContent = `Bay tiếp chặng ${k + 1}/${m.steps.length}`; $('revive').onclick = () => { again = { k, t: kt }; begin(false, null, i); }; $('again').textContent = 'Bay từ đầu'; } $('share').onclick = () => shareCard(win ? st + ' sao' : vn(G.score) + ' điểm', `Nhiệm vụ ${i + 1}: ${m.n}`); $('swap').onclick = () => openHangar({ mi: next ? i + 1 : i, mod: dare }); $('home').textContent = 'Bản đồ'; $('home').onclick = () => { show('menu'); openPage('camp', next || chap ? i + 1 : i); };
   show('over'); if (!win) SND.mood(0); else for (let k = 0; k < st; k++) setTimeout(() => G.mode == 'over' && SND.play('kill', { n: 2 + k * 2 }), 250 + k * 300); // tiếng chuông theo từng ngôi sao
 }
 // Đoạn kết: bay tự do trên vịnh đã yên, ba người nói lời cuối
