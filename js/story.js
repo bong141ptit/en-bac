@@ -191,7 +191,7 @@ function hitAlly(n) { const a = MI && MI.ally; if (!a || a.gone || MI.end) retur
 function updateMission(dt) {
   if (MI.race) return updateRace(dt); if (MI.rush && updateRush(dt)) return;
   MI.t += MI.end ? 0 : dt; MI.low = Math.min(MI.low, PL.hp / hero().hp); updateAlly(dt);
-  if (MI.end) { if ((MI.end -= dt) <= 0) finishMission(); return; }
+  if (MI.end) { if (MI.win) for (const m of missiles) if (m.foe) m.tgt = null; if ((MI.end -= dt) <= 0) finishMission(); return; }
   const s = MI.s; MI.c += dt;
   if (s.limit && MI.c > s.limit) return endMission(false, s.fail);
   if (s.rings) {
