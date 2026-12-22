@@ -9,8 +9,10 @@ const PROG = (() => {
   const old = store.get('prog'), had = store.get('best') || store.get('bag') || store.get('cp');
   // Người đã chơi bản trước giữ nguyên đủ sáu chiến cơ
   const p = Object.assign({ v: 1, coin: had ? 300 : 0, stars: {}, all: !!had, day: null, streak: 0, last: '', bestWave: 0 }, old);
-  if (typeof p.coin != 'number' || !isFinite(p.coin)) p.coin = 0;
-  if (!p.stars || typeof p.stars != 'object') p.stars = {};
+  // Bản lưu hỏng hoặc bị sửa tay: mục nào sai kiểu thì bỏ riêng mục đó, phần còn lại giữ nguyên
+  for (const k of ['coin', 'streak', 'bestWave']) p[k] = num(p[k], 0, 1e9, 0); if (!isObj(p.stars)) p.stars = {};
+  for (const k of ['tot', 'feat', 'hard', 'sight', 'race', 'seen', 'paint', 'fail', 'tips', 'patrol', 'rush', 'day']) if (p[k] != null && !isObj(p[k])) delete p[k];
+  for (const k of ['paints', 'trails', 'top']) if (p[k] != null && !Array.isArray(p[k])) delete p[k]; if (p.top) p.top = p.top.filter(x => isObj(x) && isFinite(x.s)); if (p.race) for (const k in p.race) if (!isObj(p.race[k]) || !isFinite(p.race[k].t)) delete p.race[k];
   return p;
 })();
 const saveProg = () => store.set('prog', PROG);

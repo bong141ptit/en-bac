@@ -1,7 +1,8 @@
 'use strict';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let isTouch = matchMedia('(pointer:coarse)').matches;
 const store = { get(k, d) { try { const v = localStorage.getItem('enbac3d.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('enbac3d.' + k, JSON.stringify(v)); } catch {} } };
-const opt = Object.assign({ hero: 0, diff: 1, inv: false, q: isTouch ? 1 : 2, mus: .6, sfx: .85, rot: true, auto: true, left: false, sens: 1, vib: true, aim: true, fps: false }, store.get('opt', {})); const saveOpt = () => store.set('opt', opt);
+const isObj = v => !!v && typeof v == 'object' && !Array.isArray(v), num = (v, a, b, d) => typeof v == 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
+const opt = Object.assign({ hero: 0, diff: 1, inv: false, q: isTouch ? 1 : 2, mus: .6, sfx: .85, rot: true, auto: true, left: false, sens: 1, vib: true, aim: true, fps: false }, store.get('opt', {})); for (const [k, a, b, d] of [['hero', 0, 5, 0], ['diff', 0, 2, 1], ['q', 0, 2, 1], ['mus', 0, 1, .6], ['sfx', 0, 1, .85], ['sens', .3, 3, 1]]) opt[k] = num(opt[k], a, b, d); for (const k of ['hero', 'diff', 'q']) opt[k] = Math.round(opt[k]); const saveOpt = () => store.set('opt', opt);
 // Kho đồ: linh kiện lắp vào máy bay. m: các chỉ số cộng thêm (0.1 = 10%), số nguyên với mis/fl.
 const TIER = [{ n: 'Thường', c: '#cfc9da' }, { n: 'Hiếm', c: '#5fd4f5' }, { n: 'Huyền thoại', c: '#ffc34d' }];
 const SLOTS = [
@@ -21,7 +22,7 @@ const ITEMS = [
   { id: 'c1', s: 'cor', t: 0, n: 'Pin dự phòng', m: { chg: .2 } }, { id: 'c2', s: 'cor', t: 1, n: 'Chip ngắm bắn', m: { chg: .2, gun: .08 } }, { id: 'c3', s: 'cor', t: 2, n: 'Lõi bình minh', m: { chg: .5, dmg: .1 } }
 ];
 const MODN = { spd: 'tốc độ', bst: 'hồi tăng tốc', gun: 'sát thương pháo', rate: 'nhịp bắn', mis: 'tên lửa', lock: 'khóa mục tiêu nhanh hơn', dmg: 'sát thương tên lửa', hp: 'vỏ giáp', reg: 'vỏ mỗi giây', red: 'sát thương nhận vào', turn: 'xoay trở', fl: 'bẫy nhiệt', chg: 'nạp tuyệt chiêu' };
-const BAG = Object.assign({ own: { e1: 1, g1: 1, a1: 1 }, eq: {} }, store.get('bag', {})); const saveBag = () => store.set('bag', BAG);
+const BAG = Object.assign({ own: { e1: 1, g1: 1, a1: 1 }, eq: {} }, store.get('bag', {})); if (!isObj(BAG.own)) BAG.own = { e1: 1, g1: 1, a1: 1 }; if (!isObj(BAG.eq)) BAG.eq = {}; for (const k in BAG.own) BAG.own[k] = Math.round(num(BAG.own[k], 1, 3, 1)); for (const k in BAG.eq) if (!isObj(BAG.eq[k])) delete BAG.eq[k]; const saveBag = () => store.set('bag', BAG);
 const itemOf = id => ITEMS.find(i => i.id == id), fitted = (hi = opt.hero) => BAG.eq[hi] || {};
 const modVal = (k, v, lv) => k == 'mis' || k == 'fl' ? v + (lv > 2 ? 1 : 0) : v * (1 + .35 * (lv - 1));
 function modText(it, lv = 1) { return Object.entries(it.m).map(([k, v]) => { const x = modVal(k, v, lv); return (k == 'red' ? '-' : '+') + (k == 'mis' || k == 'fl' ? x : k == 'reg' ? x.toFixed(1).replace('.', ',') : Math.round(x * 100) + '%') + ' ' + MODN[k]; }).join(', '); }
