@@ -19,7 +19,7 @@ function dragArt() {
     if (leg) for (const s of [-1, 1]) { g.at(GEO.box, D, s * 12, -5, 0, 0, 0, s * .7, 4, 13, 5); g.at(GEO.box, A, s * 17, -13, 5, .7, 0, 0, 3, 11, 4); for (const k of [-1, 0, 1]) g.at(GEO.box, Y, s * 17 + k * 2, -18, 10, .4, k * .3, 0, .9, .9, 7); } return g.geo(); };
   GEO.dSeg = seg(false); GEO.dLeg = seg(true);
   MAT.soul = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec3 n,e;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;e=-m.xyz;gl_Position=projectionMatrix*m;}',
-    fragmentShader: 'varying vec3 n,e;void main(){float f=1.-abs(dot(normalize(n),normalize(e)));gl_FragColor=vec4(vec3(.25,1.5,.85)*(.12+f*f*1.6),1.);}' });
+    fragmentShader: 'varying vec3 n,e;void main(){float f=1.-abs(dot(normalize(n),normalize(e)));gl_FragColor=vec4(vec3(.25,1.5,.85)*(.2+f*f*2.)*smoothstep(8.,170.,length(e)),1.);}' });
   MAT.jade = new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, 5, 2.4) }); MAT.eye = new THREE.MeshBasicMaterial({ color: new THREE.Color(8, 2.2, .4) });
 }
 function spawnDragon({ hp = 1, gem = 6, flee = false } = {}) {
@@ -86,4 +86,15 @@ function dragDead(e, dt) {
   if (e.sl >= -1 && (e.e -= dt) < 0) { e.e = .12; const S = e.segs[e.sl] || { p: e.pos, v: e.vel, m: e.head, s: 1.6 }; S.m.material = MAT.soul; explode(S.p, S.v, .9 + S.s); snd3('boom', S.p, .8, 5000); G.shake = Math.max(G.shake, .3); if (e.sl-- < 0) { SND.play('roar'); G.white = .3; } }
   const n = dt * 90 * FX.scale; for (let k = Math.random() < n % 1 ? -1 : 0; k < (n | 0); k++) { const S = e.segs[Math.random() * DRG.n | 0]; if (S.m.material === MAT.soul) puff(S.p.x + rnd(-9, 9), S.p.y + rnd(-9, 9), S.p.z + rnd(-9, 9), rnd(-8, 8), rnd(-14, 4), rnd(-8, 8), rnd(1, 2.2), 1.7, .2, GLOW, .8, 5, 2.6, .9, .6, -4); }
   if (e.dt > 7.5) { for (const S of e.segs) for (let k = 0; k < 7 * FX.scale; k++) { const r = rdir(); puff(S.p.x, S.p.y, S.p.z, r[0] * 50, r[1] * 50, r[2] * 50, rnd(1, 2.4), 3, .3, GLOW, 1.2, 5, 2.6, 1, 1, -5); } SND.play('lantern'); rm(e); }
+}
+/* Cá Chình: sau khi qua nhiệm vụ 20, rồng ngọc trồi lên bay cùng lúc bay ngắm cảnh. Không va chạm, không đánh. */
+let PET = null;
+function clearPet() { if (PET && PET.e) scene.remove(PET.e.m); PET = null; }
+function updatePet(dt) {
+  if (!G.free || !PROG.stars[19]) return; if (!PET) PET = { t: 0, e: null, wd: 1 }; PET.t += dt;
+  if (!PET.e) { if (PET.t < 9) return; const e = PET.e = spawnDragon({ gem: 0 }); ents = ents.filter(x => x !== e); e.m.traverse(o => { if (o.isMesh) o.material = MAT.soul; }); G.shake = 0; note1('Cá Chình trồi lên bay cùng bạn'); return; }
+  // Bám một điểm lượn qua lượn lại phía trước mũi máy bay để lúc nào cũng nhìn thấy
+  const e = PET.e, w = v3().copy(PL.pos).addScaledVector(PL.f, 430).addScaledVector(PL.r, Math.sin(PET.t * .33) * 210); w.y += 45 + Math.sin(PET.t * .9) * 75; w.y = Math.max(w.y, 60); w.sub(e.pos); const d = w.length(), ah = w.dot(PL.f); w.normalize(); if (d < 260) w.lerp(PL.f, 1 - d / 260); w.y += Math.sin(G.t * 1.9) * .3; w.normalize();
+  turn(e, w, 1.3, dt); e.spd = lerp(e.spd, clamp(PL.spd + ah * .45, 110, 620), dt * 1.6); e.pos.addScaledVector(e.d, e.spd * dt); e.vel.copy(e.d).multiplyScalar(e.spd); dragPose(e, dt);
+  if (Math.random() < dt * 26 * FX.scale) { const S = e.segs[Math.random() * DRG.n | 0]; puff(S.p.x + rnd(-8, 8), S.p.y + rnd(-8, 8), S.p.z + rnd(-8, 8), rnd(-5, 5), rnd(-9, 2), rnd(-5, 5), rnd(1, 2.4), 1.5, .2, GLOW, .8, 5, 2.6, .9, .6, -4); }
 }
