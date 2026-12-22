@@ -6,7 +6,7 @@ const BW = { t: 0, s: '' };
 const warnB = (s, t) => { BW.s = s; BW.t = t; SND.play('charge'); };
 const lineHit = (p, o, d, L) => { const w = p.clone().sub(o), k = clamp(w.dot(d), 0, L); return w.addScaledVector(d, -k).length(); };
 function updateBoss(e, dt) {
-  if (G.over || (MI && MI.end)) { e.at = null; return; } const near = e.pos.distanceTo(PL.pos), two = MI && MI.s && MI.s.twin ? 1.5 : 1;
+  if (G.over || (MI && MI.end)) { e.at = null; return; } const near = e.pos.distanceTo(PL.pos), two = ents.filter(x => x.kind == 'king' && !x.dead).length > 1 ? 1.5 : 1;
   if (e.cd === undefined) e.cd = e.kind == 'king' ? rnd(6, 10) * two : 9;
   if (!e.at) {
     if (e.kind == 'fort' && !e.parts.some(p => p.kind == 'engine' && p.hp <= 0)) return; // còn đủ bốn động cơ thì chưa tung đòn này

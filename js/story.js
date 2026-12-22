@@ -133,7 +133,7 @@ const MIS = [
     { twin: .52, g: 'Hạ song sinh', fail: 'Quạ Chúa bị bắn hạ', say: [['trang', 'Một đứa bắn, một đứa vòng sau lưng. Thầy dạy vậy mà.'], ['chua', 'Đánh dồn một đứa trước. Chúng không quen bay một mình.']] }] }
 ];
 let MI = null;
-const foes = k => ents.filter(e => !e.dead && !e.gone && !e.par && (!k || e.kind == k)).length;
+const foes = k => ents.filter(e => !e.dead && !e.gone && !e.par && !e.gold && (!k || e.kind == k)).length;
 
 // Luật riêng của thử thách mỗi ngày
 const MODS = {
@@ -156,7 +156,7 @@ function nextStep() {
   MI.c = 0; MI.wi = 0; MI.det = 0; for (const [w, t] of s.say || []) talk(w, typeof t == 'function' ? t() : t);
   if (MI.k) { PL.hp = Math.min(hero().hp, PL.hp + 30); PL.mis = hero().mis; PL.fl = hero().fl; }
   if (s.day !== undefined) { setDay(s.day, s.th || 0); G.white = .6; } if (MI.rush) say(s.n, s.g, 3.5);
-  if (s.low && !MI.k) PL.pos.y = 170; if (s.rings) layRings(s.rings); if (s.foe) formation(crowd(s.foe), s.far); if (s.ally && !MI.ally) MI.ally = makeAlly(s.ally, s.tough);
+  if (s.low && !MI.k) PL.pos.y = 170; if (s.rings) layRings(s.rings); if (s.foe) { formation(crowd(s.foe), s.far); if (MI.i > 1) maybeGold(.2); } if (s.ally && !MI.ally) MI.ally = makeAlly(s.ally, s.tough);
   if (s.king) { SND.mood(2); const p = PL.pos.clone().addScaledVector(PL.f, 2200).setY(clamp(PL.pos.y + 200, 600, 1800)), e = spawn('king', p, PL.f.clone().negate()); e.max = e.hp *= s.king; e.next = .66; MI.king = e; }
   if (s.fort) { SND.mood(2); spawnFort(); }
   if (s.twin) { SND.mood(2); [-1, 1].forEach((k, i) => { const e = spawn('king', PL.pos.clone().addScaledVector(PL.f, 2200).addScaledVector(PL.r, k * 420).setY(clamp(PL.pos.y + 150, 600, 1800)), PL.f.clone().negate(), i ? 'twinB' : 'twinA'); e.max = e.hp *= s.twin; e.name = i ? 'Quạ Xám' : 'Quạ Trắng'; }); }
