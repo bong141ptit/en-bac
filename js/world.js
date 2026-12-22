@@ -43,6 +43,8 @@ vec3 skyCol(vec3 d){
   c=mix(c,zen,smoothstep(.08,.75,h));
   s=max(s,0.); c+=vec3(1.,.36,.10)*pow(s,8.)*.20+vec3(1.,.58,.24)*pow(s,120.)*.7; return c;
 }
+// Phần sương tính sẵn ở đỉnh: rgb = màu trời, a = độ dày. Dùng cho mây và khói, vốn chồng nhiều lớp
+vec4 hazeV(vec3 d){ float l=length(d),f=1.-exp(-pow(l/9500.,1.5)); d/=l; d.y=abs(d.y)*.6; return vec4(skyCol(normalize(d)),f); }
 vec3 haze(vec3 c,vec3 d){ float l=length(d),f=1.-exp(-pow(l/9500.,1.5)); d/=l; d.y=abs(d.y)*.6; return mix(c,skyCol(normalize(d)),f); }
 `;
 /* Vật liệu chuẩn có sương theo hướng mặt trời; kind: panel = đường ghép vỏ máy bay, rock = vách đá */
@@ -69,7 +71,7 @@ const shader = (o) => new THREE.ShaderMaterial({ ...o, uniforms: { ...U, ...(o.u
 /* Bầu trời */
 function makeSky() {
   const m = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 32), shader({
-    side: THREE.BackSide, depthTest: false, depthWrite: false,
+    side: THREE.BackSide, depthWrite: false,
     vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.); gl_Position=p.xyww; }',
     fragmentShader: `varying vec3 d; uniform sampler2D uWave; uniform float uT,uDisk;${SKY}
 void main(){ vec3 v=normalize(d); vec3 c=skyCol(v); float s=max(dot(v,uSun),0.);
@@ -79,7 +81,7 @@ void main(){ vec3 v=normalize(d); vec3 c=skyCol(v); float s=max(dot(v,uSun),0.);
  else c=mix(c,vec3(.02,.09,.12)+c*.25,smoothstep(0.,-.12,v.y));
  c+=vec3(1.,.72,.42)*(smoothstep(.99935,.9996,s)*22.+pow(s,1500.)*2.)*uDisk; gl_FragColor=vec4(c,1.); }`
   }));
-  m.frustumCulled = false; m.renderOrder = -10; return m;
+  m.frustumCulled = false; m.renderOrder = 20; return m; // vẽ sau cùng trong nhóm vật đặc để khỏi tô những chỗ bị che
 }
 /* Biển */
 function makeSea() {
@@ -101,7 +103,7 @@ void main(){ vec3 e=cameraPosition-w; float l=length(e); vec3 V=e/l; vec2 p=w.xz
  float cs=smoothstep(.45,.75,texture2D(uWave,p/7400.+.2).b); col*=1.-.22*cs;
  gl_FragColor=vec4(haze(col,-e),1.); }`
   }));
-  m.frustumCulled = false; m.renderOrder = -5; return m;
+  m.frustumCulled = false; m.renderOrder = 10; return m;
 }
 
 /* Đảo đá vôi */
@@ -137,10 +139,15 @@ function updateIslands(p) {
     for (let q = 0; q < k; q++) {
       const a = hash(i, j, 10 + q) * 6.28, d = q ? 260 + hash(i, j, 20 + q) * 620 : 0, r = 90 + hash(i, j, 30 + q) * 170, h = 130 + hash(i, j, 40 + q) ** 1.600 * 430, v = hash(i, j, 50 + q) * 4 | 0;
       if (n[v] >= 90 || sh >= 320) continue; const x = X + Math.cos(a) * d, z = Y + Math.sin(a) * d;
-      o.position.set(x, 0, z); o.rotation.y = a * 3; o.scale.set(r, h, r); o.updateMatrix(); isl.meshes[v].setMatrixAt(n[v]++, o.matrix); isl.list.push({ x, z, r: r * .95, h });
-      o.position.y = .8; o.scale.set(r * 1.750, 1, r * 1.600); o.updateMatrix(); isl.shore.setMatrixAt(sh++, o.matrix);
+      o.position.set(x, 0, z); o.rotation.y = a * 3; o.scale.set(r, h, r); o.updateMatrix(); n[v]++; const it = { x, z, r: r * .95, h, v, m: o.matrix.clone() }; isl.list.push(it);
+      o.position.y = .8; o.scale.set(r * 1.750, 1, r * 1.600); o.updateMatrix(); sh++; it.s = o.matrix.clone();
     }
   }
+}
+// Chỉ vẽ những đảo nằm trước ống kính
+function cullIslands(cam) {
+  const d = cam.getWorldDirection(isl.dir || (isl.dir = v3())), c = cam.position, n = [0, 0, 0, 0]; let sh = 0, k = Math.cos(Math.min(1.5, Math.atan(Math.tan(cam.fov * Math.PI / 360) * Math.hypot(1, cam.aspect)) + .04));
+  for (const s of isl.list) { const x = s.x - c.x, y = -c.y, z = s.z - c.z, r = s.r * 1.9 + s.h, t = x * d.x + y * d.y + z * d.z; if (t < -r || t + r * 1.6 < Math.hypot(x, y, z) * k) continue; isl.meshes[s.v].setMatrixAt(n[s.v]++, s.m); isl.shore.setMatrixAt(sh++, s.s); }
   isl.meshes.forEach((m, i) => { m.count = n[i]; m.instanceMatrix.needsUpdate = true; }); isl.shore.count = sh; isl.shore.instanceMatrix.needsUpdate = true;
 }
 function islandHit(p, pad = 0) { for (const s of isl.list) { if (p.y > s.h + pad) continue; const r = s.r * Math.pow(Math.max(0, 1 - Math.pow(clamp((p.y - pad) / s.h, 0, 1), 2.200)), .72) + pad; if ((p.x - s.x) ** 2 + (p.z - s.z) ** 2 < r * r) return s; } return null; }
@@ -158,13 +165,13 @@ function makeClouds(scene) {
   cl.a = new THREE.InstancedBufferAttribute(new Float32Array(CLM * 4), 4); cl.b = new THREE.InstancedBufferAttribute(new Float32Array(CLM * 4), 4); cl.a.usage = cl.b.usage = THREE.DynamicDrawUsage;
   g.setAttribute('iP', cl.a); g.setAttribute('iN', cl.b);
   cl.mesh = new THREE.Mesh(g, shader({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    vertexShader: `attribute vec4 iP,iN; varying vec2 u,at; varying vec3 n,d; varying float fa; void main(){ float r=iN.w*6.2832,c=cos(r),s=sin(r); vec2 q=mat2(c,s,-s,c)*position.xy; vec3 R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),T=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
- u=position.xy*.5+.5; at=vec2(mod(floor(iN.w*4.),2.),floor(iN.w*2.))*.5; vec3 o=R*q.x+T*q.y*.82; n=iN.xyz*1.15+o*.75; vec3 w=iP.xyz+o*iP.w; d=w-cameraPosition; float l=length(iP.xyz-cameraPosition); fa=smoothstep(iP.w*.12,iP.w*.95,l)*(1.-smoothstep(8200.,10200.,l)); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); if(fa<.004) gl_Position=vec4(2.,2.,2.,1.); }`,
-    fragmentShader: `varying vec2 u,at; varying vec3 n,d; varying float fa; uniform sampler2D uPuff;${SKY}
-void main(){ vec4 t=texture2D(uPuff,at+u*.496+.002); float a=t.a*fa*.86; if(a<.004) discard; vec3 N=normalize(n+vec3(0.,(t.r-.5)*1.3,0.)); vec3 v=normalize(d);
+    vertexShader: `${SKY} attribute vec4 iP,iN; varying vec2 u,at; varying vec3 n; varying vec4 hz; varying float fa,sf; void main(){ float r=iN.w*6.2832,c=cos(r),s=sin(r); vec2 q=mat2(c,s,-s,c)*position.xy; vec3 R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),T=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
+ u=position.xy*.5+.5; at=vec2(mod(floor(iN.w*4.),2.),floor(iN.w*2.))*.5; vec3 o=R*q.x+T*q.y*.82; n=iN.xyz*1.15+o*.75; vec3 w=iP.xyz+o*iP.w; vec3 d=w-cameraPosition; hz=hazeV(d*.8); sf=pow(max(dot(normalize(d),uSun),0.),5.); float l=length(iP.xyz-cameraPosition); fa=smoothstep(iP.w*.12,iP.w*.95,l)*(1.-smoothstep(8200.,10200.,l)); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); if(fa<.004) gl_Position=vec4(2.,2.,2.,1.); }`,
+    fragmentShader: `varying vec2 u,at; varying vec3 n; varying vec4 hz; varying float fa,sf; uniform sampler2D uPuff; uniform vec3 uSun; uniform float uDay;
+void main(){ vec4 t=texture2D(uPuff,at+u*.496+.002); float a=t.a*fa*.86; if(a<.004) discard; vec3 N=normalize(n+vec3(0.,(t.r-.5)*1.3,0.));
  float l=clamp(dot(N,normalize(uSun+vec3(0.,.35,0.)))*.5+.5,0.,1.); l=l*l*(3.-2.*l)*.9+(t.r-.5)*.85+.02;
  vec3 sh=mix(vec3(.20,.14,.30),vec3(.30,.31,.50),uDay),lt=mix(vec3(1.30,.56,.38),vec3(1.32,1.02,.84),uDay); vec3 c=mix(sh,lt,clamp(l,0.,1.)); c*=.86+.2*N.y;
- float f=pow(max(dot(v,uSun),0.),5.); c+=vec3(1.4,.58,.22)*f*(1.-t.a*.8)*.8; c=haze(c,d*.8); gl_FragColor=vec4(c*a,a); }` }));
+ c+=vec3(1.4,.58,.22)*sf*(1.-t.a*.8)*.8; c=mix(c,hz.rgb,hz.a); gl_FragColor=vec4(c*a,a); }` }));
   cl.mesh.frustumCulled = false; cl.mesh.renderOrder = 5; scene.add(cl.mesh);
 }
 function updateClouds(cam, p) {
@@ -191,6 +198,7 @@ function updateClouds(cam, p) {
     }
     cl.n = n;
   }
+  else if (isTouch && (cl.skip = !cl.skip)) return; // điện thoại: sắp xếp lại mây cách một khung hình
   const c = cam.position, n = cl.n, K = cl.key; let den = 0;
   for (let i = 0; i < n; i++) { const k = i * 8, x = D[k] - c.x, y = D[k + 1] - c.y, z = D[k + 2] - c.z, l = K[i] = Math.sqrt(x * x + y * y + z * z), r = D[k + 3] * .8; if (l < r) den += (1 - l / r) * .75; }
   cl.density = clamp(den, 0, 1); depthOrder(n, K, cl.ord, cl.bin);

@@ -7,16 +7,16 @@ function makeFx(scene) {
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
   FX.at = ['iA', 'iB', 'iC'].map(k => { const a = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); a.usage = THREE.DynamicDrawUsage; g.setAttribute(k, a); return a; });
   FX.mesh = new THREE.Mesh(g, shader({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    vertexShader: `attribute vec4 iA,iB,iC; varying vec2 u,at; varying vec3 d,c,o; varying vec4 k; void main(){ float r=iB.x,a=cos(r),s=sin(r); vec2 q=mat2(a,s,-s,a)*position.xy; vec3 R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),T=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
- u=position.xy*.5+.5; at=vec2(mod(floor(iB.w*4.),2.),floor(iB.w*2.))*.5; o=R*q.x+T*q.y; vec3 w=iA.xyz+o*iA.w; d=w-cameraPosition; c=iC.xyz; k=vec4(iB.y,iB.z,iC.w*smoothstep(1.5,9.,length(iA.xyz-cameraPosition)-iA.w*.15),0.); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
-    fragmentShader: `varying vec2 u,at; varying vec3 d,c,o; varying vec4 k; uniform sampler2D uPuff;${SKY}
+    vertexShader: `${SKY} attribute vec4 iA,iB,iC; varying vec2 u,at; varying vec3 c,o; varying vec4 k,hz; void main(){ float r=iB.x,a=cos(r),s=sin(r); vec2 q=mat2(a,s,-s,a)*position.xy; vec3 R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),T=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
+ u=position.xy*.5+.5; at=vec2(mod(floor(iB.w*4.),2.),floor(iB.w*2.))*.5; o=R*q.x+T*q.y; vec3 w=iA.xyz+o*iA.w; hz=iB.z<1.5?hazeV(w-cameraPosition):vec4(0.); c=iC.xyz; k=vec4(iB.y,iB.z,iC.w*smoothstep(1.5,9.,length(iA.xyz-cameraPosition)-iA.w*.15),0.); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
+    fragmentShader: `varying vec2 u,at; varying vec3 c,o; varying vec4 k,hz; uniform sampler2D uPuff; uniform vec3 uSun; uniform float uDay;
 void main(){ float life=k.x,kind=k.y,al=k.z; vec3 col; float a,ad=0.; float r=length(u-.5)*2.;
  if(kind<1.5){ vec4 t=texture2D(uPuff,at+u*.496+.002); float e=life*.72; a=smoothstep(e,e+.42,t.a)*al; vec3 n=normalize(o+vec3(0.,(t.r-.5)*1.2,0.)); float l=clamp(dot(n,uSun)*.5+.5,0.,1.); vec3 amb=mix(vec3(.34,.25,.42),vec3(.5,.55,.7),uDay),sun=vec3(1.35,.78,.5);
   col=c*(amb+sun*l*l)*(.55+t.r*.9);
   if(kind>.5){ float h=pow(max(1.-life,0.),1.5)*(t.a*.75+t.r*.65)*1.45; vec3 f=mix(vec3(.9,.09,.012),vec3(3.6,.95,.10),smoothstep(.12,.45,h)); f=mix(f,vec3(8.,4.6,1.5),smoothstep(.42,.95,h)); float m=smoothstep(.07,.26,h); col=mix(col,f,m); ad=m*.55; } }
  else if(kind<2.5){ a=pow(max(1.-r,0.),2.4)*al; col=c; ad=1.; }
  else { float w=.10+.12*life; a=smoothstep(w,0.,abs(r-.86))*al*(1.-life); col=c; ad=.85; }
- if(a<.003) discard; if(kind<1.5) col=haze(col,d); gl_FragColor=vec4(col*a,a*(1.-ad)); }` }));
+ if(a<.003) discard; if(kind<1.5) col=mix(col,hz.rgb,hz.a); gl_FragColor=vec4(col*a,a*(1.-ad)); }` }));
   FX.mesh.frustumCulled = false; FX.mesh.renderOrder = 7; scene.add(FX.mesh);
   // Tia: đạn, tia lửa
   const L = FX.SL = 1600, h = new THREE.InstancedBufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); h.setIndex([0, 1, 2, 0, 2, 3]);

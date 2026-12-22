@@ -1,7 +1,7 @@
 'use strict';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let isTouch = matchMedia('(pointer:coarse)').matches;
 const store = { get(k, d) { try { const v = localStorage.getItem('enbac3d.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('enbac3d.' + k, JSON.stringify(v)); } catch {} } };
-const opt = Object.assign({ hero: 0, diff: 1, inv: false, q: isTouch ? 1 : 2, mus: .6, sfx: .85, rot: true, auto: true, left: false, sens: 1, vib: true }, store.get('opt', {})); const saveOpt = () => store.set('opt', opt);
+const opt = Object.assign({ hero: 0, diff: 1, inv: false, q: isTouch ? 1 : 2, mus: .6, sfx: .85, rot: true, auto: true, left: false, sens: 1, vib: true, aim: true, fps: false }, store.get('opt', {})); const saveOpt = () => store.set('opt', opt);
 // Kho đồ: linh kiện lắp vào máy bay. m: các chỉ số cộng thêm (0.1 = 10%), số nguyên với mis/fl.
 const TIER = [{ n: 'Thường', c: '#cfc9da' }, { n: 'Hiếm', c: '#5fd4f5' }, { n: 'Huyền thoại', c: '#ffc34d' }];
 const SLOTS = [

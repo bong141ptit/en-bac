@@ -133,3 +133,4 @@ input[type=range]{accent-color:var(--coral);width:100%;height:30px}input[type=ch
 @container (max-height:330px) and (orientation:landscape){.touch #radio{left:234px;right:264px}.panel{grid-template-columns:1.25fr 1.5fr .8fr}.panel .chips .coin{display:none}.panel .chips{justify-content:stretch}.panel #bDay{flex:1;white-space:nowrap}.panel #diffs button{padding-inline:4px;font-size:14px}#cGo{min-height:40px;font-size:19px;padding:2px 8px}#cInfo{gap:4px}#cInfo p{line-height:1.2}
 #over:not([hidden]){gap:4px 18px}#over h2,#over #oS,#over #oC{width:auto;font-size:26px;line-height:1.1}#oS .st{width:32px;height:32px}#oQ,#oL{display:none}#perk{gap:6px}#perk h2{font-size:22px}#perks button{min-height:84px}#perks b{font-size:19px}#perks span{font-size:14px;line-height:1.2}}
 .touch #radio.low{margin-top:34px}
+#touch .hint{animation:hint .7s infinite alternate}@keyframes hint{to{box-shadow:0 0 0 7px rgb(255 217 138/.75);transform:scale(1.08)}}
