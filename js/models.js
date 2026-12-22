@@ -54,6 +54,7 @@ function initModels() {
   GEO.players = HEROES.map(h => jetGeo(h.shape)); GEO.canopy = canopyGeo(1);
   GEO.fighter = jetGeo({ c: ['#4a2a4e', '#2c1832', '#ff7a2a', '#1c0f20'], span: 6.800, sweep: -1.500, tail: 'V', w: 1.1, tipY: -.5 });
   GEO.ace = jetGeo({ c: ['#23232b', '#131318', '#e8232a', '#f4f4f4'], span: 7.200, sweep: 5.200, tail: 'II', w: 1.15, tipY: .3 });
+  { const b = new Build(); b.loft([[-5, .05, .05], [-3.4, .8, .7], [1.5, 1.1, .9], [4, .5, .5]], ['#ff5a3a', '#2a1626', '#3a2034'], 0, 14); for (const s of [-1, 1]) { b.at(GEO.box, '#4a2438', s * 2.6, 0, 1.4, 0, s * .35, 0, 4, .16, 1.7); b.at(GEO.box, '#ff5a3a', s * 4.5, .5, 2.2, 0, 0, 0, .16, 1.3, 1.3); } GEO.drone = b.geo(); }
   GEO.king = jetGeo({ c: ['#15111d', '#07060b', '#a63cff', '#ffcf5a'], span: 8.6, sweep: 5.6, tail: 'II', w: 1.25, tipY: .5, canard: true });
   GEO.seu = jetGeo({ c: ['#e9e4d6', '#8c8577', '#c8402a', '#2f6f86'], span: 7.4, sweep: 1.2, tail: 'II', w: 1.05, tipY: .1 });
   GEO.ring = new THREE.TorusGeometry(44, 2.2, 10, 56); MAT.ring = new THREE.MeshBasicMaterial({ color: '#ffc870', transparent: true, depthWrite: false });

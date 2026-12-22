@@ -79,7 +79,7 @@ const MIS = [
     { foe: { jet: 3 }, far: 1700, g: 'Hạ Quạ', say: [['lam', 'Khoan, ba máy bay lạ đang lao tới! Chúng nổ súng rồi!'], ['lam', () => byTouch('Đưa tâm ngắm vào địch, súng sẽ tự bắn. Bấm Tên lửa khi khung chuyển đỏ.', 'Chuột trái để bắn. Khi khung chuyển đỏ, bấm chuột phải phóng tên lửa.')]] }] },
   { n: 'Bóng đen từ mặt trời', ch: 0, day: .2, par: 90, b: 'Một phi đội Quạ bay ngược nắng để giấu mình. Chặn chúng trước khi tới làng chài.', out: ['seu', 'Bay ngược nắng là trò của Quạ Chúa. Ta biết hắn. Ngày xưa hắn bay cánh trái cho ta.'], steps: [
     { foe: { jet: 4 }, g: 'Hạ Quạ', say: [['lam', 'Bốn chiếc Quạ, hướng mặt trời. Đừng để chói mắt.'], ['seu', () => byTouch('Có tên lửa bám đuôi thì bấm Bẫy nhiệt, hoặc chui vào mây.', 'Có tên lửa bám đuôi thì bấm F thả bẫy nhiệt, hoặc chui vào mây.')]] },
-    { foe: { jet: 4, ace: 1 }, g: 'Hạ tốp thứ hai', say: [['lam', 'Tốp thứ hai! Chiếc sơn đỏ bay rất khác.']] }] },
+    { foe: { jet: 2, ace: 1, drone: 5 }, g: 'Hạ tốp thứ hai', say: [['lam', 'Tốp thứ hai có Quạ con, chúng lao thẳng vào cậu! Bắn từ xa!'], ['lam', 'Còn chiếc sơn đỏ kia bay rất khác.']] }] },
   { n: 'Chặn oanh tạc', ch: 0, day: .35, par: 90, b: 'Ba oanh tạc cơ đang hướng vào bờ. Còn chưa đầy ba phút.', out: ['lam', 'Bờ biển an toàn. Cả làng đang thả đèn trời cảm ơn cậu đấy.'], steps: [
     { foe: { bomber: 3, jet: 2 }, limit: 170, only: 'bomber', g: 'Hạ oanh tạc cơ', fail: 'Oanh tạc cơ đã tới bờ', say: [['lam', 'Ba oanh tạc cơ! Bỏ qua lũ hộ tống, đánh máy bay lớn trước.'], ['seu', () => byTouch('Đủ năng lượng thì bấm Chiêu. Đừng để dành.', 'Đủ năng lượng thì bấm R tung tuyệt chiêu. Đừng để dành.')]] }] },
   { n: 'Hộ tống khinh khí cầu', ch: 0, day: .5, par: 95, b: 'Khinh khí cầu chở dân làng rời vịnh. Giữ nó còn nguyên cho tới khi ra khỏi vùng nguy hiểm.', out: ['seu', 'Quạ Chúa đánh cả dân thường. Vậy thì không còn đường lui nữa. Ra Biển Lửa thôi.'], steps: [
@@ -95,12 +95,12 @@ const MIS = [
   { n: 'Quạ Chúa', ch: 1, day: .06, par: 125, b: 'Hắn đích thân cất cánh. Một mình cậu, một mình hắn. Chắc vậy.', out: ['chua', 'Khá lắm. Nhưng cứ nhìn lên trời đi, Én Bạc. Mặt trời của ngươi sắp tắt rồi.'], steps: [
     { king: 1, g: 'Hạ Quạ Chúa', say: [['chua', 'Sếu dạy ngươi bay ngược nắng chưa? Để ta dạy.'], ['seu', 'Bình tĩnh. Hắn luôn vòng trái trước khi phóng tên lửa.']] }] },
   { n: 'Bão tên lửa', ch: 2, day: .02, par: 95, b: 'Pháo đài Màn Đêm che kín mặt trời. Trụ lại đủ lâu để Lam tìm ra điểm yếu.', out: ['lam', 'Tìm ra rồi! Bốn động cơ nuôi lá chắn. Nhưng ta cần Bác Sếu.'], steps: [
-    { dur: 90, wave: [{ jet: 4 }, { jet: 3, ace: 1 }, { ace: 3 }], g: 'Trụ vững', say: [['lam', 'Trời tối sầm rồi! Cho tôi chín mươi giây để quét pháo đài!'], ['seu', 'Mây là bạn. Tên lửa không nhìn xuyên mây được.']] }] },
+    { dur: 90, wave: [{ jet: 3, drone: 4 }, { jet: 3, ace: 1 }, { ace: 2, drone: 6 }], g: 'Trụ vững', say: [['lam', 'Trời tối sầm rồi! Cho tôi chín mươi giây để quét pháo đài!'], ['seu', 'Mây là bạn. Tên lửa không nhìn xuyên mây được.']] }] },
   { n: 'Đón Bác Sếu', ch: 2, day: .1, par: 90, b: 'Bác Sếu tự lái chiếc máy bay cũ ra trận. Máy bay già, vỏ mỏng. Bay sát bác.', out: ['seu', 'Tay ta còn nóng. Đi, thầy trò mình lấy lại mặt trời.'], steps: [
     { ally: 'seu', dur: 95, wave: [{ jet: 3 }, { ace: 2 }, { jet: 2, ace: 2 }], g: 'Giữ Bác Sếu', fail: 'Bác Sếu bị bắn hạ', say: [['seu', 'Hai mươi năm rồi ta mới nghe lại tiếng động cơ này.'], ['chua', 'Sếu già. Cuối cùng ông cũng chịu ra mặt.']] }] },
   { n: 'Tổng tấn công', ch: 2, day: .3, par: 150, b: 'Tất cả những gì Binh đoàn Quạ còn lại, trên trời lẫn dưới biển.', out: ['lam', 'Đường tới pháo đài đã trống. Cả vịnh đang nhìn lên trời, Én Bạc.'], steps: [
     { foe: { ship: 2, jet: 3 }, g: 'Phá vòng ngoài', say: [['lam', 'Vòng ngoài: hai tàu chiến và tốp Quạ hộ tống!']] },
-    { foe: { bomber: 2, ace: 3 }, g: 'Phá vòng trong', say: [['seu', 'Chúng dồn hết quân rồi. Đánh tới cùng!']] }] },
+    { foe: { bomber: 1, zep: 1, ace: 3 }, g: 'Phá vòng trong', say: [['seu', 'Khí cầu pháo kia chậm nhưng vỏ dày. Đánh từ dưới bụng lên!']] }] },
   { n: 'Pháo đài Màn Đêm', ch: 2, day: .0, par: 240, b: 'Phá bốn động cơ, đánh vào lõi, và trả mặt trời về cho vịnh.', out: ['lam', 'Bình minh rồi, Én Bạc. Bình minh thật rồi.'], steps: [
     { fort: 1, g: 'Phá pháo đài', say: [['lam', 'Nó đây rồi. Bốn động cơ, sáu tháp pháo. Phá động cơ trước!'], ['seu', 'Bay sát bụng nó, pháo khó xoay kịp.']] },
     { king: .75, day: .5, g: 'Trận cuối', say: [['chua', 'Pháo đài mất thì ta vẫn còn đôi cánh này!'], ['seu', 'Kết thúc đi, Én Bạc. Cho cả hắn nữa.']] }] }
@@ -108,19 +108,31 @@ const MIS = [
 let MI = null;
 const foes = k => ents.filter(e => !e.dead && !e.gone && !e.par && (!k || e.kind == k)).length;
 
-function startMission(i) {
+// Luật riêng của thử thách mỗi ngày
+const MODS = {
+  gun: { n: 'Chỉ dùng súng', d: 'Không có tên lửa, bù lại chiêu nạp nhanh gấp đôi', h(h) { h.mis = 0; h.chg *= 2; } },
+  glass: { n: 'Vỏ thủy tinh', d: 'Vỏ còn một nửa, sát thương gấp đôi', h(h) { h.hp = Math.round(h.hp / 2); h.gun = { ...h.gun, dmg: h.gun.dmg * 2 }; h.dmg *= 2; } },
+  rain: { n: 'Mưa tên lửa', d: 'Mười tên lửa, nạp rất nhanh', h(h) { h.mis += 6; h.misR = 6; } },
+  crowd: { n: 'Đàn quạ', d: 'Thêm một bầy Quạ con mỗi tốp địch', x: { drone: 6 } }
+};
+function dayDare() { // cùng một ngày thì mọi người gặp cùng một luật
+  const d = rollDay(); let s = 7; for (const c of d.d) s = (s * 33 + c.charCodeAt(0)) >>> 0; const L = [1, 2, 3, 5, 6, 8, 9, 10].filter(missionOk); if (!L.length) return null;
+  return { mi: L[s % L.length], mod: Object.keys(MODS)[(s >>> 5) % 4] };
+}
+function startMission(i, mod) {
   const m = MIS[i]; clearRadio(); MI = { m, i, k: -1, s: null, t: 0, low: 1, ease: 1 - Math.min(.45, .15 * ((PROG.fail || {})[i] || 0)), rings: [], ally: null, det: 0, end: 0, win: false, why: '' };
-  G.wave = i ? 1 + m.ch : 0; setDay(m.day, m.ch); SND.mood(1); say(m.n, 'Nhiệm vụ ' + (i + 1), 3.5); SND.play('wave'); nextStep();
+  G.wave = i ? 1 + m.ch : 0; setDay(m.day, m.ch); SND.mood(1); say(m.n, mod ? 'Thử thách: ' + MODS[mod].n : 'Nhiệm vụ ' + (i + 1), 3.5); SND.play('wave'); nextStep();
 }
 function nextStep() {
   const s = MI.s = MI.m.steps[++MI.k]; if (!s) return endMission(true);
   MI.c = 0; MI.wi = 0; MI.det = 0; for (const [w, t] of s.say || []) talk(w, typeof t == 'function' ? t() : t);
   if (MI.k) { PL.hp = Math.min(hero().hp, PL.hp + 30); PL.mis = hero().mis; PL.fl = hero().fl; }
   if (s.day !== undefined) { setDay(s.day, 0); G.white = .6; }
-  if (s.low && !MI.k) PL.pos.y = 170; if (s.rings) layRings(s.rings); if (s.foe) formation(s.foe, s.far); if (s.ally && !MI.ally) MI.ally = makeAlly(s.ally);
+  if (s.low && !MI.k) PL.pos.y = 170; if (s.rings) layRings(s.rings); if (s.foe) formation(crowd(s.foe), s.far); if (s.ally && !MI.ally) MI.ally = makeAlly(s.ally);
   if (s.king) { SND.mood(2); const p = PL.pos.clone().addScaledVector(PL.f, 2200).setY(clamp(PL.pos.y + 200, 600, 1800)), e = spawn('king', p, PL.f.clone().negate()); e.max = e.hp *= s.king; e.next = .66; MI.king = e; }
   if (s.fort) { SND.mood(2); spawnFort(); }
 }
+const crowd = l => MODS[G.mod] && MODS[G.mod].x ? { ...l, ...MODS[G.mod].x } : l;
 function layRings(n) {
   const low = MI.s.low, d = PL.f.clone().setY(0).normalize(), p = PL.pos.clone(); dropRings(); let y = p.y;
   for (let i = 0; i < n; i++) {
@@ -160,7 +172,7 @@ function updateMission(dt) {
   if (s.limit && MI.c > s.limit) return endMission(false, s.fail);
   if (s.king) { const e = MI.king; if (e.dead || e.gone) { for (const x of ents) if (x !== e && alive(x) && !x.par) { x.sc = 0; damage(x, 9999); } return nextStep(); } if (e.hp / e.max < e.next) { const first = e.next > .5; e.next = first ? .33 : -1; formation(first ? { jet: 3 } : { ace: 2 }, 2000); talk('chua', first ? 'Một mình? Ta có nói thế à?' : 'Không... Không thể là ngươi!'); } return; }
   if (s.fort) { if (!ents.some(e => e.kind == 'fort' && !e.gone)) nextStep(); return; }
-  if (s.dur) { const n = s.wave.length; if (MI.wi < n && MI.c > MI.wi * s.dur * .8 / n + 2) formation(s.wave[MI.wi++], 2000, MI.ally); if (MI.wi < n && !foes() && MI.c > 8) MI.c = Math.max(MI.c, MI.wi * s.dur * .8 / n + 1); if (MI.c > s.dur) nextStep(); return; }
+  if (s.dur) { const n = s.wave.length; if (MI.wi < n && MI.c > MI.wi * s.dur * .8 / n + 2) formation(crowd(s.wave[MI.wi++]), 2000, MI.ally); if (MI.wi < n && !foes() && MI.c > 8) MI.c = Math.max(MI.c, MI.wi * s.dur * .8 / n + 1); if (MI.c > s.dur) nextStep(); return; }
   if (s.foe && !queue.length && !foes(s.only)) nextStep();
 }
 function endMission(win, why = '') {
@@ -179,12 +191,12 @@ function finishMission() {
   let coin = win ? (old ? 45 : 110 + i * 15) + Math.max(0, st - old) * 50 : 0; coin = Math.round((coin + Math.min(120, G.score / 80)) * [.8, 1, 1.3][opt.diff]);
   // Thua nhiều lần cùng một nhiệm vụ thì địch bắn nhẹ dần, thắng thì trở lại như cũ
   PROG.fail = PROG.fail || {}; PROG.fail[i] = win ? 0 : Math.min(3, (PROG.fail[i] || 0) + 1);
-  if (st > old) PROG.stars[i] = st; pay(coin); if (win) { ev('mis'); if (st == 3) ev('star'); }
-  const got = win && (!old || Math.random() < .3) ? loot(m.steps.some(s => s.king || s.fort)) : ''; const un = HEROES.filter((_, h) => h >= before && heroOk(h)).map(h => h.name), next = win && i < MIS.length - 1;
+  const dare = G.mod, first = dare && win && !rollDay().dare; if (dare) { coin = first ? 200 : 30; if (first) PROG.day.dare = true; } else if (st > old) PROG.stars[i] = st; pay(coin); if (win && !dare) { ev('mis'); if (st == 3) ev('star'); }
+  const got = win && (!old || Math.random() < .3) ? loot(m.steps.some(s => s.king || s.fort)) : ''; const un = HEROES.filter((_, h) => h >= before && heroOk(h)).map(h => h.name), next = win && !dare && i < MIS.length - 1;
   $('oT').textContent = win ? 'Hoàn thành' : 'Thất bại'; $('oS').innerHTML = win ? starRow(st) : ''; $('oS').hidden = !win; $('oD').textContent = win ? `${clock(MI.t)} so với mốc ${clock(m.par)}, vỏ thấp nhất ${Math.round(MI.low * 100)}%` : why || 'Máy bay đã rơi. Thử đổi chiến cơ hoặc nâng cấp linh kiện.'; if (!win) $('oD').textContent += ' Lượt sau địch bắn nhẹ hơn một chút.';
   $('oC').textContent = '+' + vn(coin) + ' xu'; $('oL').textContent = [un.length && 'Mở khóa ' + un.join(', '), got].filter(Boolean).join('. '); $('oL').hidden = !$('oL').textContent;
   $('oQ').hidden = !win; if (win) $('oQ').innerHTML = `<b style="color:${CAST[m.out[0]].c}">${CAST[m.out[0]].n}</b> ${m.out[1]}`;
-  $('again').textContent = next ? 'Nhiệm vụ tiếp theo' : 'Bay lại'; $('again').onclick = () => begin(false, null, next ? i + 1 : i); $('revive').hidden = true; $('share').onclick = () => shareCard(win ? st + ' sao' : vn(G.score) + ' điểm', `Nhiệm vụ ${i + 1}: ${m.n}`); $('swap').onclick = () => openHangar({ mi: next ? i + 1 : i }); $('home').textContent = 'Bản đồ'; $('home').onclick = () => { show('menu'); openPage('camp', next ? i + 1 : i); };
+  $('again').textContent = next ? 'Nhiệm vụ tiếp theo' : 'Bay lại'; $('again').onclick = () => begin(false, null, next ? i + 1 : i, dare); $('revive').hidden = true; $('share').onclick = () => shareCard(win ? st + ' sao' : vn(G.score) + ' điểm', `Nhiệm vụ ${i + 1}: ${m.n}`); $('swap').onclick = () => openHangar({ mi: next ? i + 1 : i, mod: dare }); $('home').textContent = 'Bản đồ'; $('home').onclick = () => { show('menu'); openPage('camp', next ? i + 1 : i); };
   show('over'); if (!win) SND.mood(0);
 }
 const starRow = n => [0, 1, 2].map(k => `<svg class="st${k < n ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.300 4.800 1.600 7.200L12 17.800 5.700 21.600l1.600-7.200L2 9.600 9 9z"/></svg>`).join('');
@@ -199,6 +211,7 @@ const PERKS = {
   chain: { n: 'Nổ dây chuyền', d: 'Địch nổ gây sát thương cho kẻ ở gần', max: 4 }, wing: { n: 'Én con', d: 'Máy bay phụ tự phóng tên lửa nhỏ', max: 4 }
 };
 function withPerks(h) {
+  const w = MODS[G.mod]; if (w && w.h) w.h(h);
   const p = G.perks || {}; if (!Object.keys(p).length) return h; const g = k => p[k] || 0;
   h.gun = { ...h.gun, dmg: h.gun.dmg * (1 + .25 * g('gun')), cd: h.gun.cd / (1 + .18 * g('rate')) }; h.mis += 2 * g('mis'); h.misR = 1 + .5 * g('mis'); h.dmg *= 1 + .35 * g('dmg'); h.hp += 30 * g('hp'); h.reg += 2 * g('reg'); h.turn *= 1 + .12 * g('turn'); h.bst *= 1 + .5 * g('bst'); h.spd *= 1 + .06 * g('bst'); h.chg *= 1 + .4 * g('chg'); return h;
 }
@@ -225,9 +238,10 @@ function rollDay() {
 }
 function ev(k, n = 1) { countFeat(k, n); const d = rollDay(); for (const i of d.t) { const t = TASKS[i]; if (t.k == k && (d.p[k] || 0) < t.n) { d.p[k] = (d.p[k] || 0) + n; if (d.p[k] >= t.n) { toast('Xong nhiệm vụ ngày: ' + t.t); SND.play('lantern'); } G.dirty = true; } } }
 const giftOf = () => 40 + 20 * PROG.streak, dayReady = () => { const d = rollDay(); return !d.gift || d.t.some(i => (d.p[TASKS[i].k] || 0) >= TASKS[i].n && !d.got[i]); };
+function dareRow() { const x = dayDare(); if (!x) return ''; const m = MODS[x.mod], g = PROG.day.dare; return `<button type="button" class="task" id="dare"><span><b>Thử thách: ${m.n}</b><small>${MIS[x.mi].n}. ${m.d}</small></span><em>${g ? 'Chơi lại' : 'Chơi, thưởng 200 xu'}</em></button>`; }
 function drawDay() {
   const d = rollDay(); $('dayS').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i <= PROG.streak ? 'on' : ''}">${i}</i>`).join('');
-  $('dayL').innerHTML = `<button type="button" class="task" id="gift" ${d.gift ? 'disabled' : ''}><span><b>Điểm danh ngày ${PROG.streak}</b><small>Thưởng tăng dần đến ngày thứ bảy</small></span><em>${d.gift ? 'Đã nhận' : 'Nhận ' + giftOf() + ' xu'}</em></button>` + d.t.map(i => { const t = TASKS[i], p = Math.min(t.n, d.p[t.k] || 0), ok = p >= t.n, g = d.got[i]; return `<button type="button" class="task" id="task${i}" data-i="${i}" ${ok && !g ? '' : 'disabled'}><span><b>${t.t}</b><u style="--p:${p / t.n}"></u></span><em>${g ? 'Đã nhận' : ok ? 'Nhận ' + t.c + ' xu' : p + '/' + t.n}</em></button>`; }).join('') + drawFeats(); drawCoin();
+  $('dayL').innerHTML = `<button type="button" class="task" id="gift" ${d.gift ? 'disabled' : ''}><span><b>Điểm danh ngày ${PROG.streak}</b><small>Thưởng tăng dần đến ngày thứ bảy</small></span><em>${d.gift ? 'Đã nhận' : 'Nhận ' + giftOf() + ' xu'}</em></button>` + dareRow() + d.t.map(i => { const t = TASKS[i], p = Math.min(t.n, d.p[t.k] || 0), ok = p >= t.n, g = d.got[i]; return `<button type="button" class="task" id="task${i}" data-i="${i}" ${ok && !g ? '' : 'disabled'}><span><b>${t.t}</b><u style="--p:${p / t.n}"></u></span><em>${g ? 'Đã nhận' : ok ? 'Nhận ' + t.c + ' xu' : p + '/' + t.n}</em></button>`; }).join('') + drawFeats(); drawCoin();
 }
 
 /* ---------- Trang bản đồ chiến dịch và trang mỗi ngày ---------- */
@@ -247,6 +261,6 @@ function drawMenu() {
 function bindStory() {
   $('cList').onclick = e => { const b = e.target.closest('button'); if (!b) return; SND.init(); SND.play('click'); selM = +b.dataset.i; drawCamp(); }; $('cGo').onclick = () => { page = ''; openHangar({ mi: selM }); };
   for (const b of document.querySelectorAll('.back')) b.onclick = () => { SND.play('click'); openPage(''); }; $('bDay').onclick = () => { SND.init(); SND.play('click'); openPage('daily'); };
-  $('dayL').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = rollDay(); SND.init(); if (b.dataset.f) takeFeat(b.dataset.f); else if (b.id == 'gift') { if (d.gift) return; d.gift = true; pay(giftOf()); } else { const i = +b.dataset.i; if (d.got[i]) return; d.got[i] = true; pay(TASKS[i].c); } SND.play('lantern'); drawDay(); };
+  $('dayL').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = rollDay(); SND.init(); if (b.id == 'dare') { const x = dayDare(); page = ''; return openHangar({ mi: x.mi, mod: x.mod }); } if (b.dataset.f) takeFeat(b.dataset.f); else if (b.id == 'gift') { if (d.gift) return; d.gift = true; pay(giftOf()); } else { const i = +b.dataset.i; if (d.got[i]) return; d.got[i] = true; pay(TASKS[i].c); } SND.play('lantern'); drawDay(); };
   addEventListener('keydown', e => { if (e.code == 'Escape' && page) openPage(''); });
 }

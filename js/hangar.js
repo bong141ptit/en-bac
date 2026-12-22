@@ -54,7 +54,7 @@ function hangarPlane() {
 }
 let updHangar = () => {};
 const lockFly = () => { const ok = heroOk(opt.hero), f = $('fly'); f.disabled = !ok; f.textContent = ok ? (G.pend && G.pend.free ? 'Bay ngắm cảnh' : 'Cất cánh') : 'Cần ' + HERO_AT[opt.hero] + ' sao'; };
-function openHangar(pend) { layout(true);
+function openHangar(pend) { page = ''; $('camp').hidden = $('daily').hidden = true; layout(true);
   if (G.mode != 'menu') show('menu'); G.pend = pend; G.hangar = true; Object.assign(HG, { ya: 2.450, yv: .25, pi: .17, zm: 1, f: -1, go: 0 }); FX.n = 0; FX.sparks = []; FX.debris = []; HG.sc.add(FX.mesh, FX.lines, FX.dm); setDay(.1); HG.sc.environment = scene.environment; post.rayK = .28; HG.key.castShadow = opt.q > 0; HG.snap = true; pops.length = 0; hx.clearRect(0, 0, W, H);
   $('menu').hidden = true; $('hangar').hidden = false; $('hangar').classList.remove('go'); $('fly').textContent = pend.free ? 'Bay ngắm cảnh' : 'Cất cánh'; hangarPlane(); updHangar(); setTab(false); if (!isTouch) $('fly').focus({ preventScroll: true });
 }
@@ -70,7 +70,7 @@ function drawBag() {
 }
 function fit(id) { const on = equip(id), i = SLOTS.findIndex(s => s.k == itemOf(id).s), y = HG.ya; setHero(); hangarPlane(); HG.drop = 0; HG.ya = y; focusPart(i); updHangar(); SND.init(); SND.play('clank'); if (on) { SND.play('weld'); const p = v3(...SLOTS[i].p(hero())).applyQuaternion(TQ.setFromAxisAngle(UP, HG.ya)).add(HG.plane.position); HG.plane.position.y = 2.850; spark(p, v3(), 40, 14, .8); puff(p.x, p.y, p.z, 0, 0, 0, .35, 3, 5, GLOW, 5, 7, 9, 1, 0); HG.wl = 500; HG.weld.position.copy(p); $('it-' + id).focus({ preventScroll: true }); } }
 function takeOff() { if (HG.go || !heroOk(opt.hero)) return; SND.init(); focusPart(-1); if (calm) return launchNow(); HG.go = .001; HG.y0 = Math.atan2(Math.sin(HG.ya), Math.cos(HG.ya)); $('hangar').classList.add('go'); SND.play('clank'); }
-function launchNow() { const p = G.pend; begin(!!p.free, p.cp && { ...p.cp, hero: opt.hero, diff: opt.diff }, p.mi); G.white = calm ? 0 : 1; }
+function launchNow() { const p = G.pend; begin(!!p.free, p.cp && { ...p.cp, hero: opt.hero, diff: opt.diff }, p.mi, p.mod); G.white = calm ? 0 : 1; }
 function tickHangar(real) {
   const dt = Math.min(real, .05), wide = W > H, h = hero(); HG.t += dt; G.t += dt; U.uT.value = G.t; HG.drop = Math.max(0, HG.drop - dt * 2.200); let z = 0, lift = HG.drop ** 2 * 1.600;
   if (HG.go) { const o = HG.go; HG.go += dt; const g = HG.go, k = clamp(g / .8, 0, 1); HG.ya = lerp(HG.y0, 0, k * k * (3 - 2 * k)); if (o < .7 && g >= .7) SND.play('boost'); if (o < 1.250 && g >= 1.250) { SND.play('missile'); SND.play('roll'); } const s = Math.max(0, g - 1.250); z = -95 * s * s; lift = s * s * 3; if (g > 2.300) return launchNow(); }
