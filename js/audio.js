@@ -48,13 +48,17 @@ const SND = (() => {
     lantern: [0, () => [0, 4, 7, 11, 14].forEach((n, i) => tone({ f: 587 * 2 ** (n / 12), d: .9, g: .12, type: 'sine', t: N() + i * .07, wet: .8 }))],
     wave: [0, () => [0, 7, 12].forEach((n, i) => tone({ f: 147 * 2 ** (n / 12), d: .9, g: .2, type: 'sawtooth', lp: 1300, a: .05, t: N() + i * .16, wet: .7 }))],
     win: [0, () => [0, 4, 7, 12, 16, 19].forEach((n, i) => tone({ f: 294 * 2 ** (n / 12), d: 1.400, g: .16, type: 'sawtooth', lp: 2200, a: .02, t: N() + i * .13, wet: .8 }))],
+    // Tiếng hạ gục: chuông lên cao dần theo chuỗi liên hoàn; fly: máy bay địch lướt sát
+    kill: [.05, o => { const r = 523 * 2 ** (Math.min(o.n || 1, 9) / 6); tone({ f: r, d: .12, g: .12, type: 'triangle' }); tone({ f: r * 1.5, d: .4, g: .12, type: 'triangle', t: N() + .06, wet: .5 }); }],
+    fly: [.35, o => { hiss({ ...o, d: .9, g: .7, f: 2300, to: 260, type: 'bandpass', q: .8, a: .16 }); tone({ ...o, f: 210, to: 90, d: .8, g: .22, type: 'sawtooth', lp: 900, a: .14 }); }],
+    thunder: [.5, o => { hiss({ ...o, d: .25, g: .5, f: 1800, to: 300 }); hiss({ ...o, d: 3.4, g: .9, f: 420, to: 45, a: .12, wet: .9 }); tone({ ...o, f: 70, to: 24, d: 2.2, g: .6, type: 'sine', a: .1 }); }],
     click: [0, () => tone({ f: 740, to: 1100, d: .07, g: .1, type: 'triangle' })]
   };
   function play(k, o = {}) { if (!ac || ac.state != 'running' || !vol.sfx) return; const [gap, fn] = FXS[k], t = ac.currentTime; if (o.v !== undefined && o.v < .02) return; if (t - (last[k] ?? -9) < gap) return; last[k] = t; fn(o); }
   function alarm(near) { if (!ac) return; const t = ac.currentTime; if (t > alarmT) { alarmT = t + lerp(.24, .7, clamp(near, 0, 1)); play('alarm'); } }
   // Nhạc: 0 bình yên (đàn tranh + dàn dây), 1 không chiến (trống trận), 2 trùm
   const hz = n => 440 * 2 ** ((n - 69) / 12), PEN = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24], CH = [[0, 4, 7, 14], [-3, 0, 4, 9], [5, 9, 12, 16], [-5, -1, 2, 7]], CB = [[0, 3, 7, 12], [-4, 0, 3, 8], [-2, 2, 5, 10], [-5, 0, 2, 7]];
-  const ML = [[0, 7, 12, 10], [15, 14, 12, 7], [10, 12, 14, 17], [14, 12, 10, 7]]; let pk = 5;
+  const ML = [[0, 7, 12, 10], [15, 14, 12, 7], [10, 12, 14, 17], [14, 12, 10, 7]], ML2 = [[12, 15, 19, 17], [15, 12, 15, 20], [17, 14, 17, 22], [19, 17, 14, 11]]; let pk = 5;
   function sched() {
     if (ac.state != 'running' || document.hidden) { next = Math.max(next, ac.currentTime + .1); return; } if (next < ac.currentTime) next = ac.currentTime + .05;
     const bpm = [76, 126, 140][mood], dt = 60 / bpm / 4;
@@ -66,7 +70,7 @@ const SND = (() => {
         const T = mood == 2 ? [1, 0, .5, 1, 0, .6, 1, 0, 1, .4, .6, 1, 0, 1, .7, .7] : [1, 0, 0, .6, 0, 0, 1, 0, .8, 0, .5, 0, 1, 0, .5, .5]; if (T[s]) { tone({ ...B, f: 118, to: 46, d: .34, g: .62 * T[s], type: 'sine', wet: .35 }); hiss({ ...B, d: .09, g: .16 * T[s], f: 700, to: 140, wet: .3 }); }
         if (s % 8 == 4) hiss({ ...B, d: .2, g: .26, f: 1900, to: 700, type: 'bandpass', wet: .4 }); if (s % 2 == 0) hiss({ ...B, d: .03, g: .055, f: 8000, type: 'highpass' });
         tone({ ...B, f: hz(root - 12 + C[0] + (s % 8 == 6 ? 7 : s % 4 == 3 ? 12 : 0)), d: dt * 1.100, g: .15, type: 'sawtooth', lp: 480 + (s % 4 == 0) * 420 });
-        if (s % 4 == 0 && bar % 8 > 1) { const n = ML[bar % 4][s / 4]; tone({ ...B, f: hz(root + 12 + n), d: dt * 4.200, a: .03, g: .10, type: 'sawtooth', lp: 1700, wet: .6 }); tone({ ...B, f: hz(root + n) * 1.004, d: dt * 4.200, a: .03, g: .08, type: 'sawtooth', lp: 1200 }); }
+        if (s % 4 == 0 && bar % 8 > 1) { const n = (bar % 16 > 7 ? ML2 : ML)[bar % 4][s / 4]; tone({ ...B, f: hz(root + 12 + n), d: dt * 4.200, a: .03, g: .10, type: 'sawtooth', lp: 1700, wet: .6 }); tone({ ...B, f: hz(root + n) * 1.004, d: dt * 4.200, a: .03, g: .08, type: 'sawtooth', lp: 1200 }); }
       }
       step++; next += dt;
     }

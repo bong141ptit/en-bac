@@ -110,13 +110,13 @@ const foes = k => ents.filter(e => !e.dead && !e.gone && !e.par && (!k || e.kind
 
 function startMission(i) {
   const m = MIS[i]; clearRadio(); MI = { m, i, k: -1, s: null, t: 0, low: 1, ease: 1 - Math.min(.45, .15 * ((PROG.fail || {})[i] || 0)), rings: [], ally: null, det: 0, end: 0, win: false, why: '' };
-  G.wave = i ? 1 + m.ch : 0; setDay(m.day); SND.mood(1); say(m.n, 'Nhiệm vụ ' + (i + 1), 3.5); SND.play('wave'); nextStep();
+  G.wave = i ? 1 + m.ch : 0; setDay(m.day, m.ch); SND.mood(1); say(m.n, 'Nhiệm vụ ' + (i + 1), 3.5); SND.play('wave'); nextStep();
 }
 function nextStep() {
   const s = MI.s = MI.m.steps[++MI.k]; if (!s) return endMission(true);
   MI.c = 0; MI.wi = 0; MI.det = 0; for (const [w, t] of s.say || []) talk(w, typeof t == 'function' ? t() : t);
   if (MI.k) { PL.hp = Math.min(hero().hp, PL.hp + 30); PL.mis = hero().mis; PL.fl = hero().fl; }
-  if (s.day !== undefined) { setDay(s.day); G.white = .6; }
+  if (s.day !== undefined) { setDay(s.day, 0); G.white = .6; }
   if (s.low && !MI.k) PL.pos.y = 170; if (s.rings) layRings(s.rings); if (s.foe) formation(s.foe, s.far); if (s.ally && !MI.ally) MI.ally = makeAlly(s.ally);
   if (s.king) { SND.mood(2); const p = PL.pos.clone().addScaledVector(PL.f, 2200).setY(clamp(PL.pos.y + 200, 600, 1800)), e = spawn('king', p, PL.f.clone().negate()); e.max = e.hp *= s.king; e.next = .66; MI.king = e; }
   if (s.fort) { SND.mood(2); spawnFort(); }

@@ -32,16 +32,18 @@ function puffTexture() { // 4 kiểu cụm mây/khói: r = khối sáng tối, a
 }
 
 /* Biến dùng chung cho mọi shader */
-const U = { uSun: { value: v3(0, .1, -1).normalize() }, uDay: { value: .2 }, uT: { value: 0 }, uWave: { value: null }, uPuff: { value: null }, uDisk: { value: 1 } };
+const U = { uSun: { value: v3(0, .1, -1).normalize() }, uDay: { value: .2 }, uT: { value: 0 }, uWave: { value: null }, uPuff: { value: null }, uDisk: { value: 1 }, uTint: { value: v3(1, 1, 1) }, uGrey: { value: 0 } };
 const SKY = `
-uniform vec3 uSun; uniform float uDay;
+uniform vec3 uSun,uTint; uniform float uDay,uGrey;
+// Sắc trời theo chương: uGrey rút màu về xám xanh, uTint nhuộm màu
+vec3 tone(vec3 c){ return mix(c,vec3(.62,.74,1.)*dot(c,vec3(.3,.59,.11)),uGrey)*uTint; }
 vec3 skyCol(vec3 d){
   float h=max(d.y,0.), s=dot(d,uSun), az=pow(.5+.5*s,2.6);
   vec3 hs=mix(vec3(1.05,.27,.13),vec3(1.08,.56,.30),uDay), ha=mix(vec3(.36,.22,.38),vec3(.50,.52,.68),uDay);
   vec3 mid=mix(vec3(.36,.20,.40),vec3(.30,.44,.74),uDay), zen=mix(vec3(.035,.045,.17),vec3(.06,.17,.48),uDay);
   vec3 c=mix(mix(ha,hs,az),mix(mid,mid+vec3(.30,.10,.0),az),smoothstep(0.,.26,h));
   c=mix(c,zen,smoothstep(.08,.75,h));
-  s=max(s,0.); c+=vec3(1.,.36,.10)*pow(s,8.)*.20+vec3(1.,.58,.24)*pow(s,120.)*.7; return c;
+  s=max(s,0.); c+=vec3(1.,.36,.10)*pow(s,8.)*.20+vec3(1.,.58,.24)*pow(s,120.)*.7; return tone(c);
 }
 // Phần sương tính sẵn ở đỉnh: rgb = màu trời, a = độ dày. Dùng cho mây và khói, vốn chồng nhiều lớp
 vec4 hazeV(vec3 d){ float l=length(d),f=1.-exp(-pow(l/9500.,1.5)); d/=l; d.y=abs(d.y)*.6; return vec4(skyCol(normalize(d)),f); }
@@ -76,10 +78,10 @@ function makeSky() {
     fragmentShader: `varying vec3 d; uniform sampler2D uWave; uniform float uT,uDisk;${SKY}
 void main(){ vec3 v=normalize(d); vec3 c=skyCol(v); float s=max(dot(v,uSun),0.);
  if(v.y>0.){ vec2 p=v.xz/(v.y+.16); vec2 q=p*vec2(.055,.16)+uT*.0006; float a=texture2D(uWave,q).a*.55+texture2D(uWave,q*2.7+.3).a*.3+texture2D(uWave,p*.03).a*.45;
-  float k=smoothstep(.62,.98,a)*smoothstep(.02,.22,v.y)*(1.-smoothstep(.55,1.,v.y)*.5); vec3 cc=mix(vec3(.62,.36,.52),vec3(.95,.86,.90),uDay)+vec3(1.1,.42,.16)*pow(s,3.)*.9; c=mix(c,cc,k*.55);
+  float k=smoothstep(.62,.98,a)*smoothstep(.02,.22,v.y)*(1.-smoothstep(.55,1.,v.y)*.5); vec3 cc=mix(vec3(.62,.36,.52),vec3(.95,.86,.90),uDay)+vec3(1.1,.42,.16)*pow(s,3.)*.9; c=mix(c,tone(cc),k*.55);
   float st=pow(texture2D(uWave,v.xz*7.+v.y*3.).a,24.)*(1.-uDay)*smoothstep(.25,.7,v.y)*.0; c+=st; }
  else c=mix(c,vec3(.02,.09,.12)+c*.25,smoothstep(0.,-.12,v.y));
- c+=vec3(1.,.72,.42)*(smoothstep(.99935,.9996,s)*22.+pow(s,1500.)*2.)*uDisk; gl_FragColor=vec4(c,1.); }`
+ c+=vec3(1.,.72,.42)*(smoothstep(.99935,.9996,s)*22.+pow(s,1500.)*2.)*uDisk*(1.-uGrey*.93); gl_FragColor=vec4(c,1.); }`
   }));
   m.frustumCulled = false; m.renderOrder = 20; return m; // vẽ sau cùng trong nhóm vật đặc để khỏi tô những chỗ bị che
 }
@@ -95,8 +97,8 @@ void main(){ vec3 e=cameraPosition-w; float l=length(e); vec3 V=e/l; vec2 p=w.xz
  vec2 n=(a.xy-.5)*f0*.75+(b.xy-.5)*f1*.65+(c.xy-.5)*(.12+f2*.55)+(g.xy-.5)*.22; vec3 N=normalize(vec3(n.x,1.,n.y));
  float nv=max(dot(N,V),0.02),F=.02+.98*pow(1.-nv,5.); F*=mix(.62,1.,f1); vec3 R=reflect(-V,N); R.y=abs(R.y)+.01; R=normalize(R);
  float up=max(V.y,0.); vec3 deep=mix(vec3(.010,.045,.085),vec3(.006,.085,.125),uDay),tq=mix(vec3(.05,.15,.19),vec3(.03,.27,.28),uDay);
- vec3 body=mix(deep,tq,clamp(g.b*1.2-.28,0.,1.)*.65+c.b*b.b*.35*f2); body*=.72+.5*up;
- vec3 col=mix(body,skyCol(R),F); float s=max(dot(R,uSun),0.);
+ vec3 body=mix(deep,tq,clamp(g.b*1.2-.28,0.,1.)*.65+c.b*b.b*.35*f2); body=tone(body)*(.72+.5*up);
+ vec3 col=mix(body,skyCol(R),F); float s=max(dot(R,uSun),0.)*(1.-uGrey*.3);
  float rough=mix(260.,46.,1.-f1); col+=vec3(1.4,.66,.28)*(pow(s,rough)*mix(4.,1.1,1.-f1)+pow(s,14.)*.10);
  float sp=smoothstep(.72,.95,a.b*b.b*1.7)*f1; col+=vec3(1.6,.9,.5)*sp*pow(s,6.)*3.*f0;
  float foam=smoothstep(.60,.80,b.b*.65+a.b*.4)*smoothstep(.44,.62,c.b)*(f1*.8+f2*.2); col=mix(col,vec3(.75,.62,.60)+vec3(.3,.2,.1)*uDay,foam*.55);
@@ -167,11 +169,11 @@ function makeClouds(scene) {
   cl.mesh = new THREE.Mesh(g, shader({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     vertexShader: `${SKY} attribute vec4 iP,iN; varying vec2 u,at; varying vec3 n; varying vec4 hz; varying float fa,sf; void main(){ float r=iN.w*6.2832,c=cos(r),s=sin(r); vec2 q=mat2(c,s,-s,c)*position.xy; vec3 R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),T=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
  u=position.xy*.5+.5; at=vec2(mod(floor(iN.w*4.),2.),floor(iN.w*2.))*.5; vec3 o=R*q.x+T*q.y*.82; n=iN.xyz*1.15+o*.75; vec3 w=iP.xyz+o*iP.w; vec3 d=w-cameraPosition; hz=hazeV(d*.8); sf=pow(max(dot(normalize(d),uSun),0.),5.); float l=length(iP.xyz-cameraPosition); fa=smoothstep(iP.w*.12,iP.w*.95,l)*(1.-smoothstep(8200.,10200.,l)); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); if(fa<.004) gl_Position=vec4(2.,2.,2.,1.); }`,
-    fragmentShader: `varying vec2 u,at; varying vec3 n; varying vec4 hz; varying float fa,sf; uniform sampler2D uPuff; uniform vec3 uSun; uniform float uDay;
+    fragmentShader: `varying vec2 u,at; varying vec3 n; varying vec4 hz; varying float fa,sf; uniform sampler2D uPuff; uniform vec3 uSun,uTint; uniform float uDay,uGrey; vec3 tone(vec3 c){ return mix(c,vec3(.62,.74,1.)*dot(c,vec3(.3,.59,.11)),uGrey)*uTint; }
 void main(){ vec4 t=texture2D(uPuff,at+u*.496+.002); float a=t.a*fa*.86; if(a<.004) discard; vec3 N=normalize(n+vec3(0.,(t.r-.5)*1.3,0.));
  float l=clamp(dot(N,normalize(uSun+vec3(0.,.35,0.)))*.5+.5,0.,1.); l=l*l*(3.-2.*l)*.9+(t.r-.5)*.85+.02;
  vec3 sh=mix(vec3(.20,.14,.30),vec3(.30,.31,.50),uDay),lt=mix(vec3(1.30,.56,.38),vec3(1.32,1.02,.84),uDay); vec3 c=mix(sh,lt,clamp(l,0.,1.)); c*=.86+.2*N.y;
- c+=vec3(1.4,.58,.22)*sf*(1.-t.a*.8)*.8; c=mix(c,hz.rgb,hz.a); gl_FragColor=vec4(c*a,a); }` }));
+ c+=vec3(1.4,.58,.22)*sf*(1.-t.a*.8)*.8; c=mix(tone(c),hz.rgb,hz.a); gl_FragColor=vec4(c*a,a); }` }));
   cl.mesh.frustumCulled = false; cl.mesh.renderOrder = 5; scene.add(cl.mesh);
 }
 function updateClouds(cam, p) {
