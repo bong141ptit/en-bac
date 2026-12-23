@@ -27,7 +27,7 @@ function updateCalm(dt) {
     if (C.t > 26) { C.st = 'off'; C.t = 0; C.v = PL.spd * .9; talk('seu', 'Chúng rẽ về đầm rồi. Mùa sau lại gặp.'); }
   } else {
     if (C.st == 'fly' && d < 500) C.v = lerp(C.v, Math.max(105, PL.spd * .93), 1 - Math.exp(-1.5 * dt)); C.d.applyAxisAngle(UP, (C.st == 'off' ? -.12 : .035) * dt); if (C.st == 'off') C.d.y = lerp(C.d.y, .16, dt); else C.d.y = Math.sin(C.t * .25) * .05; C.d.normalize(); C.p.addScaledVector(C.d, C.v * dt); C.p.y = Math.max(C.p.y, 130);
-    if (C.st == 'fly') { C.k = clamp(C.k + (d < 125 ? dt : -dt * .7), 0, 9); if (C.k > 2.5) { C.st = 'with'; C.t = 0; C.got++; SND.play('win'); const first = !(PROG.sight || {}).crane; if (first) { PROG.sight = PROG.sight || {}; PROG.sight.crane = 1; pay(60); G.dirty = true; } say('Bay cùng đàn sếu', first ? 'Lần đầu gặp, thưởng 60 xu' : 'Cả đàn bay cùng cậu một quãng', 4); talk('seu', first ? 'Sếu đầu đỏ đấy. Ngày xưa ta lấy tên mình theo chúng.' : 'Giữ tay lái êm thôi, chúng tin cháu đấy.'); } }
+    if (C.st == 'fly') { C.k = clamp(C.k + (d < 125 ? dt : -dt * .7), 0, 9); if (C.k > 2.5) { C.st = 'with'; C.t = 0; C.got++; SND.play('win'); ev('crane'); const first = !(PROG.sight || {}).crane; if (first) { PROG.sight = PROG.sight || {}; PROG.sight.crane = 1; pay(60); G.dirty = true; } say('Bay cùng đàn sếu', first ? 'Lần đầu gặp, thưởng 60 xu' : 'Cả đàn bay cùng cậu một quãng', 4); talk('seu', first ? 'Sếu đầu đỏ đấy. Ngày xưa ta lấy tên mình theo chúng.' : 'Giữ tay lái êm thôi, chúng tin cháu đấy.'); } }
     if (d > 2600 || C.st == 'off' && C.t > 16) calmFlock();
   }
   const yaw = Math.atan2(-C.d.x, -C.d.z), pit = Math.asin(clamp(C.d.y, -1, 1)), cs = Math.cos(yaw), sn = Math.sin(yaw), Z = 1.6;

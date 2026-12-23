@@ -321,11 +321,12 @@ function perkKill(e) { const p = G.perks; if (p.leech) PL.hp = Math.min(hero().h
 const TASKS = [
   { k: 'kill', n: 20, t: 'Hạ 20 mục tiêu', c: 120 }, { k: 'mis', n: 2, t: 'Hoàn thành 2 nhiệm vụ chiến dịch', c: 120 }, { k: 'wave', n: 5, t: 'Vượt 5 đợt vô tận', c: 140 },
   { k: 'lamp', n: 5, t: 'Tìm 5 đèn trời', c: 100 }, { k: 'spec', n: 5, t: 'Tung tuyệt chiêu 5 lần', c: 100 }, { k: 'ace', n: 4, t: 'Hạ 4 Quạ Đỏ', c: 140 }, { k: 'perk', n: 4, t: 'Chọn 4 thẻ sức mạnh', c: 100 },
-  { k: 'risk', n: 6, t: 'Bay liều 6 lần', c: 120 }, { k: 'skim', n: 40, t: 'Lướt sát sóng 40 giây', c: 120 }
+  { k: 'risk', n: 6, t: 'Bay liều 6 lần', c: 120 }, { k: 'skim', n: 40, t: 'Lướt sát sóng 40 giây', c: 120 },
+  { k: 'hold', n: 4, t: 'Giữ làng chài 4 đợt', c: 140, ok: () => vilOk() }, { k: 'crane', n: 1, t: 'Bay cùng đàn sếu khi ngắm cảnh', c: 100 }
 ];
 function rollDay() {
   const d = today(); if (PROG.day && PROG.day.d == d) return PROG.day; const y = new Date(); y.setDate(y.getDate() - 1); const yd = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
-  let s = 0; for (const c of d) s = (s * 31 + c.charCodeAt(0)) >>> 0; const pool = TASKS.map((_, i) => i), t = []; while (t.length < 3) { s = (s * 1103515245 + 12345) >>> 0; t.push(pool.splice((s >>> 8) % pool.length, 1)[0]); }
+  let s = 0; for (const c of d) s = (s * 31 + c.charCodeAt(0)) >>> 0; const pool = TASKS.map((_, i) => i).filter(i => !TASKS[i].ok || TASKS[i].ok()), t = []; while (t.length < 3) { s = (s * 1103515245 + 12345) >>> 0; t.push(pool.splice((s >>> 8) % pool.length, 1)[0]); }
   PROG.streak = PROG.last == yd ? Math.min(7, PROG.streak + 1) : 1; PROG.last = d; PROG.day = { d, t, p: {}, got: {}, gift: false }; saveProg(); return PROG.day;
 }
 function ev(k, n = 1) { countFeat(k, n); const d = rollDay(); for (const i of d.t) { const t = TASKS[i]; if (t.k == k && (d.p[k] || 0) < t.n) { d.p[k] = (d.p[k] || 0) + n; if (d.p[k] >= t.n) { note('Xong nhiệm vụ ngày: ' + t.t); } G.dirty = true; } } }

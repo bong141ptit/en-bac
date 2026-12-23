@@ -30,6 +30,12 @@ const SND = (() => {
   function out(o) { const g = ac.createGain(); g.gain.value = o.v ?? 1; let n = g; if (o.pan) { const p = ac.createStereoPanner(); p.pan.value = clamp(o.pan, -1, 1); g.connect(p); n = p; } n.connect(o.bus || sfx); if (!o.bus) n.connect(body); if (o.wet) { const w = ac.createGain(); w.gain.value = o.wet; n.connect(w); w.connect(wet); } return g; }
   function tone(o) { const { f, to = f, d = .15, type = 'square', g = .2, a = .004, lp } = o, t = o.t ?? ac.currentTime; const os = ac.createOscillator(), v = ac.createGain(); os.type = type; os.frequency.setValueAtTime(f, t); if (to != f) os.frequency.exponentialRampToValueAtTime(Math.max(18, to), t + d); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + a); v.gain.exponentialRampToValueAtTime(.0006, t + Math.max(d, a + .01)); let n = os; if (lp) { const q = ac.createBiquadFilter(); q.frequency.value = lp; os.connect(q); n = q; } n.connect(v).connect(out(o)); os.start(t); os.stop(t + d + a + .03); }
   function hiss(o) { const { d = .3, g = .3, f = 1200, to = f, type = 'lowpass', q = .7, a = .002 } = o, t = o.t ?? ac.currentTime; const s = ac.createBufferSource(), b = ac.createBiquadFilter(), v = ac.createGain(); s.buffer = noise; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(Math.max(30, to), t + d); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + a); v.gain.exponentialRampToValueAtTime(.0006, t + d); s.connect(b).connect(v).connect(out(o)); s.start(t, Math.random()); s.stop(t + d + .03); }
+  // Đàn bầu: một dây, vuốt lên từ dưới nốt rồi rung dần
+  function bau(o) {
+    const { f, d = 1.6, g = .12, from = .89, t } = o, v = ac.createGain(), lf = ac.createOscillator(), lg = ac.createGain(); lf.frequency.value = 5.4; lg.gain.setValueAtTime(0, t); lg.gain.setValueAtTime(0, t + .22); lg.gain.linearRampToValueAtTime(f * .016, t + Math.min(d, .8)); lf.connect(lg);
+    for (const [k, a] of [[1, 1], [2, .34], [3, .12]]) { const os = ac.createOscillator(), a1 = ac.createGain(); os.type = 'sine'; os.frequency.setValueAtTime(f * from * k, t); os.frequency.exponentialRampToValueAtTime(f * k, t + .13); lg.connect(os.frequency); a1.gain.value = a; os.connect(a1).connect(v); os.start(t); os.stop(t + d + .1); }
+    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .02); v.gain.exponentialRampToValueAtTime(g * .45, t + .35); v.gain.exponentialRampToValueAtTime(.0006, t + d); v.connect(out(o)); lf.start(t); lf.stop(t + d + .1);
+  }
   const N = () => ac.currentTime;
   const FXS = {
     gun: [.06, o => { hiss({ ...o, d: .075, g: .55, f: 3600, to: 900 }); hiss({ ...o, d: .045, g: .5, f: 1500, to: 800, type: 'bandpass', q: .8 }); tone({ ...o, f: 190, to: 55, d: .07, g: .3, type: 'square', lp: 900 }); hiss({ ...o, d: .16, g: .05, f: 900, to: 200, wet: .5 }); }],
@@ -70,19 +76,22 @@ const SND = (() => {
   // Nhạc: 0 bình yên (đàn tranh + dàn dây), 1 không chiến (trống trận), 2 trùm
   const hz = n => 440 * 2 ** ((n - 69) / 12), PEN = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24], CH = [[0, 4, 7, 14], [-3, 0, 4, 9], [5, 9, 12, 16], [-5, -1, 2, 7]], CB = [[0, 3, 7, 12], [-4, 0, 3, 8], [-2, 2, 5, 10], [-5, 0, 2, 7]];
   const ML = [[0, 7, 12, 10], [15, 14, 12, 7], [10, 12, 14, 17], [14, 12, 10, 7]], ML2 = [[12, 15, 19, 17], [15, 12, 15, 20], [17, 14, 17, 22], [19, 17, 14, 11]]; let pk = 5;
+  // Câu đàn bầu khi yên bình: [ô nhịp trong 8, phách mười sáu, nốt so với chủ âm, dài mấy phách]
+  const BAU = [[2, 0, 7, 6], [2, 6, 9, 2], [2, 8, 12, 8], [3, 0, 9, 4], [3, 4, 7, 4], [3, 8, 4, 8], [6, 0, 16, 6], [6, 6, 14, 2], [6, 8, 12, 4], [6, 12, 9, 4], [7, 0, 7, 4], [7, 4, 9, 4], [7, 8, 12, 12]];
   function sched() {
     if (ac.state != 'running' || document.hidden) { next = Math.max(next, ac.currentTime + .1); return; } if (next < ac.currentTime) next = ac.currentTime + .05;
     const bpm = [76, 126, 140][mood], dt = 60 / bpm / 4;
     while (next < ac.currentTime + .22) {
       const s = step % 16, bar = step >> 4, B = { t: next, bus: mus }, sec = bar % 16, brk = sec == 12 || sec == 13, fill = sec % 8 == 7 && s >= 10, root = (mood ? (mood == 2 ? 48 : 50) : 50) + [0, -2, -4, 3, 5, 2][key], C = (mood ? CB : CH)[bar % 4];
       if (s == 0) C.forEach((n, i) => { const d = dt * 17; tone({ ...B, f: hz(root + n), d, a: mood ? .15 : .9, g: mood ? .045 : .06, type: 'sawtooth', lp: mood ? 1000 : 700, pan: (i - 1.500) * .4, wet: .6 }); tone({ ...B, f: hz(root + n) * 1.006, d, a: mood ? .15 : 1.200, g: .04, type: 'sawtooth', lp: 620, pan: (1.500 - i) * .4 }); });
-      if (!mood) { if (s == 0) tone({ ...B, f: hz(root - 12 + C[0]), d: dt * 15, a: .2, g: .16, type: 'sine' }); if ([0, 3, 6, 8, 11, 14].includes(s) && Math.random() < .72) { pk = clamp(pk + (Math.random() * 5 | 0) - 2, 0, 10); const f = hz(root + 12 + PEN[pk]); tone({ ...B, f: f * 1.012, to: f, d: 1.300, g: .15, type: 'triangle', wet: .7, pan: Math.random() - .5 }); tone({ ...B, f: f * 2, d: .35, g: .045, type: 'sine', wet: .5 }); } }
+      if (!mood && bar > 7) for (const [b, q, n, l] of BAU) if (b == bar % 8 && q == s) bau({ ...B, f: hz(root + 12 + n), d: Math.max(1.1, dt * l * 1.7), g: .11, wet: .9, from: q ? .94 : .87 });
+      if (!mood) { if (s == 0) tone({ ...B, f: hz(root - 12 + C[0]), d: dt * 15, a: .2, g: .16, type: 'sine' }); if ([0, 3, 6, 8, 11, 14].includes(s) && Math.random() < (bar % 4 > 1 ? .4 : .72)) { pk = clamp(pk + (Math.random() * 5 | 0) - 2, 0, 10); const f = hz(root + 12 + PEN[pk]); tone({ ...B, f: f * 1.012, to: f, d: 1.300, g: .15, type: 'triangle', wet: .7, pan: Math.random() - .5 }); tone({ ...B, f: f * 2, d: .35, g: .045, type: 'sine', wet: .5 }); } }
       else {
         const T = mood == 2 ? [1, 0, .5, 1, 0, .6, 1, 0, 1, .4, .6, 1, 0, 1, .7, .7] : [1, 0, 0, .6, 0, 0, 1, 0, .8, 0, .5, 0, 1, 0, .5, .5]; if (T[s] && !(brk && s) && !fill) { tone({ ...B, f: 118, to: 46, d: .34, g: .62 * T[s], type: 'sine', wet: .35 }); hiss({ ...B, d: .09, g: .16 * T[s], f: 700, to: 140, wet: .3 }); }
         // Đoạn nghỉ hai ô nhịp rồi dồn trống vào lại, để nhạc trận dài không đều đều
         if (fill) { const k = (s - 10) / 5; tone({ ...B, f: 190 - k * 70, to: 60, d: .2, g: .3 + k * .25, type: 'sine', wet: .4, pan: k - .5 }); hiss({ ...B, d: .06, g: .1 + k * .08, f: 1200, to: 300 }); }
         if (!s && sec % 8 == 0) hiss({ ...B, d: 1.8, g: .16, f: 7500, to: 1800, type: 'highpass', wet: .5 });
-        if (brk) { if (s % 4 == 0) tone({ ...B, f: hz(root + 12 + PEN[(s / 4 + (sec == 13) * 2) % 5 + 2]), d: .9, g: .12, type: 'triangle', wet: .8, pan: (s / 6 - 1) * .4 }); }
+        if (brk) { if (s % 4 == 0) bau({ ...B, f: hz(root + 12 + [12, 10, 7, 5, 3, 5, 7, 10][s / 4 + (sec == 13) * 4]), d: 1.1, g: .15, wet: .8, from: s ? .94 : .84 }); }
         else if (s % 8 == 4) hiss({ ...B, d: .2, g: .26, f: 1900, to: 700, type: 'bandpass', wet: .4 }); if (s % 2 == 0) hiss({ ...B, d: .03, g: .055, f: 8000, type: 'highpass' });
         tone({ ...B, f: hz(root - 12 + C[0] + (s % 8 == 6 ? 7 : s % 4 == 3 ? 12 : 0)), d: dt * 1.100, g: .15, type: 'sawtooth', lp: 480 + (s % 4 == 0) * 420 });
         if (s % 4 == 0 && bar % 8 > 1) { const n = (bar % 16 > 7 ? ML2 : ML)[bar % 4][s / 4]; tone({ ...B, f: hz(root + 12 + n), d: dt * 4.200, a: .03, g: .10, type: 'sawtooth', lp: 1700, wet: .6 }); tone({ ...B, f: hz(root + n) * 1.004, d: dt * 4.200, a: .03, g: .08, type: 'sawtooth', lp: 1200 }); }
