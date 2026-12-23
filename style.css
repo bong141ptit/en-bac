@@ -179,3 +179,5 @@ ol.hiscore{list-style:none;margin:0;padding:0;display:grid;gap:4px}.hiscore li{d
 @container (max-height:250px){#mast{position:absolute;right:16px;top:50px}#mast span{display:none}}
 #items small.lgd{color:#ffc34d;font-weight:600}
 @container (max-height:250px) and (orientation:landscape){#cInfo{overflow:hidden}#cB{flex:0 1 auto;min-height:0;overflow-y:auto}#cInfo h3{font-size:19px}}
+@container (max-height:420px) and (orientation:landscape){#toast{top:46px;padding:7px 14px;font-size:14px;white-space:nowrap}}
+.task.duel{background:var(--coral)}

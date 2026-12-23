@@ -3,20 +3,35 @@
    Hẻm là một đường gấp khúc các nút cách nhau GO_DS; vách hai bên dựng theo từng khúc, dùng lại bộ đệm nên không tạo rác khi bay.
    Va chạm tính bằng đúng hàm goEdge đã dùng để dựng vách, nên nhìn thấy đá ở đâu thì đụng ở đó. */
 const GO_DS = 20, GO_N = 16, GO_H = 230, GO_ROWS = [-14, 0, 14, 34, 60, 92, 128, 168, 205, 232, 246, 250];
-const GMEDAL = [12000, 7000, 3000], gorgeMedal = d => d >= GMEDAL[0] ? 3 : d >= GMEDAL[1] ? 2 : d >= GMEDAL[2] ? 1 : 0;
+const GMEDAL = [12000, 7000, 4000], gorgeMedal = d => d >= GMEDAL[0] ? 3 : d >= GMEDAL[1] ? 2 : d >= GMEDAL[2] ? 1 : 0;
 const gorgeOk = () => PROG.all || !!PROG.stars[2], met = d => vn(Math.floor(d)) + ' m';
-const gorgeText = () => PROG.gorge > 0 ? `Kỷ lục ${met(PROG.gorge)}. ` + (gorgeMedal(PROG.gorge) < 3 ? 'Huy chương ' + MEDAL[gorgeMedal(PROG.gorge) + 1] + ': ' + met(GMEDAL[2 - gorgeMedal(PROG.gorge)]) : 'Hẻm này là nhà của bạn') : 'Luồn hẻm đá, càng xa càng nhanh. Vàng: ' + met(GMEDAL[0]);
+const gorgeText = () => PROG.gorge > 0 ? `Kỷ lục ${met(PROG.gorge)}. ` + (gorgeMedal(PROG.gorge) < 3 ? 'Huy chương ' + MEDAL[gorgeMedal(PROG.gorge) + 1] + ': ' + met(GMEDAL[2 - gorgeMedal(PROG.gorge)]) : 'Hẻm này là nhà của bạn') : 'Mỗi ngày một hẻm mới, càng xa càng nhanh. Vàng: ' + met(GMEDAL[0]);
 const GO_SKY = [[.5, 0], [.75, 0], [.35, 1], [.4, 3], [.2, 0]]; // trời đổi sau mỗi 2.500 m
 const GO = { pool: [], on: false };
 
 const goMat = () => MAT.gorge = MAT.gorge || M({ vertexColors: true, roughness: .95, metalness: 0 }, 'gorge');
+
+/* Mỗi ngày một hẻm, ai chơi cũng gặp đúng hẻm đó; lời thách mang theo số của hẻm nên bạn bè bay cùng một đường. */
+const goSeed = s => { s = s >>> 0; return (a, b) => { s = s + 0x6d2b79f5 >>> 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; const u = ((t ^ t >>> 14) >>> 0) / 4294967296; return a === undefined ? u : b === undefined ? u * a : a + (b - a) * u; }; };
+const goToday = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+
+/* ---------- Thách đấu bằng đường dẫn: #thach=gorge.<số hẻm>.<mét> hoặc #thach=r1.0.<phần trăm giây> ---------- */
+const DUEL = { mi: '', seed: 0, v: 0, on: false };
+function readDuel() {
+  const m = /^#thach=(gorge|r\d)\.(\d{1,9})\.(\d{1,7})$/.exec(location.hash); if (!m || !(+m[3] > 0) || m[1] != 'gorge' && !RACES.some(r => r.id == m[1])) return false;
+  Object.assign(DUEL, { mi: m[1] == 'gorge' ? 'gorge' : 'race:' + m[1], seed: +m[2], v: +m[3] }); return true;
+}
+const duelVal = () => DUEL.mi == 'gorge' ? met(DUEL.v) : secs(DUEL.v / 100), duelName = () => DUEL.mi == 'gorge' ? 'Hẻm Gió' : RACES.find(r => 'race:' + r.id == DUEL.mi).n;
+const duelRow = () => DUEL.mi ? `<button type="button" class="task duel" data-go="duel"><span><b>Lời thách: ${duelName()}</b><small>${DUEL.mi == 'gorge' ? 'Bay xa hơn ' : 'Về đích dưới '}${duelVal()}, đúng đường bay của người thách</small></span><em>Nhận</em></button>` : '';
+function startDuel() { DUEL.on = true; begin(false, null, DUEL.mi); }
+const duelEnd = win => { if (!DUEL.on) return ''; if (win) note('Thắng lời thách ' + duelVal()); return win ? 'Bạn đã thắng lời thách ' + duelVal() + '. ' : 'Lời thách ' + duelVal() + ' vẫn còn đó. '; };
 
 /* ---------- Hình dạng hẻm ---------- */
 const goDir = (h, o) => o.set(Math.sin(h), 0, -Math.cos(h)), goRt = (h, o) => o.set(Math.cos(h), 0, Math.sin(h));
 const goSpd = s => 150 + 260 * (1 - Math.exp(-s / 17000)), gorgeV = () => goSpd(MI.gorge.d) + PL.bk * 85;
 function goNode(A) { // nút kế tiếp: hướng lượn quanh trục chính nên hẻm không bao giờ tự cắt nhau
   const L = A.nodes, n = L.length, p = L[n - 1], s = n * GO_DS, hard = Math.min(1, s / 9000), start = Math.min(1, Math.max(0, s - 500) / 2600 + (s > 500 ? .3 : 0));
-  if (s >= A.turnAt) { A.turnAt = s + rnd(260, 620 - 180 * hard); A.want = clamp(rnd(-1.15, 1.15), p.h - 1.3, p.h + 1.3); if (Math.abs(A.want - p.h) < .3) A.want = p.h > 0 ? p.h - .7 : p.h + .7; }
+  if (s >= A.turnAt) { A.turnAt = s + A.R(260, 620 - 180 * hard); A.want = clamp(A.R(-1.15, 1.15), p.h - 1.3, p.h + 1.3); if (Math.abs(A.want - p.h) < .3) A.want = p.h > 0 ? p.h - .7 : p.h + .7; }
   const kMax = Math.min(.0024 + .0012 * hard, .62 / goSpd(s)) * start;
   // Khúc cua gắt nhất vẫn nằm trong sức quay của máy bay ở tốc độ lúc đó
   A.bend = lerp(A.bend, clamp((A.want - p.h) * .012, -kMax, kMax), .22); const h = p.h + A.bend * GO_DS;
@@ -50,13 +65,13 @@ function goRock(A, o) { // o: { i, k: 'pil' | 'beam', x, y, r }
 }
 function goFill(A, i0) {
   for (let i = i0; i < i0 + GO_N; i++) {
-    if (i < A.nextRock) continue; while (A.nodes.length < i + 12) goNode(A); const s = i * GO_DS, hard = Math.min(1, s / 8000), n = A.nodes[i], t = Math.random(), side = Math.random() < .5 ? -1 : 1; let lx = 0, ly = 70;
-    if (t < .38) { const r = rnd(15, 21), x = side * rnd(0, n.w * .45); goRock(A, { i, k: 'pil', x, r }); lx = x > 0 ? x - r - 24 : x + r + 24; }
-    else if (t < .66) { const low = Math.random() < .5, y = low ? rnd(34, 52) : rnd(95, 125), r = rnd(13, 18); goRock(A, { i, k: 'beam', y, r }); ly = low ? y + r + 26 : y - r - 28; }
-    else if (t < .8 + .1 * hard && s > 1500) { const g = rnd(30, 36) - 5 * hard; for (const q of [-1, 1]) goRock(A, { i, k: 'pil', x: q * (g + 17), r: 17 }); }
+    if (i < A.nextRock) continue; while (A.nodes.length < i + 12) goNode(A); const s = i * GO_DS, hard = Math.min(1, s / 8000), n = A.nodes[i], t = A.R(), side = A.R() < .5 ? -1 : 1; let lx = 0, ly = 70;
+    if (t < .38) { const r = A.R(15, 21), x = side * A.R(0, n.w * .45); goRock(A, { i, k: 'pil', x, r }); lx = x > 0 ? x - r - 24 : x + r + 24; }
+    else if (t < .66) { const low = A.R() < .5, y = low ? A.R(34, 52) : A.R(95, 125), r = A.R(13, 18); goRock(A, { i, k: 'beam', y, r }); ly = low ? y + r + 26 : y - r - 28; }
+    else if (t < .8 + .1 * hard && s > 1500) { const g = A.R(30, 36) - 5 * hard; for (const q of [-1, 1]) goRock(A, { i, k: 'pil', x: q * (g + 17), r: 17 }); }
     else if (s > 3000) { goRock(A, { i, k: 'beam', y: 46, r: 14 }); goRock(A, { i, k: 'beam', y: 146, r: 16 }); ly = 97; }
-    if (Math.random() < .75) for (let q = -2; q <= 2; q++) { const j = i + q * 2, m = A.nodes[j]; if (!m) continue; const f = 1 - Math.abs(q) * .16, rt = goRt(m.h, T1), p = v3(m.x + rt.x * lx * f, lerp(70, ly, f) + 2, m.z + rt.z * lx * f), b = new THREE.Mesh(GEO.goL = GEO.goL || new THREE.OctahedronGeometry(3.4, 1), MAT.goL = MAT.goL || new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 2.6, .8) })); b.position.copy(p); scene.add(b); A.lamps.push({ i: j, p, m: b }); }
-    A.nextRock = i + Math.round(rnd(24, 32) - 9 * hard);
+    if (A.R() < .75) for (let q = -2; q <= 2; q++) { const j = i + q * 2, m = A.nodes[j]; if (!m) continue; const f = 1 - Math.abs(q) * .16, rt = goRt(m.h, T1), p = v3(m.x + rt.x * lx * f, lerp(70, ly, f) + 2, m.z + rt.z * lx * f), b = new THREE.Mesh(GEO.goL = GEO.goL || new THREE.OctahedronGeometry(3.4, 1), MAT.goL = MAT.goL || new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 2.6, .8) })); b.position.copy(p); scene.add(b); A.lamps.push({ i: j, p, m: b }); }
+    A.nextRock = i + Math.round(A.R(24, 32) - 9 * hard);
   }
 }
 const goDrop = o => { scene.remove(o.m); return false; }; // trả về false để dùng thẳng trong filter
@@ -64,11 +79,12 @@ function clearGorge() { if (!GO.on) return; GO.on = isl.off = false; isl.cx = 1e
 
 /* ---------- Một lượt bay ---------- */
 function startGorge() {
-  const A = { nodes: [{ x: PL.pos.x, z: PL.pos.z, h: 0, w: 150 }], seed: rnd(40), bend: 0, want: 0, turnAt: 500, k: 3, d: 0, rocks: [], lamps: [], nextRock: 48, got: 0, wall: 0, km: 0, sky: 0, last: PROG.gorge | 0, wind: 0 };
+  const du = DUEL.on && DUEL.mi == 'gorge', sd = du ? DUEL.seed : goToday(), R = goSeed(sd);
+  const A = { nodes: [{ x: PL.pos.x, z: PL.pos.z, h: 0, w: 150 }], sd, R, Q: goSeed(sd + 77), seed: R(40), bend: 0, want: 0, turnAt: 500, k: 3, d: 0, rocks: [], lamps: [], nextRock: 48, got: 0, wall: 0, km: 0, sky: 0, last: du ? DUEL.v : PROG.gorge | 0, du, wind: 0 };
   MI = { m: { n: 'Hẻm Gió', ch: 0, par: 0, steps: [] }, i: null, race: { gorge: true }, gorge: A, k: 0, s: {}, t: 0, low: 1, ease: 1, rings: [], ally: null, det: 0, end: 0, win: false, why: '' };
   clearRadio(); GO.on = isl.off = true; isl.cx = 1e9; updateIslands(PL.pos); $('app').classList.add('free'); setDay(...GO_SKY[0]); SND.mood(1);
   for (let c = 0; c < 7; c++) goChunk(A, c); const n = A.nodes[4]; PL.pos.set(n.x, 85, n.z); goDir(n.h, T2); PL.q.setFromRotationMatrix(TM.lookAt(T1.set(0, 0, 0), T2, UP)); PL.f.copy(FWD).applyQuaternion(PL.q); PL.r.copy(RT).applyQuaternion(PL.q); PL.u.copy(UP).applyQuaternion(PL.q); PL.sw = 0; PL.spd = 150; PL.rib.forEach(r => r.clear()); camInit = false;
-  if (A.last > 300) A.flagAt = A.last; say('Hẻm Gió', A.last ? 'Kỷ lục ' + met(A.last) : 'Bay sát vách để nạp Tăng tốc', 3); SND.play('wave');
+  if (A.last > 300) A.flagAt = A.last; say(du ? 'Lời thách' : 'Hẻm Gió', du ? 'Bay xa hơn ' + met(A.last) : A.last ? 'Kỷ lục ' + met(A.last) : 'Bay sát vách để nạp Tăng tốc', 3); SND.play('wave');
 }
 
 function goLoc(A, p) { // vị trí so với hẻm: k là nút phía sau, t phần đường tới nút sau, x lệch ngang
@@ -91,7 +107,7 @@ function updateGorge(dt) {
   else { if (A.wall > .6) { ev('risk'); pop(p.clone(), 'Sát vách ' + A.wall.toFixed(1) + ' giây'); } A.wall = 0; }
   const roof = 178; if (p.y > roof) { const k = Math.min(1, (p.y - roof) / 30); PL.q.premultiply(TQ.setFromAxisAngle(PL.r, -(PL.f.y + .12) * k * 5 * dt)); p.y -= k * 40 * dt; if (p.y > 212) p.y = 212; if (!A.roof && k > .4) { A.roof = 1; pop(p.clone(), 'Gió trên miệng hẻm ép xuống'); } }
   // Trợ lái cho cảm ứng và tay cầm: mũi đang chĩa vào vách thì tự bẻ nhẹ về giữa hẻm, đẩy cần ngược lại vẫn thắng
-  if (opt.aim && (isTouch || PAD.on) && gap > 0) { const j = A.k + 1 + Math.round(PL.spd * .55 / GO_DS), m = A.nodes[j], fx = p.x + PL.vel.x * .6 - m.x, fz = p.z + PL.vel.z * .6 - m.z, x = fx * Math.cos(m.h) + fz * Math.sin(m.h), over = Math.abs(x) - goEdge(A, j, x > 0 ? 1 : -1, y) + 26; if (over > 0) PL.q.premultiply(TQ.setFromAxisAngle(UP, Math.sign(x) * Math.min(1, over / 40) * .55 * dt)); }
+  if (opt.aim && (isTouch || PAD.on) && gap > 0) { const j = A.k + 1 + Math.round(PL.spd * .55 / GO_DS), m = A.nodes[j], fx = p.x + PL.vel.x * .6 - m.x, fz = p.z + PL.vel.z * .6 - m.z, x = fx * Math.cos(m.h) + fz * Math.sin(m.h), over = Math.abs(x) - goEdge(A, j, x > 0 ? 1 : -1, y) + 26; if (over > 0) PL.q.premultiply(TQ.setFromAxisAngle(UP, Math.sign(x) * Math.min(1, over / 40) * .38 * dt)); }
   if (p.y < 34 && PL.f.y < .05) PL.q.premultiply(TQ.setFromAxisAngle(PL.r, (34 - p.y) / 34 * 1.5 * dt)); // gió mặt nước nâng mũi, đỡ rơi oan vì mải nhìn vách
   // Không cho quay ngược lại
   goDir(A.nodes[A.k + 2].h, T2); const fw = PL.f.dot(T2); if (fw < .5) { const s = PL.f.x * T2.z - PL.f.z * T2.x; PL.q.premultiply(TQ.setFromAxisAngle(UP, (s > 0 ? -1 : 1) * (.5 - fw) * 4 * dt)); }
@@ -103,12 +119,12 @@ function updateGorge(dt) {
   // Mốc đường: mỗi nghìn mét, trời đổi, vượt kỷ lục
   const km = A.d / 1000 | 0; if (km > A.km) { A.km = km; ev('canyon'); SND.play('lantern'); G.chain = { t: 1.8, s: met(km * 1000), c: GOLD }; } const sk = A.d / 2500 | 0; if (sk > A.sky) { A.sky = sk; setDay(...GO_SKY[sk % GO_SKY.length]); G.white = .35; }
   if (A.flagAt && !A.flag) { const i = Math.round(A.flagAt / GO_DS) + 4, q = A.nodes[i]; if (q) { const m = A.flag = new THREE.Mesh(GEO.ring, MAT.ring); m.position.set(q.x, 95, q.z); m.rotation.y = -q.h; m.scale.setScalar(1.5); scene.add(m); } }
-  if (A.last && A.d > A.last && !A.rec) { A.rec = 1; if (A.flag) { scene.remove(A.flag); A.flag = null; } SND.play('win'); say('Kỷ lục mới', 'Từ đây mỗi mét đều là mét mới', 2.5); }
+  if (A.last && A.d > A.last && !A.rec) { A.rec = 1; if (A.flag) { scene.remove(A.flag); A.flag = null; } SND.play('win'); say(A.du ? 'Thắng lời thách' : 'Kỷ lục mới', 'Từ đây mỗi mét đều là mét mới', 2.5); }
 }
 /* Đá lở: từ 3.500 m, tảng đá rời miệng hẻm đúng lúc máy bay còn cách hơn một giây, có bụi báo trước. */
 function goFall(A, dt) {
   if (A.d > 3500 && (A.nextFall = A.nextFall || A.d + 300) < A.d) {
-    A.nextFall = A.d + rnd(700, 1300); const i = A.k + Math.round(PL.spd * 2.1 / GO_DS), n = A.nodes[i]; if (n && !A.rocks.some(o => Math.abs(o.i - i) < 5)) { const sd = Math.random() < .5 ? -1 : 1, x = goEdge(A, i, sd, 225) - 4, to = rnd(-10, 34), rt = goRt(n.h, v3()).multiplyScalar(sd), m = new THREE.Mesh(goGeo(), goMat()), r = rnd(9, 13); m.scale.set(r, r * 1.7, r); m.castShadow = true; m.position.set(n.x + rt.x * x, 235, n.z + rt.z * x); scene.add(m); (A.falls = A.falls || []).push({ m, r, v: 0, i, s: rnd(1, 3), h: rt.multiplyScalar(-(x - to) / 2.2) });
+    A.nextFall = A.d + A.Q(700, 1300); const i = A.k + Math.round(PL.spd * 2.1 / GO_DS), n = A.nodes[i]; if (n && !A.rocks.some(o => Math.abs(o.i - i) < 5)) { const sd = A.Q() < .5 ? -1 : 1, x = goEdge(A, i, sd, 225) - 4, to = A.Q(-10, 34), rt = goRt(n.h, v3()).multiplyScalar(sd), m = new THREE.Mesh(goGeo(), goMat()), r = A.Q(9, 13); m.scale.set(r, r * 1.7, r); m.castShadow = true; m.position.set(n.x + rt.x * x, 235, n.z + rt.z * x); scene.add(m); (A.falls = A.falls || []).push({ m, r, v: 0, i, s: A.Q(1, 3), h: rt.multiplyScalar(-(x - to) / 2.2) });
       for (let q = 0; q < 16; q++) puff(m.position.x + rnd(-14, 14), 225 + rnd(-8, 8), m.position.z + rnd(-14, 14), rnd(-8, 8), rnd(-24, 2), rnd(-8, 8), rnd(1, 2), 5, 26, SMOKE, .8, .62, .5, .7, 1, -10); snd3('boom', m.position, .5, 1600); if (!A.warn) { A.warn = 1; say('Đá lở', 'Nhìn bụi trên miệng hẻm mà tránh', 2); } }
   }
   if (A.falls) A.falls = A.falls.filter(o => { const p = o.m.position; o.v += 62 * dt; p.y -= o.v * dt; if (p.y > 0) p.addScaledVector(o.h, dt); o.m.rotation.x += o.s * dt; o.m.rotation.z += dt; if (Math.random() < dt * 24 * FX.scale) puff(p.x, p.y + o.r, p.z, 0, -o.v * .3, 0, .9, 4, 13, SMOKE, .8, .62, .5, .4, 1, 0); const dx = PL.pos.x - p.x, dz = PL.pos.z - p.z; if (!o.hit && Math.hypot(dx, dz) < o.r + 4 && Math.abs(PL.pos.y - p.y) < o.r * 1.5 + 4) { o.hit = 1; const l = Math.hypot(dx, dz) || 1; goCrash(A, dx / l, dz / l, 'Trúng đá lở'); } if (p.y > -20) { if (!o.wet && p.y < 4) { o.wet = 1; splash(p.x, p.z, 2.4); snd3('splash', p, 1, 1200); } return true; } return goDrop(o); });
@@ -116,13 +132,13 @@ function goFall(A, dt) {
 /* Gió giật: từ 2.500 m, vài giây gió thổi ngang một phía, có vệt gió để đoán hướng. */
 function goGust(A, dt) {
   if (A.gust > 0) { A.gust -= dt; const n = A.nodes[A.k], k = Math.sin(clamp(A.gust / A.gT, 0, 1) * Math.PI) * A.gS, rt = goRt(n.h, T1); PL.pos.addScaledVector(rt, k * 26 * dt); if (Math.random() < dt * 60 * FX.scale) { const f = rnd(40, 220), u = -Math.sign(A.gS) * rnd(20, 60); puff(PL.pos.x + PL.f.x * f + rt.x * u, PL.pos.y + rnd(-30, 40), PL.pos.z + PL.f.z * f + rt.z * u, rt.x * A.gS * 130, 0, rt.z * A.gS * 130, .55, 1, 3, SMOKE, 1.2, 1.15, 1.1, .5, .3, 0); } }
-  else if (A.d > (A.nextGust = A.nextGust || 2600)) { A.nextGust = A.d + rnd(1500, 2600); A.gT = A.gust = rnd(1.8, 2.6); A.gS = Math.random() < .5 ? -1 : 1; SND.play('wave'); pop(PL.pos.clone(), A.gS > 0 ? 'Gió giật sang phải' : 'Gió giật sang trái'); }
+  else if (A.d > (A.nextGust = A.nextGust || 2600)) { A.nextGust = A.d + A.Q(1500, 2600); A.gT = A.gust = A.Q(1.8, 2.6); A.gS = A.Q() < .5 ? -1 : 1; SND.play('wave'); pop(PL.pos.clone(), A.gS > 0 ? 'Gió giật sang phải' : 'Gió giật sang trái'); }
 }
-const gorgeGoal = () => { const A = MI.gorge; return A.rec ? 'Kỷ lục mới' : A.last ? 'Kỷ lục ' + met(A.last) : 'Hẻm Gió'; };
+const gorgeGoal = () => { const A = MI.gorge; return A.rec ? (A.du ? 'Thắng lời thách' : 'Kỷ lục mới') : A.last ? (A.du ? 'Lời thách ' : 'Kỷ lục ') + met(A.last) : 'Hẻm Gió'; };
 function finishGorge() {
   const A = MI.gorge, d = Math.floor(A.d), old = PROG.gorge | 0, best = d > old, m = gorgeMedal(d), om = gorgeMedal(old); if (best) PROG.gorge = d; let coin = 5 + d / 80 + A.got | 0; for (let k = om + 1; k <= m; k++) coin += [0, 60, 100, 180][k]; pay(coin);
   $('oT').textContent = m > om ? 'Huy chương ' + MEDAL[m] : best && old ? 'Kỷ lục mới' : PL.pos.y < 14 && !A.why ? 'Chạm mặt nước' : A.why || 'Hết hẻm'; $('oS').hidden = false; $('oS').textContent = met(d);
-  const nx = !best && old - d < old * .15 ? 'Chỉ còn thiếu ' + met(old - d + 1) + ' là phá kỷ lục.' : m < 3 ? 'Cần ' + met(GMEDAL[2 - m]) + ' để được huy chương ' + MEDAL[m + 1] + '.' : 'Kỷ lục ' + met(Math.max(old, d)) + '.'; $('oD').textContent = `Bay ${secs(MI.t)}${MI.t < 60 ? ' giây' : ''}, nhặt ${A.got} lồng đèn. ` + nx;
+  const nx = !best && old - d < old * .15 ? 'Chỉ còn thiếu ' + met(old - d + 1) + ' là phá kỷ lục.' : m < 3 ? 'Cần ' + met(GMEDAL[2 - m]) + ' để được huy chương ' + MEDAL[m + 1] + '.' : 'Kỷ lục ' + met(Math.max(old, d)) + '.'; $('oD').textContent = `Bay ${secs(MI.t)}${MI.t < 60 ? ' giây' : ''}, nhặt ${A.got} lồng đèn. ` + (duelEnd(d > DUEL.v) || nx);
   $('oC').textContent = '+' + vn(coin) + ' xu'; $('oQ').hidden = true; $('oL').textContent = (G.notes || []).slice(0, 2).join('. '); $('oL').hidden = !$('oL').textContent; G.notes = []; $('revive').hidden = true;
-  $('again').textContent = 'Bay lại'; $('again').onclick = () => begin(false, null, 'gorge'); $('swap').onclick = () => openHangar({ mi: 'gorge' }); $('share').onclick = () => shareCard(met(d), 'Hẻm Gió'); $('home').textContent = 'Về Thử sức'; $('home').onclick = () => { show('menu'); openPage('modes'); }; show('over'); SND.mood(0);
+  $('again').textContent = 'Bay lại'; $('again').onclick = () => begin(false, null, 'gorge'); $('swap').onclick = () => openHangar({ mi: 'gorge' }); $('share').onclick = () => shareCard(met(d), 'Hẻm Gió', '#thach=gorge.' + A.sd + '.' + d); $('home').textContent = 'Về Thử sức'; $('home').onclick = () => { show('menu'); openPage('modes'); }; show('over'); SND.mood(0);
 }

@@ -119,14 +119,14 @@ function showGain(h, back) { // back: tham số mở buồng chứa, để bay l
 
 /* ---------- Khoe kết quả: vẽ một tấm ảnh rồi mở bảng chia sẻ của máy ---------- */
 const HOME = 'https://bong141ptit.github.io/en-bac/';
-async function shareCard(big, small) {
+async function shareCard(big, small, link = '') { // link: phần đuôi địa chỉ để bạn bè bay đúng đường này
   const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1200; c.height = 630; draw();
   const s = R.domElement, k = Math.max(1200 / s.width, 630 / s.height); x.drawImage(s, 600 - s.width * k / 2, 315 - s.height * k / 2, s.width * k, s.height * k);
   const g = x.createLinearGradient(0, 0, 900, 0); g.addColorStop(0, 'rgb(44 22 54/.92)'); g.addColorStop(1, 'rgb(44 22 54/0)'); x.fillStyle = g; x.fillRect(0, 0, 1200, 630);
   const w = (t, y, z, col, f) => { x.font = z + 'px ' + (f || '"Saira Stencil One",Saira,sans-serif'); x.fillStyle = col; x.fillText(t, 64, y, 760); };
   w('Én Bạc', 150, 92, '#fff4de'); w(big, 330, 120, '#ffd98a'); w(small, 400, 38, '#fff4de', 'Saira,sans-serif'); w('Lái ' + HEROES[opt.hero].name, 455, 34, '#fff4de', 'Saira,sans-serif'); w('Chơi trên trình duyệt: ' + HOME.slice(8, -1), 566, 30, '#ffb08a', 'Saira,sans-serif');
   if (HG.pics && HG.pics[opt.hero]) { x.beginPath(); x.roundRect ? x.roundRect(800, 340, 350, 222, 28) : x.rect(800, 340, 350, 222); x.clip(); x.drawImage(HG.pics[opt.hero], 800, 340, 350, 222); }
-  const text = `Mình vừa đạt ${big} trong Én Bạc. ${small}. Thử vượt xem: ${HOME}`, blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)), file = new File([blob], 'en-bac.jpg', { type: 'image/jpeg' });
+  const text = `Mình vừa đạt ${big} trong Én Bạc. ${small}. Thử vượt xem: ${HOME}${link}`, blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)), file = new File([blob], 'en-bac.jpg', { type: 'image/jpeg' });
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], text }); if (navigator.share) return await navigator.share({ text }); } catch (e) { if (e.name == 'AbortError') return; }
   try { await navigator.clipboard.writeText(text); toast('Đã chép lời khoe, dán vào tin nhắn là xong'); } catch { toast('Trình duyệt này chưa cho chia sẻ'); }
 }
