@@ -22,7 +22,7 @@ MIS.push(
 Object.assign(CAUSE, { wall: ['Quệt vào đá trong hẻm', 'Thấy cột hay vách thì lo lái trước, bắn sau.'], mine: ['Vướng mìn', 'Mìn có đèn đỏ, bắn từ xa là nổ, hoặc lách sang bên.'] });
 
 /* ---------- Vào hẻm ---------- */
-const csSpd = () => (MI.s && MI.s.smith ? 178 : 165) + PL.bk * 85;
+const csSpd = () => (MI.s && MI.s.smith ? 178 : 165) + (MI.hunt ? huntSpd() : 0) + PL.bk * 85;
 function startChase(m) {
   const A = goNew(m.can * 7919); A.cs = true; A.cap = .4; A.gap = 13; A.soft = .55; A.nextFall = A.nextGust = 1e9; if (m.gust) A.nextGust = 2200;
   MI.gorge = A; MI.cs = { step: -1, q: [], s0: 0, t: 0, boss: null }; GO.zn = m.zone; goEnter(A);
@@ -79,12 +79,13 @@ const csLeft = () => ents.filter(e => e.rail && !e.mine && !e.dead && !e.gone).l
 function updateChase(dt) {
   const A = MI.gorge, C = MI.cs; goBody(A, dt); for (const e of ents) if (e.rail && e.dead && e.fuse > 1.3) e.fuse = rnd(.4, 1.3); // xác máy bay nổ sớm, khỏi xuyên vách
   if (A.nextFall < 1e8 && A.nextFall > A.d) A.nextFall = 1e9;
-  if (CINE.ch && CINE.in > 0) return; MI.low = Math.min(MI.low, PL.hp / hero().hp); if (MI.end) { if ((MI.end -= dt) <= 0) finishMission(); return; } MI.t += dt; MI.c += dt; const s = MI.s;
+  if (CINE.ch && CINE.in > 0) return; MI.low = Math.min(MI.low, PL.hp / hero().hp); if (MI.end) { if ((MI.end -= dt) <= 0) finishMission(); return; } MI.t += dt; MI.c += dt; const s = MI.s; if (MI.hunt && updateHunt(dt)) return;
   if (C.step != MI.k) { C.step = MI.k; C.s0 = A.d; C.q = (s.chase || []).slice(); C.t = 3; C.next = .66; C.n = 0; if (s.smith) { SND.mood(2); smithGeo(); const e = C.boss = railSpawn('king', '', 0, 1, 'smith'); e.smith = true; e.name = 'Quạ Thợ Rèn'; e.max = e.hp *= s.smith * 1.5; say('Quạ Thợ Rèn', 'Bám theo, đừng để ông ta thoát', 3); } }
   // Trợ ngắm cho cảm ứng và tay cầm: mũi đã gần đúng hướng thì kéo nhẹ theo địch, vì vừa né đá vừa ngắm bằng ngón cái là khó
   const g = PL.tgt; if (opt.aim && (isTouch || PAD.on) && g && g.rail && alive(g) && !g.dead) { const w = v3().copy(lead(g, 1250)).sub(PL.pos).normalize(), a = Math.acos(clamp(w.dot(PL.f), -1, 1)); if (a > .01 && a < .3) { const ax = T3.crossVectors(PL.f, w).normalize(); PL.q.premultiply(TQ.setFromAxisAngle(ax, Math.min(a, .3 * dt))); } }
-  if (s.run) { if (A.d - C.s0 > s.run) nextStep(); return; }
-  if (s.smith) { if (C.boss.dead || C.boss.gone) { for (const x of ents) if (x !== C.boss && alive(x)) { x.sc = 0; damage(x, 9999); } nextStep(); } return; }
-  const live = ents.filter(e => e.rail && !e.mine && !e.dead && !e.gone).length; if (C.q.length) { if (!live && (C.w = (C.w || 0) - dt) < 0) { const [k, n, how] = C.q.shift(); for (let j = 0; j < n; j++) railSpawn(k, how || '', j, n); C.w = 1.2; } } else if (!live) nextStep();
+  if (s.run) { if (A.d - C.s0 > s.run) csNext(); return; }
+  if (s.smith) { if (C.boss.dead || C.boss.gone) { for (const x of ents) if (x !== C.boss && alive(x)) { x.sc = 0; damage(x, 9999); } csNext(); } return; }
+  const live = ents.filter(e => e.rail && !e.mine && !e.dead && !e.gone).length; if (C.q.length) { if (live <= (MI.hunt && MI.w > 7 ? 1 : 0) && (C.w = (C.w || 0) - dt) < 0) { const [k, n, how] = C.q.shift(); for (let j = 0; j < n; j++) railSpawn(k, how || '', j, n); C.w = 1.2; } } else if (!live) csNext();
 }
-const csGoal = () => { const s = MI.s, A = MI.gorge; return MI.end || !s ? MI.m.n : s.run ? s.g + ' ' + met(Math.max(0, s.run - A.d + MI.cs.s0)) : s.smith ? s.g : s.g + ': còn ' + csLeft(); };
+const csNext = () => MI.hunt ? huntNext() : nextStep();
+const csGoal = () => { const s = MI.s, A = MI.gorge; return MI.end || !s ? MI.m.n : MI.rest > 0 ? 'Xong đợt ' + MI.w : s.run ? s.g + ' ' + met(Math.max(0, s.run - A.d + MI.cs.s0)) : s.smith ? s.g : s.g + ': còn ' + csLeft(); };

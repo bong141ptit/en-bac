@@ -74,6 +74,7 @@ const FEATS = [
   { id: 'd1', t: 'Đáp êm như ru', d: 'Đạt 205 điểm hạ cánh tàu sân bay', v: () => PROG.land | 0, n: 205, c: 500 },
   { id: 'v1', t: 'Đèn làng còn sáng', d: 'Giữ làng chài 5 đợt', v: () => PROG.vil ? PROG.vil.w : 0, n: 5, c: 400 },
   { id: 'v2', t: 'Người của làng', d: 'Giữ làng chài 12 đợt', v: () => PROG.vil ? PROG.vil.w : 0, n: 12, c: 1000 },
+  { id: 't1', t: 'Thợ săn trong hẻm', d: 'Qua 6 đợt Truy kích', v: () => PROG.hunt ? PROG.hunt.w | 0 : 0, n: 6, c: 500 }, { id: 't2', t: 'Không lối thoát', d: 'Qua 14 đợt Truy kích', v: () => PROG.hunt ? PROG.hunt.w | 0 : 0, n: 14, c: 1000 },
   { id: 'g1', t: 'Săn vàng', d: 'Hạ 10 Quạ Vàng', k: 'gold', n: 10, c: 400 },
   { id: 'x1', t: 'Nhà thám hiểm', d: 'Tìm đủ 6 kỳ quan khi bay ngắm cảnh', v: () => SIGHTS.filter(s => (PROG.sight || {})[s.id]).length, n: 6, c: 300 },
   { id: 'x2', t: 'Bạn của trời và biển', d: 'Tìm đủ 8 kỳ quan, bay cùng đàn sếu và gặp cá heo', v: () => Object.keys(PROG.sight || {}).length, n: 10, c: 600 }
