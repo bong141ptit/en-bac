@@ -187,3 +187,4 @@ ol.hiscore{list-style:none;margin:0;padding:0;display:grid;gap:4px}.hiscore li{d
 #over #upgo{font-size:14px;line-height:1.1;background:var(--sky,#8fe3ff);color:var(--plum)}#upgo:hover{background:#b9efff}#upgo small{display:block;font-weight:600;font-size:13px}
 @container (max-height:250px) and (max-width:560px) and (orientation:landscape){#touch #tBoost{--x:20px;--y:100px}}
 @container (max-height:330px) and (max-width:560px) and (orientation:landscape){.touch #radio,.touch #radio.low{left:158px;right:64px;top:34px;bottom:auto;width:auto;margin-top:0;font-size:12.5px;line-height:1.2;padding:4px 8px}}
+@container (max-height:250px) and (min-width:561px) and (orientation:landscape){.touch.lefty #radio,.touch.lefty #radio.low{left:auto;right:16px;width:min(38cqw,300px)}}
