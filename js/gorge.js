@@ -24,11 +24,11 @@ const goToday = () => { const d = new Date(); return d.getFullYear() * 10000 + (
 /* ---------- Thách đấu bằng đường dẫn: #thach=gorge.<số hẻm>.<mét> hoặc #thach=r1.0.<phần trăm giây> ---------- */
 const DUEL = { mi: '', seed: 0, v: 0, on: false };
 function readDuel() {
-  const m = /^#thach=(gorge|hunt|r\d)\.(\d{1,9})\.(\d{1,7})$/.exec(location.hash); if (!m || !(+m[3] > 0) || m[1] != 'gorge' && m[1] != 'hunt' && !RACES.some(r => r.id == m[1])) return false;
-  Object.assign(DUEL, { mi: m[1] == 'gorge' || m[1] == 'hunt' ? m[1] : 'race:' + m[1], seed: +m[2], v: +m[3] }); return true;
+  const m = /^#thach=(gorge|hunt|week|r\d)\.(\d{1,9})\.(\d{1,7})$/.exec(location.hash); if (!m || !(+m[3] > 0) || m[1] != 'gorge' && m[1] != 'hunt' && m[1] != 'week' && !RACES.some(r => r.id == m[1])) return false;
+  Object.assign(DUEL, { mi: !/^r\d/.test(m[1]) ? m[1] : 'race:' + m[1], seed: +m[2], v: +m[3] }); return true;
 }
-const duelVal = () => DUEL.mi == 'gorge' ? met(DUEL.v) : DUEL.mi == 'hunt' ? DUEL.v + ' đợt' : secs(DUEL.v / 100), duelName = () => DUEL.mi == 'gorge' ? 'Hẻm Gió' : DUEL.mi == 'hunt' ? 'Truy kích' : RACES.find(r => 'race:' + r.id == DUEL.mi).n;
-const duelRow = () => DUEL.mi ? `<button type="button" class="task duel" data-go="duel"><span><b>Lời thách: ${duelName()}</b><small>${DUEL.mi == 'gorge' ? 'Bay xa hơn ' : DUEL.mi == 'hunt' ? 'Qua nhiều hơn ' : 'Về đích dưới '}${duelVal()}, đúng đường bay của người thách</small></span><em>Nhận</em></button>` : '';
+const duelVal = () => DUEL.mi == 'gorge' ? met(DUEL.v) : DUEL.mi == 'hunt' ? DUEL.v + ' đợt' : secs(DUEL.v / 100), duelName = () => DUEL.mi == 'gorge' ? 'Hẻm Gió' : DUEL.mi == 'hunt' ? 'Truy kích' : DUEL.mi == 'week' ? 'Phi vụ tuần' : RACES.find(r => 'race:' + r.id == DUEL.mi).n;
+const duelRow = () => DUEL.mi ? `<button type="button" class="task duel" data-go="duel"><span><b>Lời thách: ${duelName()}</b><small>${DUEL.mi == 'gorge' ? 'Bay xa hơn ' : DUEL.mi == 'hunt' ? 'Qua nhiều hơn ' : DUEL.mi == 'week' ? 'Xong phi vụ dưới ' : 'Về đích dưới '}${duelVal()}, đúng ${DUEL.mi == 'week' ? 'kịch bản' : 'đường bay'} của người thách</small></span><em>Nhận</em></button>` : '';
 function startDuel() { DUEL.on = true; begin(false, null, DUEL.mi); }
 const duelEnd = win => { if (!DUEL.on) return ''; if (win) note('Thắng lời thách ' + duelVal()); return win ? 'Bạn đã thắng lời thách ' + duelVal() + '. ' : 'Lời thách ' + duelVal() + ' vẫn còn đó. '; };
 
