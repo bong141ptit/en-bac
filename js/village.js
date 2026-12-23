@@ -6,7 +6,7 @@ const VIL = {
   vwall: { n: 'Gia cố nhà sàn', d: 'Làng bền thêm 220 và sửa ngay 220', max: 4 }, vfix: { n: 'Thợ sửa', d: 'Làng tự hồi 3 điểm mỗi giây', max: 3 }
 };
 const VB = []; // bom đang rơi
-const vilOk = () => PROG.all || !!PROG.stars[3];
+const vilOk = () => PROG.all || !!PROG.stars[4];
 const vilGlow = () => MAT.vil = MAT.vil || new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3, 1.1) });
 function villageGeo() {
   const b = new Build(), roof = new THREE.ConeGeometry(1, 1, 4), W = ['#e9d7b4', '#d9bf95', '#c9ad86', '#efe3c8'], R = ['#b5482f', '#9c3b2c', '#c65b35', '#7f4a35'], T = '#6e5140', G2 = new Build(); roof.rotateY(Math.PI / 4); let q = 7; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, B = (c, x, y, z, w, h, l, a = 0) => b.at(GEO.box, c, x, y, z, 0, a, 0, w, h, l);

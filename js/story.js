@@ -230,7 +230,7 @@ function updateAlly(dt) {
 }
 function hitAlly(n) { const a = MI && MI.ally; if (!a || a.gone || MI.end) return; a.hp -= n * D().dmg; a.hitT = G.t; if (!a.warn && a.hp < a.max * .4) { a.warn = 1; talk('lam', a.fixed ? 'Làng đang cháy! Quay về ngay, hạ chiếc gần nhất trước!' : a.jet ? 'Máy bay ' + a.name + ' đang cháy! Kéo địch ra chỗ khác!' : 'Khí cầu sắp không chịu nổi nữa! Quay lại ngay!'); } }
 function updateMission(dt) {
-  if (MI.race) return updateRace(dt); if (MI.village) { if (!(CINE.in > 0)) MI.t += dt; if (updateVillage(dt) && MI.end && (MI.end -= dt) <= 0) finishMission(); return; } if (MI.rush && updateRush(dt)) return;
+  if (MI.land) return updateLand(dt); if (MI.race) return updateRace(dt); if (MI.village) { if (!(CINE.in > 0)) MI.t += dt; if (updateVillage(dt) && MI.end && (MI.end -= dt) <= 0) finishMission(); return; } if (MI.rush && updateRush(dt)) return;
   if (CINE.ch && CINE.in > 0) return; MI.t += MI.end ? 0 : dt; MI.low = Math.min(MI.low, PL.hp / hero().hp); updateAlly(dt);
   if (MI.end) { if (MI.win) for (const m of missiles) if (m.foe) m.tgt = null; if ((MI.end -= dt) <= 0) finishMission(); return; }
   const s = MI.s; MI.c += dt;
@@ -260,16 +260,16 @@ function endMission(win, why = '') {
   if (MI.end || G.over) return; MI.end = win ? 4.2 : 3; MI.win = win; MI.why = why; clearRadio(); if (win) { SND.mood(0); SND.play('win'); say('Hoàn thành nhiệm vụ', '', 4); if (MI.m.fin) { setDay(1); G.white = .8; } PL.inv = 9; for (const m of missiles) if (m.foe) m.tgt = null; } else { say('Nhiệm vụ thất bại', why, 3); }
 }
 function missionGoal() {
-  if (MI.race) return raceGoal(); if (MI.village) return MI.end ? 'Giữ làng chài' : MI.rest > 0 ? 'Đợt ' + MI.w + ' đã xong' : `Đợt ${MI.w}   Còn ${foes()}   Làng ${Math.ceil(100 * MI.ally.hp / MI.ally.max)}%`;
+  if (MI.land) return landGoal(); if (MI.race) return raceGoal(); if (MI.village) return MI.end ? 'Giữ làng chài' : MI.rest > 0 ? 'Đợt ' + MI.w + ' đã xong' : `Đợt ${MI.w}   Còn ${foes()}   Làng ${Math.ceil(100 * MI.ally.hp / MI.ally.max)}%`;
   const s = MI.s; if (MI.end || !s) return MI.m.n;
   if (s.rings) return s.g + ' ' + (s.rings - MI.rings.length) + '/' + s.rings + (s.limit ? '  ' + clock(s.limit - MI.c) : '');
   if (s.dur) return s.g + ' ' + clock(s.dur - MI.c);
   if (s.king || s.fort || s.drag || s.isle) return s.g; if (s.twin) return s.g + ': còn ' + foes('king');
   return s.g + ': còn ' + foes(s.only) + (s.limit ? '  ' + clock(s.limit - MI.c) : '');
 }
-function clearMission() { if (!MI) return; clearRace(); dropRings(); if (MI.ally && !MI.ally.gone) scene.remove(MI.ally.m); MI = null; clearRadio(); }
+function clearMission() { if (!MI) return; clearLand(); clearRace(); dropRings(); if (MI.ally && !MI.ally.gone) scene.remove(MI.ally.m); MI = null; clearRadio(); }
 function finishMission() {
-  if (MI.race) return finishRace(); if (MI.rush) return finishRush(); if (MI.patrol) return finishPatrol(); if (MI.village) return finishVillage();
+  if (MI.land) return finishLand(); if (MI.race) return finishRace(); if (MI.rush) return finishRush(); if (MI.patrol) return finishPatrol(); if (MI.village) return finishVillage();
   const { m, i, win, why } = MI, fast = MI.t <= m.par, safe = MI.low >= .5, st = win ? 1 + fast + safe : 0, old = PROG.stars[i] || 0, before = HEROES.map((_, h) => heroOk(h));
   let coin = win ? (old ? 45 : 110 + i * 15) + Math.max(0, st - old) * 50 : 0; coin = Math.round((coin + Math.min(120, G.score / 80)) * [.8, 1, 1.3][opt.diff]);
   // Thua nhiều lần cùng một nhiệm vụ thì địch bắn nhẹ dần, thắng thì trở lại như cũ
@@ -279,7 +279,7 @@ function finishMission() {
   const med = win && !dare && opt.diff == 2 && !(PROG.hard || {})[i]; if (med) { (PROG.hard = PROG.hard || {})[i] = 1; coin += 100; pay(100); }
   const got = win && (!old || Math.random() < .3) ? loot(m.steps.some(s => s.king || s.fort || s.twin || s.drag || s.isle)) : ''; const un = HEROES.filter((_, h) => !before[h] && heroOk(h)).map(h => h.name), next = win && !dare && !m.fin, chap = m.fin && win && !old && MIS[i + 1];
   $('oT').textContent = win ? 'Hoàn thành' : 'Thất bại'; $('oS').innerHTML = win ? starRow(st) : ''; $('oS').hidden = !win; $('oD').textContent = win ? `${clock(MI.t)} so với mốc ${clock(m.par)}, vỏ thấp nhất ${Math.round(MI.low * 100)}%` : why ? why + '.' : 'Máy bay đã rơi. Thử đổi chiến cơ hoặc nâng cấp linh kiện.'; if (!win) $('oD').textContent += ' Lượt sau địch bắn nhẹ hơn một chút.';
-  $('oC').textContent = '+' + vn(coin) + ' xu'; $('oL').textContent = [chap && 'Mở chương mới: ' + CHAP[chap.ch], win && !old && !dare && { 5: 'Mở chế độ Tuần tra trong Thử sức', 7: 'Mở chế độ Đấu trùm trong Thử sức' }[i], med && 'Nhận huy hiệu Khó', un.length && 'Mở khóa ' + un.join(', '), got, ...(G.notes || [])].filter(Boolean).slice(0, 3).join('. '); G.notes = []; $('oL').hidden = !$('oL').textContent;
+  $('oC').textContent = '+' + vn(coin) + ' xu'; $('oL').textContent = [chap && 'Mở chương mới: ' + CHAP[chap.ch], win && !old && !dare && { 1: 'Mở Hạ cánh tàu sân bay trong Thử sức', 4: 'Mở chế độ Giữ làng chài trong Thử sức', 5: 'Mở chế độ Tuần tra trong Thử sức', 7: 'Mở chế độ Đấu trùm trong Thử sức' }[i], med && 'Nhận huy hiệu Khó', un.length && 'Mở khóa ' + un.join(', '), got, ...(G.notes || [])].filter(Boolean).slice(0, 3).join('. '); G.notes = []; $('oL').hidden = !$('oL').textContent;
   $('oQ').hidden = !win; if (win) $('oQ').innerHTML = `<b style="color:${CAST[m.out[0]].c}">${CAST[m.out[0]].n}</b> ${m.out[1]}`;
   const end = win && !dare && m.fin; $('again').textContent = next ? 'Nhiệm vụ tiếp' : end ? 'Bay giữa bình minh' : 'Bay lại'; $('again').onclick = () => end ? epilogue(m.ch) : begin(false, null, next ? i + 1 : i, dare);
   const k = !win && !dare ? Math.min(MI.k, m.steps.length - 1) : 0, kt = MI.kt; $('revive').hidden = !k; $('again').classList.toggle('sub', !!k); if (k) { $('revive').textContent = `Bay tiếp chặng ${k + 1}/${m.steps.length}`; $('revive').onclick = () => { again = { k, t: kt }; begin(false, null, i); }; $('again').textContent = 'Bay từ đầu'; } $('share').onclick = () => shareCard(win ? st + ' sao' : vn(G.score) + ' điểm', `Nhiệm vụ ${i + 1}: ${m.n}`); $('swap').onclick = () => openHangar({ mi: next ? i + 1 : i, mod: dare }); $('home').textContent = 'Bản đồ'; $('home').onclick = () => { show('menu'); openPage('camp', next || chap ? i + 1 : i); };

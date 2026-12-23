@@ -69,6 +69,7 @@ const FEATS = [
   { id: 'z5', t: 'Bịt mắt ra đa', d: 'Phá 12 trạm ra đa', k: 'nest', n: 12, c: 400 },
   { id: 'y1', t: 'Bậc thầy', d: 'Đưa một chiến cơ lên bậc 5', v: () => Math.max(...HEROES.map((_, i) => masRank(i))), n: 5, c: 600 },
   { id: 'y2', t: 'Lái gì cũng được', d: 'Đưa ba chiến cơ lên bậc 3', v: () => HEROES.filter((_, i) => masRank(i) > 2).length, n: 3, c: 800 },
+  { id: 'l1', t: 'Đáp êm như ru', d: 'Đạt 205 điểm hạ cánh tàu sân bay', v: () => PROG.land | 0, n: 205, c: 500 },
   { id: 'v1', t: 'Đèn làng còn sáng', d: 'Giữ làng chài 5 đợt', v: () => PROG.vil ? PROG.vil.w : 0, n: 5, c: 400 },
   { id: 'v2', t: 'Người của làng', d: 'Giữ làng chài 12 đợt', v: () => PROG.vil ? PROG.vil.w : 0, n: 12, c: 1000 },
   { id: 'g1', t: 'Săn vàng', d: 'Hạ 10 Quạ Vàng', k: 'gold', n: 10, c: 400 },
