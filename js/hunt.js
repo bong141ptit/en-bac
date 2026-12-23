@@ -11,7 +11,7 @@ const HUNT = [ // [tên đợt, các tốp theo số đợt w]
   ['Quạ Đỏ dẫn đầu', w => [['jet', 2], ['ace', 2 + (w > 10)]]]
 ];
 function startHunt() {
-  clearRadio(); const m = { n: 'Truy kích', ch: 6, par: 0, zone: 0, can: 1 + (Math.random() * 9999 | 0), steps: [] };
+  clearRadio(); const m = { n: 'Truy kích', ch: 6, par: 0, zone: 0, can: DUEL.on && DUEL.mi == 'hunt' ? DUEL.seed || 1 : 1 + (Math.random() * 9999 | 0), steps: [] };
   MI = { m, i: null, hunt: true, w: 0, rest: 0, k: -1, s: {}, t: 0, low: 1, ease: 1, rings: [], ally: null, det: 0, end: 0, win: false, why: '' };
   setDay(...GO_ZONE[0].sky); startChase(m); huntWave(); talk('lam', 'Hẻm đá đầy Quạ. Cứ bám theo, tôi đếm giúp cậu.');
 }
@@ -34,8 +34,8 @@ function updateHunt(dt) { // trả về true khi đang nghỉ giữa hai đợt
 function finishHunt() {
   const n = MI.w - (MI.rest > 0 ? 0 : 1), old = PROG.hunt, best = n > 0 && (!old || !(old.w > 0) || n > old.w || n == old.w && G.score > old.s); if (best) PROG.hunt = { w: n, s: G.score }; addMas(Math.min(40, n * 4));
   const coin = Math.round(Math.min(900, n * 50 + G.score / 220) * [.8, 1, 1.3][opt.diff]); pay(coin); const got = n >= 6 ? loot(n >= 12) : '';
-  $('oT').textContent = best && old ? 'Kỷ lục mới' : 'Rơi trong hẻm'; $('oS').hidden = false; $('oS').textContent = n + ' đợt'; $('oD').textContent = (deathWhy() || 'Máy bay đã rơi.') + ' Kỷ lục: ' + (PROG.hunt ? 'qua ' + PROG.hunt.w + ' đợt' : 'chưa có') + '.'; $('oC').textContent = '+' + vn(coin) + ' xu'; $('oQ').hidden = true;
+  $('oT').textContent = best && old ? 'Kỷ lục mới' : 'Rơi trong hẻm'; $('oS').hidden = false; $('oS').textContent = n + ' đợt'; $('oD').textContent = duelEnd(n > DUEL.v) + (deathWhy() || 'Máy bay đã rơi.') + ' Kỷ lục: ' + (PROG.hunt ? 'qua ' + PROG.hunt.w + ' đợt' : 'chưa có') + '.'; $('oC').textContent = '+' + vn(coin) + ' xu'; $('oQ').hidden = true;
   $('oL').textContent = [got, ...(G.notes || [])].filter(Boolean).slice(0, 3).join('. '); G.notes = []; $('oL').hidden = !$('oL').textContent; $('revive').hidden = true;
-  $('again').textContent = 'Truy kích tiếp'; $('again').onclick = () => begin(false, null, 'hunt'); $('swap').onclick = () => openHangar({ mi: 'hunt' }); $('share').onclick = () => shareCard(n + ' đợt', 'Truy kích trong hẻm đá'); $('home').textContent = 'Về Thử sức'; $('home').onclick = () => { show('menu'); openPage('modes'); };
+  $('again').textContent = 'Truy kích tiếp'; $('again').onclick = () => begin(false, null, 'hunt'); $('swap').onclick = () => openHangar({ mi: 'hunt' }); const seed = MI.m.can; $('share').onclick = () => shareCard(n + ' đợt', 'Truy kích trong hẻm đá', n ? '#thach=hunt.' + seed + '.' + n : ''); $('home').textContent = 'Về Thử sức'; $('home').onclick = () => { show('menu'); openPage('modes'); };
   show('over'); SND.mood(0);
 }

@@ -10,7 +10,7 @@ function openPhoto() {
 function closePhoto(back = true) {
   if (!PH.on) return; PH.on = false; $('photo').hidden = true; $('app').classList.remove('photo'); if (PH.k >= 0) setDay(...PH.sky); if (PH.url) URL.revokeObjectURL(PH.url); PH.url = PH.blob = null; $('pImg').removeAttribute('src'); if (back) $('pause').hidden = false;
 }
-function photoCam() {
+function photoCam() { viewShift(false);
   const c = Math.cos(PH.pi); T1.set(Math.sin(PH.ya) * c, Math.sin(PH.pi), Math.cos(PH.ya) * c).multiplyScalar(PH.d * (H > W ? 1.4 : 1)); cam.position.copy(PL.pos).add(T1); if (cam.position.y < 2.5) cam.position.y = 2.5;
   cam.up.set(0, 1, 0); cam.lookAt(PL.pos); cam.fov = 50; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); sea.position.set(cam.position.x, 0, cam.position.z); updateClouds(cam, PL.pos);
 }
