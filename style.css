@@ -202,3 +202,5 @@ ol.hiscore{list-style:none;margin:0;padding:0;display:grid;gap:4px}.hiscore li{d
 .rkl{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px 4px;margin:0;text-align:center}.rkl span{opacity:.35}.rkl span.on{opacity:1}.rkl .rk{display:block;margin:0 auto 2px;width:34px;height:34px}.rkl small{font-size:13px}
 @container (max-width:420px){#menu .chips{gap:7px}#menu .chips button{padding-inline:9px}}
 @container (max-height:330px) and (orientation:landscape){#menu .chips{gap:5px}#menu .chips button{padding-inline:3px;font-size:13px;line-height:1.1;white-space:normal}#menu .chips #bRank{flex-basis:36px;width:36px}}
+.newb #tMis:not(.seen),.newb #tFl:not(.seen),.newb #tSw:not(.seen),.newb #tRoll{visibility:hidden}
+.newb .seen{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(0)}}

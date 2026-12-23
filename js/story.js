@@ -82,7 +82,14 @@ const TIPS = [
 ];
 const COACH = { on: null, t: 0, cd: 0, p: {} };
 function coachOff() { if (COACH.on) $(COACH.on.b)?.classList.remove('hint'); COACH.on = null; }
+// Chuyến bay đầu tiên: nút nào cần tới thì mới hiện, để người mới chỉ phải nhớ từng thứ một
+const NEWB = { on: false, el: ['tMis', 'tFl', 'tSw', 'tRoll'], see: {} };
+function newbie() {
+  const on = isTouch && !!MI && MI.i === 0 && !starSum() && !PROG.all; if (on != NEWB.on) { NEWB.on = on; NEWB.see = {}; $('touch').classList.toggle('newb', on); for (const k of NEWB.el) $(k).classList.remove('seen'); } if (!on) return;
+  const n = MI.rings.length > 0, w = { tMis: !n && MI.k > 0 && PL.lock > .5, tFl: missiles.some(m => m.foe && m.tgt === PL), tSw: !n && MI.k > 0 && PL.sw >= 1 }; for (const k in w) if (w[k] && !NEWB.see[k]) { NEWB.see[k] = 1; $(k).classList.add('seen'); }
+}
 function coach(dt) {
+  newbie();
   BRK.cd -= dt; if (PL.hp < hero().hp * .3 && PL.hp > 0) { if (!BRK.low) { BRK.low = 1; bark('low'); } } else if (PL.hp > hero().hp * .6) BRK.low = 0;
   if (G.free || G.over) return coachOff(); const d = PROG.tips = PROG.tips || {}, p = COACH.p, did = { fl: PL.fl < p.fl, mis: PL.mis < p.mis, sp: PL.sw < p.sp - .5, bst: PL.bk > .6, hg: PL.hg > .9 }; COACH.p = { fl: PL.fl, mis: PL.mis, sp: PL.sw };
   for (const k in did) if (did[k] && !d[k]) { d[k] = 1; G.dirty = true; if (COACH.on && COACH.on.k == k) coachOff(); }
