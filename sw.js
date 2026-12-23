@@ -1,7 +1,7 @@
 // Chơi được khi mất mạng: tệp của game lấy bản mới trên mạng trước, mất mạng mới dùng bản đã lưu.
 // Thư viện và phông chữ có số phiên bản cố định nên dùng bản đã lưu luôn.
-const C = 'enbac-95';
-const FILES = ['./', 'style.css', 'icon.png', 'app.webmanifest', ...['audio', 'world', 'fx', 'models', 'gear', 'story', 'extra', 'sights', 'wonder', 'pad', 'photo', 'replay', 'drops', 'season', 'foes', 'dragon', 'gold', 'boss', 'rush', 'race', 'rival', 'patrol', 'events', 'skill', 'gates', 'isle', 'mastery', 'legend', 'village', 'war', 'calm', 'mate', 'land', 'gorge', 'twist', 'cause', 'chase', 'hunt', 'codex', 'hangar', 'game'].map(f => `js/${f}.js`)];
+const C = 'enbac-96';
+const FILES = ['./', 'style.css', 'icon.png', 'app.webmanifest', ...['audio', 'world', 'fx', 'models', 'gear', 'story', 'extra', 'sights', 'wonder', 'pad', 'photo', 'replay', 'rank', 'drops', 'season', 'foes', 'dragon', 'gold', 'boss', 'rush', 'race', 'rival', 'patrol', 'events', 'skill', 'gates', 'isle', 'mastery', 'legend', 'village', 'war', 'calm', 'mate', 'land', 'gorge', 'twist', 'cause', 'chase', 'hunt', 'codex', 'hangar', 'game'].map(f => `js/${f}.js`)];
 const LIB = /cdn\.jsdelivr\.net|unpkg\.com|fonts\.(googleapis|gstatic)\.com/;
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('enbac-') && x != C).map(x => caches.delete(x)))).then(() => self.clients.claim())));

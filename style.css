@@ -30,7 +30,7 @@ input[type=range]{accent-color:var(--coral);width:100%;height:30px}input[type=ch
 #bPause{position:absolute;top:12px;right:12px;width:46px;height:46px;border-radius:50%;background:rgb(44 22 54/.55);display:grid;place-items:center}#bPause svg{width:20px;fill:var(--cream)}
 #bFull{position:absolute;z-index:6;top:12px;right:12px;width:46px;height:46px;border-radius:50%;background:rgb(44 22 54/.55);display:grid;place-items:center;touch-action:manipulation}#bFull[hidden]{display:none}#bFull svg{width:22px;fill:none;stroke:var(--cream);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#bFull .b,#bFull.on .a{display:none}#bFull.on .b{display:block}
 .playing #bFull{right:66px}
-#toast{pointer-events:none;position:absolute;z-index:7;left:50%;top:70px;transform:translateX(-50%);width:max-content;max-width:86cqw;padding:10px 18px;border-radius:9px;background:var(--plum);color:var(--cream);font-weight:700}#toast[hidden]{display:none}
+#toast{position:absolute;z-index:7;left:50%;top:70px;transform:translateX(-50%);width:max-content;max-width:86cqw;padding:10px 18px;border-radius:9px;background:var(--plum);color:var(--cream);font-weight:700}#toast[hidden]{display:none}
 #app{-webkit-touch-callout:none}#app:not(.touch) .to{display:none}.touch .keys{display:none!important}
 /* Cụm nút xếp quanh ngón cái; --s là cỡ nút */
 #touch{--s:70px;--g:rgb(44 22 54/.58)}
@@ -188,3 +188,17 @@ ol.hiscore{list-style:none;margin:0;padding:0;display:grid;gap:4px}.hiscore li{d
 @container (max-height:250px) and (max-width:560px) and (orientation:landscape){#touch #tBoost{--x:20px;--y:100px}}
 @container (max-height:330px) and (max-width:560px) and (orientation:landscape){.touch #radio,.touch #radio.low{left:158px;right:64px;top:34px;bottom:auto;width:auto;margin-top:0;font-size:12.5px;line-height:1.2;padding:4px 8px}}
 @container (max-height:250px) and (min-width:561px) and (orientation:landscape){.touch.lefty #radio,.touch.lefty #radio.low{left:auto;right:16px;width:min(38cqw,300px)}}
+
+.rk{fill:var(--butter);width:40px;height:40px;flex:none}
+#menu .chips #bRank{flex:0 0 44px;width:44px;padding:0;display:grid;place-items:center;border-radius:9px;background:rgb(255 244 222/.14)}#menu .chips button{white-space:nowrap}#bRank .rk{width:30px;height:30px}
+#over .up{display:flex;justify-content:center;align-items:center;gap:8px;color:var(--butter)}#over .up .rk{width:26px;height:26px}
+#pilL{display:grid;gap:12px}
+.rkc{display:flex;align-items:center;gap:16px;padding:12px 18px;border-radius:9px;background:rgb(255 244 222/.1)}
+.rkc .rk{width:64px;height:64px}.rkc p{flex:1;margin:0}.rkc b{font:400 26px 'Saira Stencil One',sans-serif;color:var(--butter)}.rkc small{display:block}
+.rkc u{display:block;height:8px;margin:6px 0;border-radius:4px;background:linear-gradient(90deg,var(--coral) calc(var(--p)*100%),rgb(255 244 222/.18) 0)}
+#pilL dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:2px 24px;margin:0}
+#pilL dl div{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid rgb(255 244 222/.14)}
+#pilL dt{opacity:.8}#pilL dd{margin:0;font-weight:700;text-align:right}
+.rkl{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px 4px;margin:0;text-align:center}.rkl span{opacity:.35}.rkl span.on{opacity:1}.rkl .rk{display:block;margin:0 auto 2px;width:34px;height:34px}.rkl small{font-size:13px}
+@container (max-width:420px){#menu .chips{gap:7px}#menu .chips button{padding-inline:9px}}
+@container (max-height:330px) and (orientation:landscape){#menu .chips{gap:5px}#menu .chips button{padding-inline:3px;font-size:13px;line-height:1.1;white-space:normal}#menu .chips #bRank{flex-basis:36px;width:36px}}

@@ -10,7 +10,7 @@ const PROG = (() => {
   // Người đã chơi bản trước giữ nguyên đủ sáu chiến cơ
   const p = Object.assign({ v: 1, coin: had ? 300 : 0, stars: {}, all: !!had, day: null, streak: 0, last: '', bestWave: 0 }, old);
   // Bản lưu hỏng hoặc bị sửa tay: mục nào sai kiểu thì bỏ riêng mục đó, phần còn lại giữ nguyên
-  for (const k of ['coin', 'streak', 'bestWave']) p[k] = num(p[k], 0, 1e9, 0); for (const k of ['land', 'gorge']) if (p[k] != null) p[k] = num(p[k], 0, 1e6, 0); if (!isObj(p.stars)) p.stars = {};
+  for (const k of ['coin', 'streak', 'bestWave']) p[k] = num(p[k], 0, 1e9, 0); for (const k of ['land', 'gorge']) if (p[k] != null) p[k] = num(p[k], 0, 1e6, 0); if (!isObj(p.stars)) p.stars = {}; if (p.rank != null) p.rank = num(p.rank, 0, 12, 0);
   for (const k of ['tot', 'feat', 'hard', 'sight', 'race', 'seen', 'paint', 'fail', 'tips', 'patrol', 'rush', 'day', 'mas', 'vil', 'hunt', 'season', 'war']) if (p[k] != null && !isObj(p[k])) delete p[k];
   for (const k of ['paints', 'trails', 'top']) if (p[k] != null && !Array.isArray(p[k])) delete p[k]; if (p.top) p.top = p.top.filter(x => isObj(x) && isFinite(x.s)); if (p.race) for (const k in p.race) if (!isObj(p.race[k]) || !isFinite(p.race[k].t)) delete p.race[k];
   return p;
@@ -354,7 +354,7 @@ function drawUp() {
 /* ---------- Trang bản đồ chiến dịch và trang mỗi ngày ---------- */
 let page = '', selM = 0;
 function drawCoin() { for (const e of document.querySelectorAll('.coin')) e.textContent = vn(PROG.coin) + ' xu'; $('bDay').classList.toggle('dot', dayReady() || featNew()); }
-function openPage(p, i) { page = p; $('menu').hidden = !!p; $('camp').hidden = p != 'camp'; $('daily').hidden = p != 'daily'; $('modes').hidden = p != 'modes'; if (p == 'modes') drawModes(); if (p == 'camp') { selM = i ?? nextMission(); drawCamp(); } if (p == 'daily') drawDay(); if (!p && G.mode == 'menu' && !G.hangar) { drawMenu(); if (!isTouch) $('go').focus({ preventScroll: true }); } }
+function openPage(p, i) { page = p; toastOff(); $('menu').hidden = !!p; $('camp').hidden = p != 'camp'; $('daily').hidden = p != 'daily'; $('modes').hidden = p != 'modes'; $('pilot').hidden = p != 'pilot'; if (p == 'pilot') drawPilot(); if (p == 'modes') drawModes(); if (p == 'camp') { selM = i ?? nextMission(); drawCamp(); } if (p == 'daily') drawDay(); if (!p && G.mode == 'menu' && !G.hangar) { drawMenu(); if (!isTouch) $('go').focus({ preventScroll: true }); } }
 function drawCamp() {
   $('cSum').textContent = starSum() + '/' + MIS.length * 3 + ' sao';
   $('cList').innerHTML = CHAP.map((c, k) => `<h3>${c}</h3><div>` + MIS.map((m, i) => m.ch != k ? '' : `<button type="button" id="mis${i}" data-i="${i}" ${missionOk(i) ? '' : 'disabled'} aria-pressed="${i == selM}" ${(PROG.hard || {})[i] ? 'class="hard"' : ''}><b>${i + 1}</b><span>${missionOk(i) ? m.n : 'Chưa mở'}</span><i>${starRow(PROG.stars[i] || 0)}</i></button>`).join('') + '</div>').join('');
@@ -363,12 +363,12 @@ function drawCamp() {
 }
 function drawMenu() { seasonHello();
   const i = nextMission(), n = starSum(), cp = store.get('cp'); $('go').innerHTML = `Chiến dịch<small>${n ? 'Nhiệm vụ ' + (i + 1) + ': ' + MIS[i].n : 'Bay chuyến đầu tiên'}</small>`; const run = cp && (cp.wave || cp.loop); $('endless').textContent = run ? 'Vô tận: tiếp đợt ' + (cp.loop * 6 + cp.wave + 1) : 'Vô tận';
-  const b = store.get('best', 0); $('best').textContent = n >= MIS.length * 3 ? 'Phi công huyền thoại của Vịnh Đèn Trời' : b ? `Kỷ lục vô tận ${vn(b)} điểm` : 'Giành lại bình minh trên Vịnh Đèn Trời'; drawCoin();
+  const b = store.get('best', 0); $('best').textContent = n >= MIS.length * 3 ? 'Phi công huyền thoại của Vịnh Đèn Trời' : b ? `Kỷ lục vô tận ${vn(b)} điểm` : 'Giành lại bình minh trên Vịnh Đèn Trời'; drawCoin(); drawRankBtn();
 }
 function bindStory() {
   bindRush();
   $('cList').onclick = e => { const b = e.target.closest('button'); if (!b) return; SND.init(); SND.play('click'); selM = +b.dataset.i; drawCamp(); }; $('cGo').onclick = () => { page = ''; openHangar({ mi: selM }); };
-  for (const b of document.querySelectorAll('.back')) b.onclick = () => { SND.play('click'); openPage(''); }; $('bDay').onclick = () => { SND.init(); SND.play('click'); openPage('daily'); };
+  for (const b of document.querySelectorAll('.back')) b.onclick = () => { SND.play('click'); openPage(''); }; $('bRank').onclick = () => { SND.init(); SND.play('click'); openPage('pilot'); }; $('bDay').onclick = () => { SND.init(); SND.play('click'); openPage('daily'); };
   $('dayL').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = rollDay(); SND.init(); if (b.id == 'svOut') return copySave(); if (b.id == 'svGo') return loadSave(); if (b.id == 'dare') { const x = dayDare(); page = ''; return openHangar({ mi: x.mi, mod: x.mod }); } if (b.dataset.f) takeFeat(b.dataset.f); else if (b.id == 'gift') { if (d.gift) return; d.gift = true; pay(giftOf()); } else { const i = +b.dataset.i; if (d.got[i]) return; d.got[i] = true; pay(TASKS[i].c); } SND.play('lantern'); drawDay(); };
   addEventListener('keydown', e => { if (e.code == 'Escape' && page) openPage(''); });
 }
