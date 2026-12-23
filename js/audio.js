@@ -101,5 +101,5 @@ const SND = (() => {
       step++; next += dt;
     }
   }
-  return { key: k => key = k, peak: () => ac && [ac.state, ac.currentTime], ctx: () => ac, init, engine, play, alarm, vol, apply, mood: m => { if (m != mood) { mood = m; step = 0; } }, hold: b => { if (ac) (b ? ac.suspend() : ac.resume()).catch(() => {}); } };
+  return { key: k => key = k, peak: () => ac && [ac.state, ac.currentTime], ctx: () => ac, init, engine, play, alarm, vol, apply, mood: m => { if (m != mood) { mood = m; step = 0; } }, wake: () => { if (ac && ac.state != 'running') ac.resume().catch(() => {}); }, hold: b => { if (ac) (b ? ac.suspend() : ac.resume()).catch(() => {}); } };
 })();

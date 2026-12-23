@@ -24,11 +24,11 @@ function heroGeo(i) {
 }
 function drawPaints() {
   const cur = paintOf(opt.hero);
-  return '<h3 class="keep">Màu sơn</h3>' + PAINTS.map(p => { const c = p.c || HEROES[opt.hero].shape.c, ok = paintOk(p), on = p == cur; return `<div class="it${ok ? '' : ' no'}" style="--t:var(--cream)"><button type="button" id="pt-${p.id}" aria-pressed="${on}"><s style="background:linear-gradient(120deg,${c[0]} 45%,${c[2]} 45% 65%,${c[3]} 65% 78%,${c[1]} 78%)"></s><span><b>${p.n}</b><small>${p.d}</small></span><em>${ok ? (on ? 'Đang sơn' : 'Sơn') : p.mi !== undefined ? 'Qua nhiệm vụ ' + (p.mi + 1) : 'Mua ' + p.cost}</em></button></div>`; }).join('');
+  return '<h3 class="keep">Màu sơn</h3>' + PAINTS.filter(seasonShow).map(p => { const c = p.c || HEROES[opt.hero].shape.c, ok = paintOk(p), on = p == cur; return `<div class="it${ok ? '' : ' no'}" style="--t:var(--cream)"><button type="button" id="pt-${p.id}" aria-pressed="${on}"><s style="background:linear-gradient(120deg,${c[0]} 45%,${c[2]} 45% 65%,${c[3]} 65% 78%,${c[1]} 78%)"></s><span><b>${p.n}</b><small>${p.d}</small></span><em>${ok ? (on ? 'Đang sơn' : 'Sơn') : p.mi !== undefined ? 'Qua nhiệm vụ ' + (p.mi + 1) : p.ss ? seasonNeed(p) : 'Mua ' + p.cost}</em></button></div>`; }).join('');
 }
 function takePaint(id) {
   const p = PAINTS.find(x => x.id == id);
-  if (!paintOk(p)) { if (p.mi !== undefined) { toast('Hoàn thành nhiệm vụ ' + (p.mi + 1) + ' để mở'); return false; } if (PROG.coin < p.cost) { toast('Cần thêm ' + vn(p.cost - PROG.coin) + ' xu'); return false; } (PROG.paints = PROG.paints || []).push(id); pay(-p.cost); }
+  if (!paintOk(p)) { if (p.mi !== undefined) { toast('Hoàn thành nhiệm vụ ' + (p.mi + 1) + ' để mở'); return false; } if (p.ss) { toast(seasonNeed(p) + ' để mở'); return false; } if (PROG.coin < p.cost) { toast('Cần thêm ' + vn(p.cost - PROG.coin) + ' xu'); return false; } (PROG.paints = PROG.paints || []).push(id); pay(-p.cost); }
   (PROG.paint = PROG.paint || {})[opt.hero] = id; saveProg(); return true;
 }
 
@@ -46,10 +46,10 @@ function applyTrail() { const t = trailOf(); U.uTr.value.set(...t.c, t == TRAILS
 function tickTrail() { if (U.uTr.value.w < 2) return; const h = U.uT.value * .35, c = k => .5 + .5 * Math.cos(6.2832 * (h + k)); MAT.flame.uniforms.uC.value.setRGB(1 + c(0) * 5, 1 + c(.33) * 4, 1 + c(.67) * 5); }
 function drawTrails() {
   const cur = trailOf(), css = c => { const m = Math.max(...c); return `rgb(${c.map(v => Math.round(255 * Math.pow(v / m, .6))).join(' ')})`; };
-  return '<h3 class="keep">Vệt cánh và lửa động cơ</h3>' + TRAILS.map(t => { const ok = trailOk(t), on = t == cur; return `<div class="it${ok ? '' : ' no'}" style="--t:var(--cream)"><button type="button" id="tr-${t.id}" aria-pressed="${on}"><s style="background:${t.r ? 'linear-gradient(120deg,#ff5a5a,#ffd35a,#5aff8c,#5ac8ff,#b45aff)' : `linear-gradient(120deg,${css(t.c)} 40%,${css(t.f)})`}"></s><span><b>${t.n}</b><small>${t.d}</small></span><em>${ok ? (on ? 'Đang dùng' : 'Dùng') : 'Mua ' + vn(t.cost)}</em></button></div>`; }).join('');
+  return '<h3 class="keep">Vệt cánh và lửa động cơ</h3>' + TRAILS.filter(seasonShow).map(t => { const ok = trailOk(t), on = t == cur; return `<div class="it${ok ? '' : ' no'}" style="--t:var(--cream)"><button type="button" id="tr-${t.id}" aria-pressed="${on}"><s style="background:${t.r ? 'linear-gradient(120deg,#ff5a5a,#ffd35a,#5aff8c,#5ac8ff,#b45aff)' : `linear-gradient(120deg,${css(t.c)} 40%,${css(t.f)})`}"></s><span><b>${t.n}</b><small>${t.d}</small></span><em>${ok ? (on ? 'Đang dùng' : 'Dùng') : t.ss ? seasonNeed(t) : 'Mua ' + vn(t.cost)}</em></button></div>`; }).join('');
 }
 function takeTrail(id) {
-  const t = TRAILS.find(x => x.id == id); if (!trailOk(t)) { if (PROG.coin < t.cost) { toast('Cần thêm ' + vn(t.cost - PROG.coin) + ' xu'); return false; } (PROG.trails = PROG.trails || []).push(id); pay(-t.cost); }
+  const t = TRAILS.find(x => x.id == id); if (!trailOk(t)) { if (t.ss) { toast(seasonNeed(t) + ' để mở'); return false; } if (PROG.coin < t.cost) { toast('Cần thêm ' + vn(t.cost - PROG.coin) + ' xu'); return false; } (PROG.trails = PROG.trails || []).push(id); pay(-t.cost); }
   PROG.trail = id; saveProg(); applyTrail(); return true;
 }
 

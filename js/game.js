@@ -51,7 +51,7 @@ function makeDecor() {
   deco.bm = new THREE.InstancedMesh(b.geo(), M({ vertexColors: true, roughness: .8 }), 60); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -.7, 0, 0, .5, 2.300, .8, .5, 0, 0, .5, 0, 0, -.7, -2.300, .8, .5, 0, 0, .3, .5, 0, 1.500, -.5, 0, 1.500], 3)); g.computeVertexNormals(); deco.sm = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: '#1c1226', side: THREE.DoubleSide }), 40);
   for (const m of [deco.lm, deco.bm, deco.sm]) { m.frustumCulled = false; m.count = 0; scene.add(m); } deco.birds = Array.from({ length: 40 }, (_, i) => ({ o: v3((i % 20 - 10) * 7 + rnd(4), rnd(6), Math.abs(i % 20 - 10) * 6 + rnd(4)), g: i / 20 | 0, p: rnd(6) })); deco.flock = [v3(200, 700, -900), v3(-600, 300, -1600)];
 }
-function updateDecor(dt) { updatePet(dt); updateMate(dt);
+function updateDecor(dt) { seasonTick(dt); updatePet(dt); updateMate(dt);
   const p = PL.pos, Z = 1500, cx = Math.round(p.x / Z), cz = Math.round(p.z / Z), o = new THREE.Object3D();
   if (cx != deco.cx || cz != deco.cz) { deco.cx = cx; deco.cz = cz; deco.lamps = []; let n = 0; for (let i = cx - 3; i <= cx + 3; i++) for (let j = cz - 3; j <= cz + 3; j++) { const k = i + ',' + j; if (hash(i, j, 700) < .75 && !deco.got.has(k)) deco.lamps.push({ k, p: v3((i + hash(i, j, 701) - .5) * Z, 180 + hash(i, j, 702) * 1500, (j + hash(i, j, 703) - .5) * Z) });
       if (hash(i, j, 710) < .6 && n < 58) for (let q = 0; q < 1 + hash(i, j, 711) * 3 && n < 60; q++) { o.position.set((i + hash(i, j, 712 + q) - .5) * Z, 0, (j + hash(i, j, 722 + q) - .5) * Z); if (islandHit(T1.copy(o.position).setY(2), 30)) continue; o.rotation.set(0, hash(i, j, 732 + q) * 6.28, 0); o.scale.setScalar(1.800); o.updateMatrix(); deco.bm.setMatrixAt(n++, o.matrix); } } deco.bm.count = n; deco.bm.instanceMatrix.needsUpdate = true; }
@@ -63,7 +63,9 @@ function updateDecor(dt) { updatePet(dt); updateMate(dt);
 /* ---------- Điều khiển ---------- */
 const K = {}, inp = { mx: 0, my: 0, mouse: false, gun: false, boost: false, tj: null, tx: 0, ty: 0 };
 addEventListener('keydown', e => { if (e.target.tagName == 'INPUT') return; const k = e.code; if (G.mode == 'play' && /Space|Arrow|Tab/.test(k)) e.preventDefault(); if (e.repeat) return; if (k == 'KeyV') return toggleFull(); K[k] = 1; if (G.mode == 'play') { if (k == 'Space' || k == 'KeyK') fireMissile(); if (k == 'KeyF') flare();  if (k == 'KeyR') special(); if (k == 'KeyQ') barrel(1); if (k == 'KeyE') barrel(-1); if (/Arrow/.test(k)) inp.mouse = false; } if (G.hangar) { if (k == 'ArrowLeft' || k == 'KeyA') pick(opt.hero - 1); if (k == 'ArrowRight' || k == 'KeyD') pick(opt.hero + 1); if (k == 'Escape') HG.tab ? setTab(false) : show('menu'); return; } if (k == 'KeyP' || k == 'Escape') G.mode == 'play' ? pause() : G.mode == 'pause' && resume(); });
-addEventListener('keyup', e => K[e.code] = 0); addEventListener('blur', () => { for (const k in K) K[k] = 0; inp.gun = inp.boost = false; if (G.mode == 'play') pause(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode == 'play') pause(); });
+addEventListener('keyup', e => K[e.code] = 0); addEventListener('blur', () => { for (const k in K) K[k] = 0; inp.gun = inp.boost = false; if (G.mode == 'play') pause(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode == 'play') pause(); if (G.mode != 'pause') SND.hold(document.hidden); });
+// iPhone ngắt tiếng sau cuộc gọi hay khi khóa máy, chỉ cho mở lại lúc người chơi chạm màn hình
+addEventListener('pointerdown', () => { if (G.mode != 'pause') SND.wake(); }, true);
 // ---------- Cảm ứng và toàn màn hình ----------
 const STICK = 58; inp.used = 0;
 const buzz = ms => { if (PAD.on && opt.vib) try { PAD.g.vibrationActuator?.playEffect('dual-rumble', { duration: ms * 2.5, strongMagnitude: .5, weakMagnitude: .7 }); } catch {} if (isTouch && opt.vib) try { navigator.vibrate?.(ms); } catch {} };
@@ -214,7 +216,7 @@ function kill(e) {
   if (e.kind == 'drag') { e.dead = true; e.dt = 0; e.e = 0; G.slow = 2; G.white = .5; explode(e.pos, e.vel, 5); SND.play('roar'); for (const x of ents) if (alive(x) && !x.par && x !== e) { x.sc = 0; damage(x, 9999); } return; }
   if (e.kind == 'fort' || e.kind == 'isle') { e.dead = true; e.dt = 0; e.parts.forEach(p => { if (p.hp > 0) { p.hp = 0; p.gone = true; } }); G.slow = 2.200; G.white = .5; explode(e.pos, e.vel, 7); for (const x of ents) if (x.kind == 'jet' && alive(x)) { x.sc = 0; damage(x, 999); } return; }
   if (e.kind == 'king') { G.slow = 2; G.white = .5; explode(e.pos, e.vel, 4); snd3('boom', e.pos, 1, 9000); }
-  maybeDrop(e); explode(e.pos, e.vel, e.r / 12 * farK(e.pos)); e.dead = true; e.dt = 0; e.spin = rnd(2, 6) * (Math.random() < .5 ? -1 : 1); e.fuse = e.kind == 'ship' ? 99 : e.kind == 'king' && !e.rail ? 2 : Math.random() < .4 ? .05 : rnd(1.500, 6); if (d < 260 && Math.random() < .5) G.slow = Math.max(G.slow, .5); else if (d < 550) G.slow = Math.max(G.slow, .1); // khựng một nhịp cho phát hạ có lực
+  maybeDrop(e); seasonDrop(e); explode(e.pos, e.vel, e.r / 12 * farK(e.pos)); e.dead = true; e.dt = 0; e.spin = rnd(2, 6) * (Math.random() < .5 ? -1 : 1); e.fuse = e.kind == 'ship' ? 99 : e.kind == 'king' && !e.rail ? 2 : Math.random() < .4 ? .05 : rnd(1.500, 6); if (d < 260 && Math.random() < .5) G.slow = Math.max(G.slow, .5); else if (d < 550) G.slow = Math.max(G.slow, .1); // khựng một nhịp cho phát hạ có lực
 }
 // Nhớ hướng đạn tới để vẽ cung đỏ quanh tâm ngắm
 function hitFrom(v) { G.from = { v: v.clone().negate().normalize(), t: 1.1 }; }

@@ -15,7 +15,7 @@ function maybeDrop(e) {
   putDrop(k, e.pos.clone());
 }
 function putDrop(k, p) {
-  const t = DROPS[k], m = new THREE.Mesh(DROPS.geo = DROPS.geo || new THREE.OctahedronGeometry(1), t.m = t.m || new THREE.MeshBasicMaterial({ color: new THREE.Color(...t.c) })); m.scale.set(3.4, 5, 3.4); p.y = Math.max(p.y, 60); m.position.copy(p); scene.add(m); drops.push({ k, m, p, t: 0, v: 0 });
+  const t = DROPS[k], m = t.mesh ? t.mesh() : new THREE.Mesh(DROPS.geo = DROPS.geo || new THREE.OctahedronGeometry(1), t.m = t.m || new THREE.MeshBasicMaterial({ color: new THREE.Color(...t.c) })); t.mesh ? m.scale.setScalar(8) : m.scale.set(3.4, 5, 3.4); p.y = Math.max(p.y, 60); m.position.copy(p); scene.add(m); drops.push({ k, m, p, t: 0, v: 0 });
 }
 function clearDrops() { for (const d of drops) scene.remove(d.m); drops = []; G.pow = 0; }
 function updateDrops(dt) {

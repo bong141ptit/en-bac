@@ -11,7 +11,7 @@ const PROG = (() => {
   const p = Object.assign({ v: 1, coin: had ? 300 : 0, stars: {}, all: !!had, day: null, streak: 0, last: '', bestWave: 0 }, old);
   // Bản lưu hỏng hoặc bị sửa tay: mục nào sai kiểu thì bỏ riêng mục đó, phần còn lại giữ nguyên
   for (const k of ['coin', 'streak', 'bestWave']) p[k] = num(p[k], 0, 1e9, 0); for (const k of ['land', 'gorge']) if (p[k] != null) p[k] = num(p[k], 0, 1e6, 0); if (!isObj(p.stars)) p.stars = {};
-  for (const k of ['tot', 'feat', 'hard', 'sight', 'race', 'seen', 'paint', 'fail', 'tips', 'patrol', 'rush', 'day', 'mas', 'vil', 'hunt']) if (p[k] != null && !isObj(p[k])) delete p[k];
+  for (const k of ['tot', 'feat', 'hard', 'sight', 'race', 'seen', 'paint', 'fail', 'tips', 'patrol', 'rush', 'day', 'mas', 'vil', 'hunt', 'season']) if (p[k] != null && !isObj(p[k])) delete p[k];
   for (const k of ['paints', 'trails', 'top']) if (p[k] != null && !Array.isArray(p[k])) delete p[k]; if (p.top) p.top = p.top.filter(x => isObj(x) && isFinite(x.s)); if (p.race) for (const k in p.race) if (!isObj(p.race[k]) || !isFinite(p.race[k].t)) delete p.race[k];
   return p;
 })();
@@ -336,7 +336,7 @@ const giftOf = () => 40 + 20 * PROG.streak, dayReady = () => { const d = rollDay
 function dareRow() { const x = dayDare(); if (!x) return ''; const m = MODS[x.mod], g = PROG.day.dare; return `<button type="button" class="task" id="dare"><span><b>Thử thách: ${m.n}</b><small>${MIS[x.mi].n}. ${m.d}</small></span><em>${g ? 'Chơi lại' : 'Chơi, thưởng 200 xu'}</em></button>`; }
 function drawDay() {
   const d = rollDay(); $('dayS').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i <= PROG.streak ? 'on' : ''}">${i}</i>`).join('');
-  $('dayL').innerHTML = `<button type="button" class="task" id="gift" ${d.gift ? 'disabled' : ''}><span><b>Điểm danh ngày ${PROG.streak}</b><small>${d.gift ? 'Mai quay lại nhận ' + (40 + 20 * Math.min(7, PROG.streak + 1)) + ' xu' : 'Thưởng tăng dần đến ngày thứ bảy'}</small></span><em>${d.gift ? 'Đã nhận' : 'Nhận ' + giftOf() + ' xu'}</em></button>` + dareRow() + d.t.map(i => { const t = TASKS[i], p = Math.min(t.n, d.p[t.k] || 0), ok = p >= t.n, g = d.got[i]; return `<button type="button" class="task" id="task${i}" data-i="${i}" ${ok && !g ? '' : 'disabled'}><span><b>${t.t}</b><u style="--p:${p / t.n}"></u></span><em>${g ? 'Đã nhận' : ok ? 'Nhận ' + t.c + ' xu' : p + '/' + t.n}</em></button>`; }).join('') + drawFeats() + drawSave(); drawCoin();
+  $('dayL').innerHTML = `<button type="button" class="task" id="gift" ${d.gift ? 'disabled' : ''}><span><b>Điểm danh ngày ${PROG.streak}</b><small>${d.gift ? 'Mai quay lại nhận ' + (40 + 20 * Math.min(7, PROG.streak + 1)) + ' xu' : 'Thưởng tăng dần đến ngày thứ bảy'}</small></span><em>${d.gift ? 'Đã nhận' : 'Nhận ' + giftOf() + ' xu'}</em></button>` + seasonRow() + dareRow() + d.t.map(i => { const t = TASKS[i], p = Math.min(t.n, d.p[t.k] || 0), ok = p >= t.n, g = d.got[i]; return `<button type="button" class="task" id="task${i}" data-i="${i}" ${ok && !g ? '' : 'disabled'}><span><b>${t.t}</b><u style="--p:${p / t.n}"></u></span><em>${g ? 'Đã nhận' : ok ? 'Nhận ' + t.c + ' xu' : p + '/' + t.n}</em></button>`; }).join('') + drawFeats() + drawSave(); drawCoin();
 }
 
 /* Nâng cấp ngay ở trang kết quả: món đáng tiền nhất mà đủ xu. Vị trí còn trống thì mua, món đang lắp thì nâng. */
@@ -360,7 +360,7 @@ function drawCamp() {
   const m = MIS[selM], s = PROG.stars[selM] || 0; $('cN').textContent = m.n; $('cB').textContent = m.b; $('cG').innerHTML = `<li>Hoàn thành nhiệm vụ</li><li>Xong trong ${clock(m.par)}</li><li>Vỏ không xuống dưới 50%</li>`; $('cR').textContent = s ? 'Bay lại: 45 xu, thêm 50 xu mỗi sao mới' + ((PROG.hard || {})[selM] ? '' : '. Mức Khó: huy hiệu và 100 xu') : 'Thưởng ' + (110 + selM * 15) + ' xu, 50 xu mỗi sao, 1 linh kiện';
   $('mis' + selM).scrollIntoView({ block: 'nearest' });
 }
-function drawMenu() {
+function drawMenu() { seasonHello();
   const i = nextMission(), n = starSum(), cp = store.get('cp'); $('go').innerHTML = `Chiến dịch<small>${n ? 'Nhiệm vụ ' + (i + 1) + ': ' + MIS[i].n : 'Bay chuyến đầu tiên'}</small>`; const run = cp && (cp.wave || cp.loop); $('endless').textContent = run ? 'Vô tận: tiếp đợt ' + (cp.loop * 6 + cp.wave + 1) : 'Vô tận';
   const b = store.get('best', 0); $('best').textContent = n >= MIS.length * 3 ? 'Phi công huyền thoại của Vịnh Đèn Trời' : b ? `Kỷ lục vô tận ${vn(b)} điểm` : 'Giành lại bình minh trên Vịnh Đèn Trời'; drawCoin();
 }
