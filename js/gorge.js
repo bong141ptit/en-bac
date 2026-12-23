@@ -93,7 +93,7 @@ function startGorge() {
   const A = Object.assign(goNew(sd), { last: du ? DUEL.v : PROG.gorge | 0, du });
   MI = { m: { n: 'Hẻm Gió', ch: 0, par: 0, steps: [] }, i: null, race: { gorge: true }, gorge: A, k: 0, s: {}, t: 0, low: 1, ease: 1, rings: [], ally: null, det: 0, end: 0, win: false, why: '', on: true, rec: [], rt: 0 };
   const g = store.get('ghost-gorge'); if (isObj(g) && g.sd === sd && Array.isArray(g.p) && g.p.length > 40) { const m = new THREE.Mesh(heroGeo(HEROES[g.h] ? g.h : 0), RC.mat = RC.mat || ghostMat()); m.visible = false; m.renderOrder = 5; scene.add(m); MI.ghost = { m, p: g.p }; } // bóng ma lượt xa nhất của mình trong đúng hẻm này
-  clearRadio(); $('app').classList.add('free'); setDay(...GO_ZONE[0].sky); SND.mood(1);
+  clearRadio(); $('app').classList.add('free'); setDay(...GO_ZONE[0].sky); SND.mood(3);
   goEnter(A); PL.sw = 0;
   if (A.last > 300) A.flagAt = A.last; say(du ? 'Lời thách' : 'Hẻm Gió', du ? 'Bay xa hơn ' + met(A.last) : A.last ? 'Kỷ lục ' + met(A.last) : 'Bay sát vách để nạp Tăng tốc', 3); SND.play('wave');
 }

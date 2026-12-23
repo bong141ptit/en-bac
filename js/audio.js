@@ -80,21 +80,23 @@ const SND = (() => {
   const BAU = [[2, 0, 7, 6], [2, 6, 9, 2], [2, 8, 12, 8], [3, 0, 9, 4], [3, 4, 7, 4], [3, 8, 4, 8], [6, 0, 16, 6], [6, 6, 14, 2], [6, 8, 12, 4], [6, 12, 9, 4], [7, 0, 7, 4], [7, 4, 9, 4], [7, 8, 12, 12]];
   function sched() {
     if (ac.state != 'running' || document.hidden) { next = Math.max(next, ac.currentTime + .1); return; } if (next < ac.currentTime) next = ac.currentTime + .05;
-    const bpm = [76, 126, 140][mood], dt = 60 / bpm / 4;
+    const bpm = [76, 126, 140, 152][mood], dt = 60 / bpm / 4;
     while (next < ac.currentTime + .22) {
-      const s = step % 16, bar = step >> 4, B = { t: next, bus: mus }, sec = bar % 16, brk = sec == 12 || sec == 13, fill = sec % 8 == 7 && s >= 10, root = (mood ? (mood == 2 ? 48 : 50) : 50) + [0, -2, -4, 3, 5, 2][key], C = (mood ? CB : CH)[bar % 4];
+      const s = step % 16, bar = step >> 4, B = { t: next, bus: mus }, sec = bar % 16, brk = sec == 12 || sec == 13, fill = sec % 8 == 7 && s >= 10, root = (mood ? [0, 50, 48, 46][mood] : 50) + [0, -2, -4, 3, 5, 2][key], C = (mood ? CB : CH)[bar % 4];
       if (s == 0) C.forEach((n, i) => { const d = dt * 17; tone({ ...B, f: hz(root + n), d, a: mood ? .15 : .9, g: mood ? .045 : .06, type: 'sawtooth', lp: mood ? 1000 : 700, pan: (i - 1.500) * .4, wet: .6 }); tone({ ...B, f: hz(root + n) * 1.006, d, a: mood ? .15 : 1.200, g: .04, type: 'sawtooth', lp: 620, pan: (1.500 - i) * .4 }); });
       if (!mood && bar > 7) for (const [b, q, n, l] of BAU) if (b == bar % 8 && q == s) bau({ ...B, f: hz(root + 12 + n), d: Math.max(1.1, dt * l * 1.7), g: .11, wet: .9, from: q ? .94 : .87 });
       if (!mood) { if (s == 0) tone({ ...B, f: hz(root - 12 + C[0]), d: dt * 15, a: .2, g: .16, type: 'sine' }); if ([0, 3, 6, 8, 11, 14].includes(s) && Math.random() < (bar % 4 > 1 ? .4 : .72)) { pk = clamp(pk + (Math.random() * 5 | 0) - 2, 0, 10); const f = hz(root + 12 + PEN[pk]); tone({ ...B, f: f * 1.012, to: f, d: 1.300, g: .15, type: 'triangle', wet: .7, pan: Math.random() - .5 }); tone({ ...B, f: f * 2, d: .35, g: .045, type: 'sine', wet: .5 }); } }
       else {
-        const T = mood == 2 ? [1, 0, .5, 1, 0, .6, 1, 0, 1, .4, .6, 1, 0, 1, .7, .7] : [1, 0, 0, .6, 0, 0, 1, 0, .8, 0, .5, 0, 1, 0, .5, .5]; if (T[s] && !(brk && s) && !fill) { tone({ ...B, f: 118, to: 46, d: .34, g: .62 * T[s], type: 'sine', wet: .35 }); hiss({ ...B, d: .09, g: .16 * T[s], f: 700, to: 140, wet: .3 }); }
+        const T = mood == 3 ? [1, 0, .5, .5, .8, 0, .5, .5, 1, 0, .5, .5, .8, .4, .6, .7] : mood == 2 ? [1, 0, .5, 1, 0, .6, 1, 0, 1, .4, .6, 1, 0, 1, .7, .7] : [1, 0, 0, .6, 0, 0, 1, 0, .8, 0, .5, 0, 1, 0, .5, .5]; if (T[s] && !(brk && s) && !fill) { tone({ ...B, f: 118, to: 46, d: .34, g: .62 * T[s], type: 'sine', wet: .35 }); hiss({ ...B, d: .09, g: .16 * T[s], f: 700, to: 140, wet: .3 }); }
         // Đoạn nghỉ hai ô nhịp rồi dồn trống vào lại, để nhạc trận dài không đều đều
         if (fill) { const k = (s - 10) / 5; tone({ ...B, f: 190 - k * 70, to: 60, d: .2, g: .3 + k * .25, type: 'sine', wet: .4, pan: k - .5 }); hiss({ ...B, d: .06, g: .1 + k * .08, f: 1200, to: 300 }); }
         if (!s && sec % 8 == 0) hiss({ ...B, d: 1.8, g: .16, f: 7500, to: 1800, type: 'highpass', wet: .5 });
         if (brk) { if (s % 4 == 0) bau({ ...B, f: hz(root + 12 + [12, 10, 7, 5, 3, 5, 7, 10][s / 4 + (sec == 13) * 4]), d: 1.1, g: .15, wet: .8, from: s ? .94 : .84 }); }
         else if (s % 8 == 4) hiss({ ...B, d: .2, g: .26, f: 1900, to: 700, type: 'bandpass', wet: .4 }); if (s % 2 == 0) hiss({ ...B, d: .03, g: .055, f: 8000, type: 'highpass' });
         tone({ ...B, f: hz(root - 12 + C[0] + (s % 8 == 6 ? 7 : s % 4 == 3 ? 12 : 0)), d: dt * 1.100, g: .15, type: 'sawtooth', lp: 480 + (s % 4 == 0) * 420 });
-        if (s % 4 == 0 && bar % 8 > 1) { const n = (bar % 16 > 7 ? ML2 : ML)[bar % 4][s / 4]; tone({ ...B, f: hz(root + 12 + n), d: dt * 4.200, a: .03, g: .10, type: 'sawtooth', lp: 1700, wet: .6 }); tone({ ...B, f: hz(root + n) * 1.004, d: dt * 4.200, a: .03, g: .08, type: 'sawtooth', lp: 1200 }); }
+        // Nhạc hẻm đá: đàn tranh gảy móc kép chạy vòng, giai điệu chỉ vào ở nửa sau
+        if (mood == 3 && !brk && s % 8 != 7) { const q = [0, 2, 3, 2, 5, 3, 2, 0, 1, 2, 3, 5, 6, 5, 3, 2][s], n = C[q % 4] + 12 * (q >> 2), f = hz(root + 12 + n); tone({ ...B, f: f * 1.01, to: f, d: .22, g: s % 4 ? .075 : .12, type: 'triangle', wet: .35, pan: s % 2 ? .35 : -.35 }); }
+        if (s % 4 == 0 && bar % 8 > 1 && (mood != 3 || bar % 16 > 7)) { const n = (bar % 16 > 7 ? ML2 : ML)[bar % 4][s / 4]; tone({ ...B, f: hz(root + 12 + n), d: dt * 4.200, a: .03, g: .10, type: 'sawtooth', lp: 1700, wet: .6 }); tone({ ...B, f: hz(root + n) * 1.004, d: dt * 4.200, a: .03, g: .08, type: 'sawtooth', lp: 1200 }); }
       }
       step++; next += dt;
     }

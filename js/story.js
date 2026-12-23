@@ -76,7 +76,7 @@ const TIPS = [
   { k: 'mis', b: 'tMis', t: tipT('Đã khóa mục tiêu, bấm Tên lửa', 'Đã khóa mục tiêu, bấm chuột phải'), on: () => PL.lock >= 1 && PL.mis >= 1 },
   { k: 'sp', b: 'tSw', t: tipT('Đầy năng lượng, bấm Chiêu', 'Đầy năng lượng, bấm R tung tuyệt chiêu'), on: () => PL.sw >= 1 && !!PL.tgt },
   { k: 'hg', b: '', t: tipT('Địch ở sau lưng, đẩy cần hết cỡ để cua gắt', 'Địch ở sau lưng, rê chuột hết cỡ để cua gắt'), on: () => !(MI && MI.cs) && foes() > 0 && !ents.some(e => alive(e) && !e.dead && inFront(e, .3)) },
-  { k: 'flip', b: 'tRoll', t: tipT('Đẩy cần lên hết rồi bấm Lộn để quay đầu', 'Ngóc mũi hết cỡ rồi bấm Q để quay đầu'), max: 3, on: () => PROG.tips.hg && starSum() > 2 && PL.boost > .4 && PL.pos.y < 3000 && foes() > 0 && !ents.some(e => alive(e) && !e.dead && inFront(e, .2)) },
+  { k: 'flip', b: 'tRoll', t: tipT('Đẩy cần lên hết rồi bấm Lộn để quay đầu', 'Ngóc mũi hết cỡ rồi bấm Q để quay đầu'), max: 3, on: () => !(MI && MI.gorge) && PROG.tips.hg && starSum() > 2 && PL.boost > .4 && PL.pos.y < 3000 && foes() > 0 && !ents.some(e => alive(e) && !e.dead && inFront(e, .2)) },
   { k: 'risk', b: '', t: () => 'Bay sát mặt biển để nạp nhanh Tăng tốc và Chiêu', on: () => PL.boost < .45 && PL.pos.y < 900 && foes() > 0 && starSum() > 2 },
   { k: 'bst', b: 'tBoost', t: tipT('Giữ Tăng tốc để bay nhanh', 'Giữ Shift để bay nhanh'), on: () => MI && MI.rings.length > 0 && MI.t > 5 && PL.boost > .5 }
 ];

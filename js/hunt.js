@@ -21,7 +21,7 @@ function huntWave() {
   A.cap = Math.min(1, .35 + .05 * k); A.gap = Math.max(4, 13 - k * .7); if (w > 4 && A.nextGust > 1e8) A.nextGust = A.d + 500;
   if (w > 1 && w % 3 == 1) { GO.zn = (GO.zn + 1) % GO_ZONE.length; MI.sky = 9; }
   const boss = w % 6 == 0, h = HUNT[(k - (k / 6 | 0)) % HUNT.length]; MI.k++; MI.c = 0; MI.rest = 0;
-  MI.s = boss ? { smith: .55 + w * .03, g: 'Đợt ' + w + '   Hạ Quạ Thợ Rèn' } : { chase: h[1](w), g: 'Đợt ' + w }; if (!boss) say('Đợt ' + w, h[0], 2.2); SND.mood(boss ? 2 : 1); SND.play('wave');
+  MI.s = boss ? { smith: .55 + w * .03, g: 'Đợt ' + w + '   Hạ Quạ Thợ Rèn' } : { chase: h[1](w), g: 'Đợt ' + w }; if (!boss) say('Đợt ' + w, h[0], 2.2); SND.mood(boss ? 2 : 3); SND.play('wave');
 }
 const huntSpd = () => Math.min(62, (MI.w - 1) * 4);
 function huntNext() { // qua một đợt: hồi sức, cứ hai đợt chọn một thẻ

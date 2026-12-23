@@ -25,7 +25,7 @@ Object.assign(CAUSE, { wall: ['Quệt vào đá trong hẻm', 'Thấy cột hay 
 const csSpd = () => (MI.s && MI.s.smith ? 178 : 165) + (MI.hunt ? huntSpd() : 0) + PL.bk * 85;
 function startChase(m) {
   const A = goNew(m.can * 7919); A.cs = true; A.cap = .4; A.gap = 13; A.soft = .55; A.nextFall = A.nextGust = 1e9; if (m.gust) A.nextGust = 2200;
-  MI.gorge = A; MI.cs = { step: -1, q: [], s0: 0, t: 0, boss: null }; GO.zn = m.zone; goEnter(A);
+  SND.mood(3); MI.gorge = A; MI.cs = { step: -1, q: [], s0: 0, t: 0, boss: null }; GO.zn = m.zone; goEnter(A);
 }
 /* ---------- Địch bay theo ray ---------- */
 function railAt(s, x, y, o) { const A = MI.gorge, i = Math.max(0, Math.floor(s / GO_DS)), t = s / GO_DS - i; while (A.nodes.length < i + 3) goNode(A); const a = A.nodes[i], b = A.nodes[i + 1], h = lerp(a.h, b.h, t); return o.set(lerp(a.x, b.x, t) + Math.cos(h) * x, y, lerp(a.z, b.z, t) + Math.sin(h) * x); }
