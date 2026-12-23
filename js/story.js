@@ -11,7 +11,7 @@ const PROG = (() => {
   const p = Object.assign({ v: 1, coin: had ? 300 : 0, stars: {}, all: !!had, day: null, streak: 0, last: '', bestWave: 0 }, old);
   // Bản lưu hỏng hoặc bị sửa tay: mục nào sai kiểu thì bỏ riêng mục đó, phần còn lại giữ nguyên
   for (const k of ['coin', 'streak', 'bestWave']) p[k] = num(p[k], 0, 1e9, 0); for (const k of ['land', 'gorge']) if (p[k] != null) p[k] = num(p[k], 0, 1e6, 0); if (!isObj(p.stars)) p.stars = {}; if (p.rank != null) p.rank = num(p.rank, 0, 12, 0);
-  for (const k of ['tot', 'feat', 'hard', 'sight', 'race', 'seen', 'paint', 'mix', 'fail', 'tips', 'patrol', 'rush', 'day', 'mas', 'vil', 'hunt', 'season', 'war']) if (p[k] != null && !isObj(p[k])) delete p[k];
+  for (const k of ['tot', 'feat', 'hard', 'sight', 'race', 'seen', 'paint', 'mix', 'fail', 'tips', 'patrol', 'rush', 'day', 'mas', 'vil', 'hunt', 'boss', 'season', 'war']) if (p[k] != null && !isObj(p[k])) delete p[k];
   for (const k of ['paints', 'trails', 'top']) if (p[k] != null && !Array.isArray(p[k])) delete p[k]; if (p.top) p.top = p.top.filter(x => isObj(x) && isFinite(x.s)); if (p.race) for (const k in p.race) if (!isObj(p.race[k]) || !isFinite(p.race[k].t)) delete p.race[k];
   return p;
 })();
@@ -280,7 +280,7 @@ function missionGoal() {
 function clearMission() { if (!MI) return; clearGorge(); clearLand(); clearWar(); clearRace(); dropRings(); if (MI.ally && !MI.ally.gone) scene.remove(MI.ally.m); MI = null; clearRadio(); }
 function finishMission() {
   if (MI.war) return finishWar();
-  if (MI.gorge && !MI.cs) return finishGorge(); if (MI.land) return finishLand(); if (MI.race) return finishRace(); if (MI.rush) return finishRush(); if (MI.patrol) return finishPatrol(); if (MI.village) return finishVillage(); if (MI.hunt) return finishHunt();
+  if (MI.gorge && !MI.cs) return finishGorge(); if (MI.land) return finishLand(); if (MI.race) return finishRace(); if (MI.rush) return finishRush(); if (MI.patrol) return finishPatrol(); if (MI.village) return finishVillage(); if (MI.hunt) return finishHunt(); if (MI.arena) return finishArena();
   const { m, i, win, why } = MI, fast = MI.t <= m.par, safe = MI.low >= .5, st = win ? 1 + fast + safe : 0, old = PROG.stars[i] || 0, before = HEROES.map((_, h) => heroOk(h));
   let coin = win ? (old ? 45 : 110 + i * 15) + Math.max(0, st - old) * 50 : 0; coin = Math.round((coin + Math.min(120, G.score / 80)) * [.8, 1, 1.3][opt.diff]);
   // Thua nhiều lần cùng một nhiệm vụ thì địch bắn nhẹ dần, thắng thì trở lại như cũ

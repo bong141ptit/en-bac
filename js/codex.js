@@ -38,7 +38,8 @@ function codexModel(c) {
   if (c.id == 'mine') { const m = mineMesh(); m.scale.setScalar(1.5); m.position.y = .6; if (dark) m.traverse(o => { if (o.isMesh) o.material = MAT.shade; }); g.add(m); g.anim = () => { m.rotation.y = HG.t * .8; }; return g; }
   if (c.id == 'twin') { jet('twinA', -3.4, -1.5).scale.setScalar(.72); jet('twinB', 3.4, 2).scale.setScalar(.72); return g; }
   if (['jet', 'ace', 'guard', 'night', 'aid', 'gold', 'king', 'smith'].includes(c.id)) { const m = jet(c.id == 'jet' ? 'fighter' : c.id); if (c.id == 'guard' && !dark) { const s = new THREE.Mesh(GEO.cap, MAT.cap); s.scale.setScalar(.78); m.add(s); g.anim = () => { MAT.cap.uniforms.t.value = HG.t; }; } return g; }
-  const geo = { drone: GEO.drone, bomber: GEO.bomber, ship: GEO.ship, zep: GEO.balloon, nest: GEO.nest, fort: GEO.fort, isle: GEO.isle, ring: GEO.ring8 = GEO.ring8 || ringGeo() }[c.id], b = (geo.computeBoundingBox(), geo.boundingBox), w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z), k = (c.id == 'drone' ? 7 : c.id == 'zep' ? 10 : 15) / w;
+  if (c.id == 'ring') { GEO.ring8 = GEO.ring8 || ringGeo(); GEO.core8 = GEO.core8 || ringCoreGeo(); const r = add(GEO.ring8, MAT.dull, .021, [0, 1.6, 0]), o = add(GEO.core8, MAT.dull, .036, [0, 1.6, 0]); g.anim = () => { r.rotation.z = HG.t * .25; o.rotation.set(HG.t, HG.t * .7, 0); }; return g; }
+  const geo = { drone: GEO.drone, bomber: GEO.bomber, ship: GEO.ship, zep: GEO.balloon, nest: GEO.nest, fort: GEO.fort, isle: GEO.isle }[c.id], b = (geo.computeBoundingBox(), geo.boundingBox), w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z), k = (c.id == 'drone' ? 7 : c.id == 'zep' ? 10 : 15) / w;
   if (c.id == 'nest') { if (!GEO.nestB) { GEO.nestB = GEO.nest.clone(); GEO.nestB.setDrawRange(96, 1e9); } add(GEO.nestB, MAT.dull, .15, [0, .7, 0]); const o = add(GEO.dish, MAT.dull, .15, [0, 2.05, 0]); g.anim = () => { o.rotation.y = HG.t * .7; }; return g; }
   add(geo, c.id == 'zep' && MAT.zep || MAT.dull, k, [-(b.max.x + b.min.x) / 2 * k, Math.max(-(b.max.y + b.min.y) / 2 * k, -b.min.y * k - 2.2), -(b.max.z + b.min.z) / 2 * k]); return g;
 }
@@ -46,5 +47,5 @@ function openCodex(i = 0) { openHangar({ codex: true }); HG.cx = i; $('hangar').
 const cxTurn = () => { HG.ya = CODEX[HG.cx].id == 'drag' ? -1.2 : 2.45; };
 function drawCodex() {
   const c = CODEX[HG.cx], ok = codexOk(c), n = (PROG.seen || {})[c.id] || 0; $('hName').textContent = ok ? c.n : 'Chưa gặp'; $('hInfo').textContent = ok ? c.d : c.mi !== undefined ? 'Qua nhiệm vụ ' + (c.mi + 1) + ' hoặc hạ được một chiếc để mở trang này.' : 'Hạ được một chiếc để mở trang này.';
-  $('cxN').textContent = `Trang ${HG.cx + 1}/${CODEX.length}` + (n ? `. Đã hạ ${vn(n)}` : ''); $('hSp').textContent = ok ? 'Mẹo' : 'Bóng đen này là gì?'; $('hSpD').textContent = ok ? c.tip : 'Ra trận rồi sẽ biết.';
+  $('cxN').textContent = `Trang ${HG.cx + 1}/${CODEX.length}` + (n ? `. Đã hạ ${vn(n)}` : ''); $('hSp').textContent = ok ? 'Mẹo' : 'Bóng đen này là gì?'; $('hSpD').textContent = ok ? c.tip : 'Ra trận rồi sẽ biết.'; drawArenaBtn(c, ok);
 }
