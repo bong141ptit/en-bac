@@ -31,3 +31,7 @@ function drawArenaBtn(c, ok) { // nút trong Sổ tay, chỉ có ở trang trùm
   let b = $('cxGo'); if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'cxGo'; b.className = 'main'; $('hangar').append(b); } b.hidden = !(ok && ARENA[c.id]); if (b.hidden) return;
   b.innerHTML = `Tái đấu bậc ${arRec(c.id).l + 1}<small>thưởng ${vn(arPay(arRec(c.id).l + 1))} xu</small>`; b.onclick = () => openHangar({ mi: 'boss:' + c.id });
 }
+// Hàng trong trang Thử sức: mở Sổ tay ở trùm vừa gặp gần nhất mà bậc còn thấp nhất
+const arenaList = () => CODEX.filter(c => ARENA[c.id] && codexOk(c)), arenaOk = () => arenaList().length > 0;
+const arenaText = () => { const L = arenaList(), m = Math.max(...L.map(c => arRec(c.id).l)); return m ? 'Bậc cao nhất đã thắng: ' + m : 'Chọn một trùm đã gặp, thắng một bậc thì nó mạnh thêm'; };
+const arenaPage = () => { const L = arenaList(), m = Math.min(...L.map(c => arRec(c.id).l)); return CODEX.indexOf(L.filter(c => arRec(c.id).l == m).pop()); };
