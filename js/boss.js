@@ -9,15 +9,16 @@ function updateBoss(e, dt) {
   if (G.over || (MI && MI.end)) { e.at = null; return; } const near = e.pos.distanceTo(PL.pos), two = ents.filter(x => x.kind == 'king' && !x.dead).length > 1 ? 1.5 : 1;
   if (e.cd === undefined) e.cd = e.kind == 'king' ? rnd(6, 10) * two : 9;
   if (!e.at) {
-    if (e.kind == 'fort' && !e.parts.some(p => p.kind == 'engine' && p.hp <= 0)) return; // còn đủ bốn động cơ thì chưa tung đòn này
+    if (e.parts && !e.parts.some(p => p.kind == 'engine' && p.hp <= 0)) return; // còn đủ bốn động cơ thì chưa tung đòn này
     if ((e.cd -= dt) > 0 || near > 2300 || near < 260 || PL.cloak > 0 || ents.some(x => x !== e && x.at && !x.dead)) return;
     e.cd = rnd(13, 18) * two / Math.sqrt(D().aim); e.nx = !e.nx;
-    if (e.kind == 'fort') { e.at = { k: 'rain', t: 0, p: [] }; warnB('Mưa pháo, đổi hướng ngay', 1.7); const q = PL.f.clone(); for (let i = 0; i < 9; i++) { const l = 1.7 * PL.spd + (i ? (i / 8 - .35) * 420 : 0); e.at.p.push(PL.pos.clone().addScaledVector(q, l).addScaledVector(PL.r, i ? rnd(-130, 130) : 0).addScaledVector(PL.u, i ? rnd(-90, 90) : 0)); } }
+    if (e.kind == 'isle' && e.nx) { e.at = { k: 'scan', t: 0, s: Math.random() < .5 ? -1 : 1 }; warnB('Tia quét ngang, đổi độ cao ngay', 1.6); return; }
+    if (e.kind != 'king') { e.at = { k: 'rain', t: 0, p: [] }; warnB('Mưa pháo, đổi hướng ngay', 1.7); const q = PL.f.clone(); for (let i = 0; i < 9; i++) { const l = 1.7 * PL.spd + (i ? (i / 8 - .35) * 420 : 0); e.at.p.push(PL.pos.clone().addScaledVector(q, l).addScaledVector(PL.r, i ? rnd(-130, 130) : 0).addScaledVector(PL.u, i ? rnd(-90, 90) : 0)); } }
     else if (near < 1150 && (e.nx || Math.random() < .3)) { e.at = { k: 'fan', t: 0, n: 0 }; warnB('Bão lông vũ, lộn vòng để né', 1.3); }
     else { e.at = { k: 'ray', t: 0, d: v3(), q: PL.pos.clone().addScaledVector(PL.vel, 1.55) }; warnB('Tia Hắc Nhật, rời khỏi đường đỏ', 1.5); }
     return;
   }
-  const a = e.at; a.t += dt; const S = FX.scale;
+  const a = e.at; a.t += dt; const S = FX.scale; if (a.k == 'scan') return isleScan(e, a, dt);
   if (a.k == 'fan') {
     if (a.t < 1.3) { if (Math.random() < dt * 60 * S) { const r = rdir(); puff(e.pos.x + r[0] * 46, e.pos.y + r[1] * 46, e.pos.z + r[2] * 46, e.vel.x - r[0] * 90, e.vel.y - r[1] * 90, e.vel.z - r[2] * 90, .45, 4, .6, GLOW, 6, 1, .5, 1); } return; }
     if (a.t - 1.3 > a.n * .3) { const o = e.pos.clone().addScaledVector(e.d, 14), w = PL.pos.clone().addScaledVector(PL.vel, o.distanceTo(PL.pos) / 520).sub(o).normalize(), ax = v3().crossVectors(w, UP).normalize().applyAxisAngle(w, Math.PI / 2 + a.n * .5); for (let i = -3; i <= 3; i++) { shoot(o, w.clone().applyAxisAngle(ax, i * .055).multiplyScalar(520), 3, true); shots.at(-1).big = true; } puff(o.x, o.y, o.z, e.vel.x, e.vel.y, e.vel.z, .2, 6, 26, RING, 5, 1, .5, .8); snd3('egun', o, 1, 3000); if (++a.n > 4) e.at = null; } return;

@@ -89,11 +89,12 @@ function coach(dt) {
 }
 
 /* ---------- Chiến dịch ---------- */
-const CHAP = ['Vịnh Đèn Trời', 'Biển Lửa', 'Giành lại bình minh', 'Tàn quân Quạ', 'Rồng dưới biển'];
+const CHAP = ['Vịnh Đèn Trời', 'Biển Lửa', 'Giành lại bình minh', 'Tàn quân Quạ', 'Rồng dưới biển', 'Ngoài khơi xa'];
 const byTouch = (a, b) => isTouch ? a : b;
 /* Bước của nhiệm vụ:
    rings: số vòng phải bay qua (low: phải bay thấp, arch: vòng nằm trong cổng đá) | foe: hạ hết | limit: giới hạn giây
    twin: hai trùm bay cặp | ally: có đồng minh cần giữ | dur + wave: trụ đủ giây, địch tới theo từng tốp | king, fort: trùm
+   isle: Đảo Sắt (hệ số máu), nằm trong js/isle.js
    drag: Rồng Thép { gem: số ngọc, hp: hệ số máu, flee: vỡ hết ngọc thì bỏ chạy } */
 const MIS = [
   { n: 'Chuyến bay đầu tiên', ch: 0, day: .3, par: 50, b: 'Buổi bay tập trên vịnh. Nhưng sáng nay ra đa có vài chấm lạ.', out: ['lam', 'Hạ cánh thôi, Én Bạc. Mấy chiếc đó mang phù hiệu Quạ. Chúng chưa từng tới gần thế này.'], steps: [
@@ -151,7 +152,20 @@ const MIS = [
     { ally: 'chua', tough: 900, foe: { guard: 2, night: 2 }, g: 'Phá vòng gác', fail: 'Quạ Chúa bị bắn hạ', say: [['chua', 'Rồng à. Cuối cùng cũng có đối thủ xứng tầm.'], ['trang', 'Bọn ta giữ làng chài. Lần này là thật.']] },
     { drag: { gem: 5, flee: true }, g: 'Bắn vỡ ngọc rồng', fail: 'Quạ Chúa bị bắn hạ', say: [['lam', 'Năm viên ngọc trên lưng! Vỡ hết là nó mất khiên!'], ['seu', 'Nó hít hơi là sắp phun lửa. Đừng bay thẳng trước mặt nó.']] },
     { foe: { jet: 3, ace: 2, drone: 5 }, g: 'Giữ làng chài', fail: 'Quạ Chúa bị bắn hạ', say: [['lam', 'Nó lặn mất rồi! Khoan, đàn Quạ hoang nhân lúc này ập vào làng!'], ['trang', 'Bọn ta chặn cánh trái. Cánh phải là của ngươi, Én Bạc.']] },
-    { drag: { gem: 5, hp: .95 }, g: 'Đánh thức Rồng Thép', fail: 'Quạ Chúa bị bắn hạ', say: [['lam', 'Biển sôi lên kìa! Nó trồi lên lại, ngọc sáng rực!'], ['chua', 'Dồn hết vào nó. Bây giờ, hoặc không bao giờ.']] }] }
+    { drag: { gem: 5, hp: .95 }, g: 'Đánh thức Rồng Thép', fail: 'Quạ Chúa bị bắn hạ', say: [['lam', 'Biển sôi lên kìa! Nó trồi lên lại, ngọc sáng rực!'], ['chua', 'Dồn hết vào nó. Bây giờ, hoặc không bao giờ.']] }] },
+  { n: 'Hòn đảo biết đi', ch: 5, day: .6, par: 100, b: 'Sáng nay bản đồ thừa ra một hòn đảo. Chiều nay nó nằm chỗ khác.', out: ['chua', 'Không phải máy bay của ta. Không phải của bọn trẻ. Có kẻ khác ở ngoài kia.'], steps: [
+    { rings: 6, arch: true, g: 'Dò luồng đá', say: [['lam', 'Bản đồ thừa một hòn đảo, Én Bạc. Luồn qua dãy cổng đá này để không ai thấy cậu.'], ['seu', 'Đảo mà biết đi thì không phải đảo.']] },
+    { foe: { nest: 2, jet: 2 }, only: 'nest', g: 'Phá trạm gác', say: [['lam', 'Hai trạm ra đa mới tinh, sơn chưa khô. Phá chúng trước khi có kẻ biết mình tới.']] },
+    { foe: { jet: 2, ace: 2 }, g: 'Hạ tốp tuần tiễu', say: [['trang', 'Máy bay kiểu Quạ, nhưng không có phù hiệu. Ai đã đóng chúng?']] }] },
+  { n: 'Hạm đội không cờ', ch: 5, day: .22, par: 130, b: 'Tàu chiến không treo cờ, kéo theo những tấm lưới thép dài cả cây số.', out: ['lam', 'Tôi giải mã được rồi. Lưới thép, mồi ngọc, lồng dưới nước. Chúng tới bắt Cá Chình.'], steps: [
+    { foe: { ship: 2, guard: 2 }, only: 'ship', g: 'Đánh chìm tàu', say: [['lam', 'Hai tàu chiến, không cờ, không trả lời điện đàm.'], ['chua', 'Kẻ giấu cờ là kẻ biết mình đang làm chuyện xấu. Ta rành mà.']] },
+    { foe: { bomber: 2, night: 2, ace: 1 }, g: 'Chặn tốp tiếp viện', say: [['lam', 'Oanh tạc cơ từ ngoài khơi! Chúng cất cánh từ đâu, ngoài đó làm gì có sân bay?']] }] },
+  { n: 'Lưới bắt rồng', ch: 5, day: .12, th: 2, par: 125, b: 'Cá Chình mắc lưới dưới đáy vịnh. Giữ bầu trời cho tới khi Lam cắt xong dây.', out: ['seu', 'Cá Chình thoát rồi. Còn hòn đảo kia vừa đổi hướng, và nó đang tiến về phía làng chài.'], steps: [
+    { foe: { zep: 1, nest: 1, guard: 1 }, g: 'Cắt neo lưới', say: [['lam', 'Khí cầu và trạm trên đảo đang kéo hai đầu lưới. Hạ cả hai!']] },
+    { dur: 75, wave: [{ guard: 1, drone: 4 }, { ace: 3 }, { night: 2, jet: 2 }], g: 'Trụ vững', say: [['lam', 'Lưới chùng rồi! Cho tôi hơn một phút để cắt nốt dây!'], ['chua', 'Một con rồng, một cô gái và một cái kìm. Ta già thật rồi.']] }] },
+  { n: 'Đảo Sắt', ch: 5, day: .42, par: 220, fin: 1, b: 'Vỏ đá, ruột thép, bốn mắt ra đa. Kẻ săn rồng đang ở ngay trước cửa vịnh.', out: ['lam', 'Nó chìm rồi! Cá Chình lượn quanh chỗ đó hai vòng rồi mới lặn. Chắc là cảm ơn cậu đấy.'], steps: [
+    { foe: { ace: 1, jet: 3 }, g: 'Phá vòng gác', say: [['lam', 'Hòn đảo ở ngay trước mặt. Tốp gác đang bay ra!'], ['seu', 'Cả vịnh ở sau lưng cháu. Bay cho thẳng, bắn cho chắc.']] },
+    { isle: 1, g: 'Đánh chìm Đảo Sắt', say: [['lam', 'Bốn mắt ra đa trên bốn đỉnh đá! Bắn vỡ mắt là đá rụng!'], ['chua', 'Cả một con tàu đội lốt đảo. Ta mà nghĩ ra thì ngày xưa đã thắng.']] }] }
 ];
 let MI = null;
 const foes = k => ents.filter(e => !e.dead && !e.gone && !e.par && !e.gold && (!k || e.kind == k)).length;
@@ -183,7 +197,7 @@ function nextStep() {
   if (s.day !== undefined) { setDay(s.day, s.th || 0); G.white = .6; } if (MI.rush) say(s.n, s.g, 3.5);
   if (s.low && !MI.k) PL.pos.y = 170; if (s.rings) layRings(s.rings); if (s.foe) { formation(crowd(s.foe), s.far); if (MI.i > 2 || MI.patrol) maybeGold(.2); if (MI.patrol > 2) maybeEvent(.35); } if (s.ally && !MI.ally) MI.ally = makeAlly(s.ally, s.tough);
   if (s.king) { SND.mood(2); const p = PL.pos.clone().addScaledVector(PL.f, 2200).setY(clamp(PL.pos.y + 200, 600, 1800)), e = spawn('king', p, PL.f.clone().negate()); e.max = e.hp *= s.king; e.next = .66; MI.king = e; }
-  if (s.fort) { SND.mood(2); spawnFort(); } if (s.drag) { SND.mood(2); spawnDragon(s.drag); }
+  if (s.fort) { SND.mood(2); spawnFort(); } if (s.isle) { SND.mood(2); spawnIsle({ hp: s.isle, story: MI.i === MIS.length - 1 }); } if (s.drag) { SND.mood(2); spawnDragon(s.drag); }
   if (s.twin) { SND.mood(2); [-1, 1].forEach((k, i) => { const e = spawn('king', PL.pos.clone().addScaledVector(PL.f, 2200).addScaledVector(PL.r, k * 420).setY(clamp(PL.pos.y + 150, 600, 1800)), PL.f.clone().negate(), i ? 'twinB' : 'twinA'); e.max = e.hp *= s.twin; e.name = i ? 'Quạ Xám' : 'Quạ Trắng'; }); }
 }
 const crowd = l => MODS[G.mod] && MODS[G.mod].x ? { ...l, ...MODS[G.mod].x } : l;
@@ -232,6 +246,7 @@ function updateMission(dt) {
   }
   if (s.king) { const e = MI.king; if (e.dead || e.gone) { for (const x of ents) if (x !== e && alive(x) && !x.par) { x.sc = 0; damage(x, 9999); } return nextStep(); } if (e.hp / e.max < e.next) { const first = e.next > .5; e.next = first ? .33 : -1; formation(first ? { jet: 3 } : { ace: 2 }, 2000); talk('chua', first ? 'Một mình? Ta có nói thế à?' : 'Không... Không thể là ngươi!'); } return; }
   if (s.twin) { const n = foes('king'); if (n == 1 && !MI.solo) { MI.solo = 1; talk('trang', 'Không! Ngươi... ngươi sẽ rơi cùng ta!'); formation({ drone: 4 }, 1800); } if (!n) { for (const x of ents) if (alive(x) && !x.par) { x.sc = 0; damage(x, 9999); } nextStep(); } return; }
+  if (s.isle) { if (!ents.some(e => e.kind == 'isle' && !e.gone)) nextStep(); return; }
   if (s.fort) { if (!ents.some(e => e.kind == 'fort' && !e.gone)) nextStep(); return; }
   if (s.drag) { if (!ents.some(e => e.kind == 'drag' && !e.gone)) { for (const x of ents) if (alive(x) && !x.par) { x.sc = 0; damage(x, 9999); } nextStep(); } return; }
   if (s.dur) { const n = s.wave.length; if (MI.wi < n && MI.c > MI.wi * s.dur * .8 / n + 2) { MI.lw = MI.c; formation(crowd(s.wave[MI.wi++]), 2000, MI.ally); } if (MI.wi < n && !foes() && MI.c > 8) MI.c = Math.max(MI.c, MI.wi * s.dur * .8 / n + 1);
@@ -248,7 +263,7 @@ function missionGoal() {
   const s = MI.s; if (MI.end || !s) return MI.m.n;
   if (s.rings) return s.g + ' ' + (s.rings - MI.rings.length) + '/' + s.rings + (s.limit ? '  ' + clock(s.limit - MI.c) : '');
   if (s.dur) return s.g + ' ' + clock(s.dur - MI.c);
-  if (s.king || s.fort || s.drag) return s.g; if (s.twin) return s.g + ': còn ' + foes('king');
+  if (s.king || s.fort || s.drag || s.isle) return s.g; if (s.twin) return s.g + ': còn ' + foes('king');
   return s.g + ': còn ' + foes(s.only) + (s.limit ? '  ' + clock(s.limit - MI.c) : '');
 }
 function clearMission() { if (!MI) return; clearRace(); dropRings(); if (MI.ally && !MI.ally.gone) scene.remove(MI.ally.m); MI = null; clearRadio(); }
@@ -261,7 +276,7 @@ function finishMission() {
   const dare = G.mod, first = dare && win && !rollDay().dare; if (dare) { coin = first ? 200 : 30; if (first) PROG.day.dare = true; } else if (st > old) PROG.stars[i] = st; pay(coin); if (win && !dare) { ev('mis'); if (st == 3) ev('star'); }
   // Qua nhiệm vụ ở mức Khó thì nhận huy hiệu, mỗi nhiệm vụ một lần
   const med = win && !dare && opt.diff == 2 && !(PROG.hard || {})[i]; if (med) { (PROG.hard = PROG.hard || {})[i] = 1; coin += 100; pay(100); }
-  const got = win && (!old || Math.random() < .3) ? loot(m.steps.some(s => s.king || s.fort || s.twin || s.drag)) : ''; const un = HEROES.filter((_, h) => h >= before && heroOk(h)).map(h => h.name), next = win && !dare && !m.fin, chap = m.fin && win && !old && MIS[i + 1];
+  const got = win && (!old || Math.random() < .3) ? loot(m.steps.some(s => s.king || s.fort || s.twin || s.drag || s.isle)) : ''; const un = HEROES.filter((_, h) => h >= before && heroOk(h)).map(h => h.name), next = win && !dare && !m.fin, chap = m.fin && win && !old && MIS[i + 1];
   $('oT').textContent = win ? 'Hoàn thành' : 'Thất bại'; $('oS').innerHTML = win ? starRow(st) : ''; $('oS').hidden = !win; $('oD').textContent = win ? `${clock(MI.t)} so với mốc ${clock(m.par)}, vỏ thấp nhất ${Math.round(MI.low * 100)}%` : why ? why + '.' : 'Máy bay đã rơi. Thử đổi chiến cơ hoặc nâng cấp linh kiện.'; if (!win) $('oD').textContent += ' Lượt sau địch bắn nhẹ hơn một chút.';
   $('oC').textContent = '+' + vn(coin) + ' xu'; $('oL').textContent = [chap && 'Mở chương mới: ' + CHAP[chap.ch], win && !old && !dare && { 5: 'Mở chế độ Tuần tra trong Thử sức', 7: 'Mở chế độ Đấu trùm trong Thử sức' }[i], med && 'Nhận huy hiệu Khó', un.length && 'Mở khóa ' + un.join(', '), got, ...(G.notes || [])].filter(Boolean).slice(0, 3).join('. '); G.notes = []; $('oL').hidden = !$('oL').textContent;
   $('oQ').hidden = !win; if (win) $('oQ').innerHTML = `<b style="color:${CAST[m.out[0]].c}">${CAST[m.out[0]].n}</b> ${m.out[1]}`;
@@ -271,8 +286,8 @@ function finishMission() {
 }
 // Đoạn kết: bay tự do trên vịnh đã yên, ba người nói lời cuối
 function epilogue(ch = 2) {
-  begin(true); setDay(1); G.msgT = 0; say(ch == 4 ? 'Vịnh có rồng gác' : ch == 3 ? 'Bốn đôi cánh' : 'Bình minh thật', 'Vịnh Đèn Trời, sáng hôm sau', 5);
-  for (const [w, t] of ch == 4 ? [['lam', 'Ra đa có một vệt dài nằm yên dưới đáy vịnh. Tôi đặt tên cho nó rồi.'], ['chua', 'Để ta đoán. Một cái tên dễ thương.'], ['lam', 'Cá Chình.'], ['trang', 'Con rồng mạnh nhất vịnh này tên là Cá Chình.'], ['seu', 'Ngủ ngon nhé, Cá Chình. Sáng mai cả vịnh lại bay.']] : ch == 3 ? [['lam', 'Không còn tín hiệu lạ nào. Lần này tôi kiểm tra ba lần rồi.'], ['seu', 'Cánh trái của ta về rồi. Già cả, cộc cằn, nhưng về rồi.'], ['chua', 'Ông bay chậm hơn trước đấy, Sếu.'], ['seu', 'Còn anh thì nói nhiều hơn.'], ['lam', 'Cả vịnh lại thả đèn. Có một chiếc màu đen, họ thả cho Quạ Chúa đấy.'], ['lam', 'À, sáng nay dân chài thấy một vệt sóng dài lạ lắm. Tôi đánh dấu trên bản đồ rồi.']] : [['lam', 'Ra đa sạch bóng. Lần đầu tiên tôi được tắt còi báo động.'], ['seu', 'Ta từng nghĩ hai chữ Én Bạc đã rơi cùng ta năm ấy.'], ['seu', 'Hóa ra nó chỉ chờ một đôi cánh khác.'], ['lam', 'Cả vịnh đang thả đèn trời. Bay một vòng cho họ xem đi.'], ['chua', 'Én Bạc... Trời còn rộng lắm. Ta sẽ còn quay lại.'], ['lam', 'Khoan, tôi vừa bắt được một tín hiệu lạ. Tôi đánh dấu trên bản đồ Chiến dịch rồi nhé.']]) talk(w, t);
+  begin(true); setDay(1); G.msgT = 0; say(ch == 5 ? 'Biển lại rộng' : ch == 4 ? 'Vịnh có rồng gác' : ch == 3 ? 'Bốn đôi cánh' : 'Bình minh thật', 'Vịnh Đèn Trời, sáng hôm sau', 5);
+  for (const [w, t] of ch == 5 ? [['lam', 'Bản đồ lại đúng số đảo như cũ. Tôi đếm ba lần rồi.'], ['seu', 'Ngoài kia còn người đóng những con tàu như thế. Nhưng không phải sáng nay.'], ['chua', 'Sáng nay ta đi câu. Ai đi cùng thì đừng nói nhiều.'], ['trang', 'Ông vừa rủ bọn ta đấy à?'], ['lam', 'Cá Chình ngoi lên kìa! Bay cạnh nó một vòng đi, Én Bạc.']] : ch == 4 ? [['lam', 'Ra đa có một vệt dài nằm yên dưới đáy vịnh. Tôi đặt tên cho nó rồi.'], ['chua', 'Để ta đoán. Một cái tên dễ thương.'], ['lam', 'Cá Chình.'], ['trang', 'Con rồng mạnh nhất vịnh này tên là Cá Chình.'], ['seu', 'Ngủ ngon nhé, Cá Chình. Sáng mai cả vịnh lại bay.']] : ch == 3 ? [['lam', 'Không còn tín hiệu lạ nào. Lần này tôi kiểm tra ba lần rồi.'], ['seu', 'Cánh trái của ta về rồi. Già cả, cộc cằn, nhưng về rồi.'], ['chua', 'Ông bay chậm hơn trước đấy, Sếu.'], ['seu', 'Còn anh thì nói nhiều hơn.'], ['lam', 'Cả vịnh lại thả đèn. Có một chiếc màu đen, họ thả cho Quạ Chúa đấy.'], ['lam', 'À, sáng nay dân chài thấy một vệt sóng dài lạ lắm. Tôi đánh dấu trên bản đồ rồi.']] : [['lam', 'Ra đa sạch bóng. Lần đầu tiên tôi được tắt còi báo động.'], ['seu', 'Ta từng nghĩ hai chữ Én Bạc đã rơi cùng ta năm ấy.'], ['seu', 'Hóa ra nó chỉ chờ một đôi cánh khác.'], ['lam', 'Cả vịnh đang thả đèn trời. Bay một vòng cho họ xem đi.'], ['chua', 'Én Bạc... Trời còn rộng lắm. Ta sẽ còn quay lại.'], ['lam', 'Khoan, tôi vừa bắt được một tín hiệu lạ. Tôi đánh dấu trên bản đồ Chiến dịch rồi nhé.']]) talk(w, t);
 }
 const starRow = n => [0, 1, 2].map(k => `<svg class="st${k < n ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.300 4.800 1.600 7.200L12 17.800 5.700 21.600l1.600-7.200L2 9.600 9 9z"/></svg>`).join('');
 

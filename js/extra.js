@@ -12,7 +12,8 @@ const PAINTS = [
   { id: 'vang', n: 'Vàng ròng', d: 'Dành cho người dư xu', cost: 1200, c: ['#f0b93a', '#9a6412', '#fff2c4', '#d6402a'] },
   { id: 'qua', n: 'Quạ Chúa', d: 'Chiến lợi phẩm', mi: 7, c: ['#15111d', '#07060b', '#a63cff', '#ffcf5a'] },
   { id: 'binh', n: 'Bình minh', d: 'Phần thưởng của người giải phóng vịnh', mi: 11, c: ['#ff9a5c', '#a63d4f', '#ffe08a', '#fff4de'] },
-  { id: 'rong', n: 'Vảy rồng', d: 'Quà của người đánh thức Rồng Thép', mi: 19, c: ['#3f8f84', '#1d3a3c', '#e8b84a', '#c23a28'] }
+  { id: 'rong', n: 'Vảy rồng', d: 'Quà của người đánh thức Rồng Thép', mi: 19, c: ['#3f8f84', '#1d3a3c', '#e8b84a', '#c23a28'] },
+  { id: 'da', n: 'Vân đá', d: 'Màu vỏ đá của Đảo Sắt', mi: 23, c: ['#b9a58f', '#4c4650', '#ff7a3c', '#7fb08a'] }
 ];
 const paintOf = i => PAINTS.find(p => p.id == ((PROG.paint || {})[i] || 'goc')) || PAINTS[0];
 const paintOk = p => p.mi !== undefined ? !!PROG.stars[p.mi] : !p.cost || (PROG.paints || []).includes(p.id);

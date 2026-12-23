@@ -63,7 +63,7 @@ function initModels() {
   GEO.seu = jetGeo({ c: ['#e9e4d6', '#8c8577', '#c8402a', '#2f6f86'], span: 7.4, sweep: 1.2, tail: 'II', w: 1.05, tipY: .1 });
   GEO.ring = new THREE.TorusGeometry(44, 2.2, 10, 56); MAT.ring = new THREE.MeshBasicMaterial({ color: '#ffc870', transparent: true, depthWrite: false });
   { const b = new Build(); b.loft([[-46, .4, .4], [-41, 6, 6], [-28, 11.5, 11.5], [-6, 14, 14], [18, 12.5, 12.5], [36, 7, 7], [47, 1.5, 1.5]], ['#f3e6cf', '#d9553a', '#f3e6cf', '#d9553a', '#f3e6cf', '#d9553a', '#f3e6cf'], 0, 26); b.at(GEO.box, '#5b3422', 0, -16.5, -2, 0, 0, 0, 5, 4.5, 22); b.at(GEO.box, '#ffd98a', 0, -16, -2, 0, 0, 0, 5.3, 1.3, 19); for (const x of [-1, 1]) { b.at(GEO.box, '#c8402a', x * 9, 0, 38, 0, 0, 0, 13, .7, 12); b.at(GEO.cyl, '#3c2418', x * 6, -14, 6, 0, 0, 0, 1.6, 1.6, 5); } b.at(GEO.box, '#c8402a', 0, 9, 38, 0, 0, 0, .7, 13, 12); b.at(GEO.box, '#c8402a', 0, -8, 38, 0, 0, 0, .7, 10, 12); GEO.balloon = b.geo(); }
-  GEO.bomber = bomberGeo(); GEO.ship = shipGeo(); GEO.fort = fortGeo();
+  GEO.bomber = bomberGeo(); GEO.ship = shipGeo(); GEO.fort = fortGeo(); GEO.isle = isleGeo();
   GEO.missile = new Build().loft([[-1.700, .01, .01], [-1.300, .13, .13], [-.8, .17, .17], [1.300, .17, .17], [1.350, .1, .1]], ['#e8432e', '#e8432e', '#f2f2f2', '#444'], 0, 10).wing([.1, 0, .6], [.55, 0, 1.1], [.55, 0, 1.350], [.1, 0, 1.350], .05, .03, [[0, 1, '#d8d8d8']]).wing([0, .1, .6], [0, .55, 1.1], [0, .55, 1.350], [0, .1, 1.350], .05, .03, [[0, 1, '#d8d8d8']], false).geo();
 }
 const canopyGeo = k => new Build().loft([[-4.400, .05, .05, .55], [-3.700, .42, .5, .62], [-2.700, .56, .84, .66], [-1.500, .56, .88, .68], [-.2, .42, .62, .66], [.9, .1, .1, .6]].map(s => s.map((v, i) => i < 4 ? v * k : v)), '#ffffff', 0, 18).geo();
