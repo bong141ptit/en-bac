@@ -11,7 +11,7 @@ const PROG = (() => {
   const p = Object.assign({ v: 1, coin: had ? 300 : 0, stars: {}, all: !!had, day: null, streak: 0, last: '', bestWave: 0 }, old);
   // Bản lưu hỏng hoặc bị sửa tay: mục nào sai kiểu thì bỏ riêng mục đó, phần còn lại giữ nguyên
   for (const k of ['coin', 'streak', 'bestWave']) p[k] = num(p[k], 0, 1e9, 0); if (!isObj(p.stars)) p.stars = {};
-  for (const k of ['tot', 'feat', 'hard', 'sight', 'race', 'seen', 'paint', 'fail', 'tips', 'patrol', 'rush', 'day']) if (p[k] != null && !isObj(p[k])) delete p[k];
+  for (const k of ['tot', 'feat', 'hard', 'sight', 'race', 'seen', 'paint', 'fail', 'tips', 'patrol', 'rush', 'day', 'mas']) if (p[k] != null && !isObj(p[k])) delete p[k];
   for (const k of ['paints', 'trails', 'top']) if (p[k] != null && !Array.isArray(p[k])) delete p[k]; if (p.top) p.top = p.top.filter(x => isObj(x) && isFinite(x.s)); if (p.race) for (const k in p.race) if (!isObj(p.race[k]) || !isFinite(p.race[k].t)) delete p.race[k];
   return p;
 })();
@@ -273,7 +273,7 @@ function finishMission() {
   let coin = win ? (old ? 45 : 110 + i * 15) + Math.max(0, st - old) * 50 : 0; coin = Math.round((coin + Math.min(120, G.score / 80)) * [.8, 1, 1.3][opt.diff]);
   // Thua nhiều lần cùng một nhiệm vụ thì địch bắn nhẹ dần, thắng thì trở lại như cũ
   PROG.fail = PROG.fail || {}; PROG.fail[i] = win ? 0 : Math.min(3, (PROG.fail[i] || 0) + 1);
-  const dare = G.mod, first = dare && win && !rollDay().dare; if (dare) { coin = first ? 200 : 30; if (first) PROG.day.dare = true; } else if (st > old) PROG.stars[i] = st; pay(coin); if (win && !dare) { ev('mis'); if (st == 3) ev('star'); }
+  const dare = G.mod, first = dare && win && !rollDay().dare; if (dare) { coin = first ? 200 : 30; if (first) PROG.day.dare = true; } else if (st > old) PROG.stars[i] = st; pay(coin); if (win) addMas(20); if (win && !dare) { ev('mis'); if (st == 3) ev('star'); }
   // Qua nhiệm vụ ở mức Khó thì nhận huy hiệu, mỗi nhiệm vụ một lần
   const med = win && !dare && opt.diff == 2 && !(PROG.hard || {})[i]; if (med) { (PROG.hard = PROG.hard || {})[i] = 1; coin += 100; pay(100); }
   const got = win && (!old || Math.random() < .3) ? loot(m.steps.some(s => s.king || s.fort || s.twin || s.drag || s.isle)) : ''; const un = HEROES.filter((_, h) => h >= before && heroOk(h)).map(h => h.name), next = win && !dare && !m.fin, chap = m.fin && win && !old && MIS[i + 1];

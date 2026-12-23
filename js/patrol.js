@@ -25,9 +25,9 @@ function patrolGen(lv, seed) {
     hold: () => ({ dur: 60, wave: [group(power * .6), group(power * .6), group(power * .7)], g: 'Trụ vững', say: [['lam', 'Giữ vùng trời này một phút, tôi quét nốt dữ liệu!']] }),
     guard: () => ({ ally: 'ship', dur: 65, wave: [group(power * .6), group(power * .6), group(power * .7)], g: 'Giữ khí cầu', fail: 'Khinh khí cầu đã rơi', say: [['lam', 'Khinh khí cầu dân đi lạc vào đây. Đừng để ai chạm tới nó.']] })
   };
-  const BOSS = [{ king: Math.min(1.3, .5 + lv * .03), g: 'Hạ Quạ Chúa giả', say: [['lam', 'Máy bay của Quạ Chúa? Không, không ai trong buồng lái cả!']] }, { twin: Math.min(.9, .34 + lv * .02), g: 'Hạ cặp song sinh giả', say: [['trang', 'Hai chiếc đó sao y máy bay bọn ta. Đánh dồn một chiếc trước.']] }, { drag: { gem: 4, hp: .8, flee: true }, g: 'Bắn vỡ ngọc rồng', say: [['lam', 'Cá Chình lại mộng du rồi! Bắn vỡ ngọc cho nó tỉnh!']] }];
+  const BOSS = [{ king: Math.min(1.3, .5 + lv * .03), g: 'Hạ Quạ Chúa giả', say: [['lam', 'Máy bay của Quạ Chúa? Không, không ai trong buồng lái cả!']] }, { twin: Math.min(.9, .34 + lv * .02), g: 'Hạ cặp song sinh giả', say: [['trang', 'Hai chiếc đó sao y máy bay bọn ta. Đánh dồn một chiếc trước.']] }, { drag: { gem: 4, hp: .8, flee: true }, g: 'Bắn vỡ ngọc rồng', say: [['lam', 'Cá Chình lại mộng du rồi! Bắn vỡ ngọc cho nó tỉnh!']] }, { isle: Math.min(1, .55 + lv * .01), g: 'Đánh chìm đảo sắt giả', say: [['lam', 'Lại một hòn đảo thừa trên bản đồ! Bắn mắt ra đa trước!']] }];
   const boss = lv % 5 == 0, open = ['rings', 'low', 'dash', 'arch', 'hunt'], mid = ['hunt', 'bomb', 'fleet', 'zep', 'hold', 'guard', 'nest'], ks = [one(open)]; if (lv > 3 && !boss) ks.push(one(mid)); let last = one(mid); while (ks.includes(last)) last = one(mid); if (!boss) ks.push(last);
-  const steps = ks.map(k => KIND[k]()); if (boss) steps.push(BOSS[(lv / 5 - 1) % (PROG.stars[19] || PROG.all ? 3 : 2)]);
+  const steps = ks.map(k => KIND[k]()); if (boss) steps.push(BOSS[(lv / 5 - 1) % (PROG.stars[23] || PROG.all ? 4 : PROG.stars[19] ? 3 : 2)]);
   return { n: at, th, day: .05 + R() * .85, ch: Math.min(3, 1 + lv / 6 | 0), fin: 0, boss, steps, par: 0, ks };
 }
 const PATROL_D = { rings: 'quét vòng sáng', dash: 'bám tín hiệu', low: 'bay thấp', arch: 'luồn cổng đá', hunt: 'săn tốp địch', bomb: 'chặn oanh tạc', fleet: 'đánh tàu', nest: 'phá trạm ra đa', zep: 'hạ khí cầu pháo', hold: 'trụ vững', guard: 'hộ tống' };
@@ -39,7 +39,7 @@ function startPatrol() {
 }
 function finishPatrol() {
   const { win, why, patrol: lv, t, low } = MI, p = patrolState(); let coin = Math.round((win ? patrolPay(lv) : 10) * [.8, 1, 1.3][opt.diff]);
-  if (win) { p.lv = lv + 1; p.s = 1 + (Math.random() * 1e9 | 0); p.f = 0; ev('mis'); } else p.f = Math.min(3, p.f + 1); pay(coin); const got = win && (lv % 5 == 0 || Math.random() < .35) ? loot(lv % 5 == 0) : '';
+  if (win) { p.lv = lv + 1; p.s = 1 + (Math.random() * 1e9 | 0); p.f = 0; ev('mis'); addMas(20); } else p.f = Math.min(3, p.f + 1); pay(coin); const got = win && (lv % 5 == 0 || Math.random() < .35) ? loot(lv % 5 == 0) : '';
   $('oT').textContent = win ? 'Tuần tra xong' : 'Thất bại'; $('oS').hidden = false; $('oS').textContent = 'Cấp ' + lv; $('oD').textContent = win ? `${clock(t)}, vỏ thấp nhất ${Math.round(low * 100)}%. Chuyến sau: ${patrolText()}.` : (why || 'Máy bay đã rơi') + '. Chuyến này vẫn chờ, lượt sau địch bắn nhẹ hơn một chút.';
   $('oC').textContent = '+' + vn(coin) + ' xu'; $('oQ').hidden = true; $('oL').textContent = [got, ...(G.notes || [])].filter(Boolean).slice(0, 3).join('. '); G.notes = []; $('oL').hidden = !$('oL').textContent; $('revive').hidden = true;
   $('again').textContent = win ? 'Bay cấp ' + (lv + 1) : 'Bay lại'; $('again').onclick = () => begin(false, null, 'patrol'); $('swap').onclick = () => openHangar({ mi: 'patrol' }); $('share').onclick = () => shareCard('Cấp ' + lv, win ? 'Vừa xong một chuyến Tuần tra' : 'Đang bay Tuần tra'); $('home').textContent = 'Về Thử sức'; $('home').onclick = () => { show('menu'); openPage('modes'); };

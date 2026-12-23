@@ -67,6 +67,8 @@ const FEATS = [
   { id: 'z3', t: 'Xỏ kim giữa vịnh', d: 'Bay xuyên cổng đá 15 lần trong trận', k: 'gate', n: 15, c: 500 },
   { id: 'z4', t: 'Lật kèo', d: 'Quay đầu 20 lần khi có địch bám sau', k: 'flip', n: 20, c: 250 },
   { id: 'z5', t: 'Bịt mắt ra đa', d: 'Phá 12 trạm ra đa', k: 'nest', n: 12, c: 400 },
+  { id: 'y1', t: 'Bậc thầy', d: 'Đưa một chiến cơ lên bậc 5', v: () => Math.max(...HEROES.map((_, i) => masRank(i))), n: 5, c: 600 },
+  { id: 'y2', t: 'Lái gì cũng được', d: 'Đưa ba chiến cơ lên bậc 3', v: () => HEROES.filter((_, i) => masRank(i) > 2).length, n: 3, c: 800 },
   { id: 'g1', t: 'Săn vàng', d: 'Hạ 10 Quạ Vàng', k: 'gold', n: 10, c: 400 },
   { id: 'x1', t: 'Nhà thám hiểm', d: 'Tìm đủ 6 kỳ quan khi bay ngắm cảnh', v: () => Object.keys(PROG.sight || {}).length, n: 6, c: 300 }
 ];
