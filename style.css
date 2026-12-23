@@ -184,3 +184,4 @@ ol.hiscore{list-style:none;margin:0;padding:0;display:grid;gap:4px}.hiscore li{d
 /* Trang Thử sức: nhiều cột khi bề ngang cho phép, để màn ngang trên điện thoại thấy được nhiều chế độ cùng lúc */
 #modes .box{width:min(100%,1040px)}#modeL{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}#modeL h3,#modeL ol{grid-column:1/-1;margin-block:4px 0}#modeL .task{width:auto;margin:0}
 @container (max-height:330px) and (orientation:landscape){#modeL{gap:6px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}#modeL .task{min-height:50px;padding:5px 10px;gap:8px;font-size:15px}#modeL .task small{font-size:12px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#modeL h3{font-size:15px}}
+#over #upgo{font-size:14px;line-height:1.1;background:var(--sky,#8fe3ff);color:var(--plum)}#upgo:hover{background:#b9efff}#upgo small{display:block;font-weight:600;font-size:13px}

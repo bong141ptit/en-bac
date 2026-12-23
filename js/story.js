@@ -339,6 +339,17 @@ function drawDay() {
   $('dayL').innerHTML = `<button type="button" class="task" id="gift" ${d.gift ? 'disabled' : ''}><span><b>Điểm danh ngày ${PROG.streak}</b><small>${d.gift ? 'Mai quay lại nhận ' + (40 + 20 * Math.min(7, PROG.streak + 1)) + ' xu' : 'Thưởng tăng dần đến ngày thứ bảy'}</small></span><em>${d.gift ? 'Đã nhận' : 'Nhận ' + giftOf() + ' xu'}</em></button>` + dareRow() + d.t.map(i => { const t = TASKS[i], p = Math.min(t.n, d.p[t.k] || 0), ok = p >= t.n, g = d.got[i]; return `<button type="button" class="task" id="task${i}" data-i="${i}" ${ok && !g ? '' : 'disabled'}><span><b>${t.t}</b><u style="--p:${p / t.n}"></u></span><em>${g ? 'Đã nhận' : ok ? 'Nhận ' + t.c + ' xu' : p + '/' + t.n}</em></button>`; }).join('') + drawFeats() + drawSave(); drawCoin();
 }
 
+/* Nâng cấp ngay ở trang kết quả: món đáng tiền nhất mà đủ xu. Vị trí còn trống thì mua, món đang lắp thì nâng. */
+function upTip() {
+  const e = fitted(), L = []; for (const s of SLOTS) { const it = itemOf(e[s.k]); if (!it) { const b = ITEMS.filter(i => i.s == s.k && !BAG.own[i.id] && buyCost(i) <= PROG.coin).pop(); if (b) L.push({ it: b, c: buyCost(b), lv: 1, v: 9 + b.t }); } else { const lv = BAG.own[it.id] || 1; if (lv < 3 && upCost(it, lv) <= PROG.coin) L.push({ it, c: upCost(it, lv), lv: lv + 1, v: it.t * 2 - lv + (it.s == 'gun' ? .5 : it.s == 'arm' ? .3 : 0) }); } }
+  return L.sort((a, b) => b.v - a.v)[0];
+}
+function drawUp() {
+  const b = $('upgo'), t = upTip(); b.hidden = !t; $('swap').hidden = !!t && !$('revive').hidden; if (!t) return;
+  b.innerHTML = `${t.lv > 1 ? 'Nâng' : 'Mua'} ${t.it.n}<small>${t.lv > 1 ? 'Lên cấp ' + t.lv + ', ' : ''}${vn(t.c)} xu</small>`;
+  b.onclick = () => { if (!buyItem(t.it.id)) return; if (fitted()[t.it.s] != t.it.id) equip(t.it.id); SND.play('weld'); toast(t.it.n + ': ' + modText(t.it, BAG.own[t.it.id])); drawUp(); };
+}
+
 /* ---------- Trang bản đồ chiến dịch và trang mỗi ngày ---------- */
 let page = '', selM = 0;
 function drawCoin() { for (const e of document.querySelectorAll('.coin')) e.textContent = vn(PROG.coin) + ' xu'; $('bDay').classList.toggle('dot', dayReady() || featNew()); }
