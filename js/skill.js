@@ -26,7 +26,7 @@ function updateRisk(dt) {
 const FLIP = { t: 0, T: 1.15, cost: .22, q0: new Q4(), cam: new Q4() };
 const ease = x => x * x * (3 - 2 * x);
 function tryFlip() {
-  if (FLIP.t > 0) return true; if (G.free || G.over || PL.ay < .7 || Math.abs(PL.ax) > .6 || PL.boost < FLIP.cost) return false;
+  if (FLIP.t > 0) return true; if (G.free || G.over || MI && MI.gorge || PL.ay < .7 || Math.abs(PL.ax) > .6 || PL.boost < FLIP.cost) return false;
   FLIP.t = FLIP.T; FLIP.s = PL.ax > 0 ? -1 : 1; FLIP.p = Math.asin(clamp(PL.f.y, -.6, .8)); FLIP.q0.copy(PL.q); FLIP.cam.copy(PL.q); PL.boost -= FLIP.cost; PL.rollCd = 2.2; PL.inv = Math.max(PL.inv, .9); SND.play('roll'); buzz(25); if (PROG.tips && !PROG.tips.flip) { PROG.tips.flip = 1; G.dirty = true; if (COACH.on && COACH.on.k == 'flip') coachOff(); }
   if (ents.some(e => alive(e) && !e.dead && e.pos.distanceTo(PL.pos) < 1600 && !inFront(e, .2))) { praise('Quay đầu', 60, .08); ev('flip'); }
   for (const m of missiles) if (m.foe && m.tgt === PL && m.p.distanceTo(PL.pos) < 320 && Math.random() < .75) m.tgt = null; return true;
