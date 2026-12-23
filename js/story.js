@@ -363,7 +363,7 @@ function drawUp() {
 
 /* ---------- Trang bản đồ chiến dịch và trang mỗi ngày ---------- */
 let page = '', selM = 0;
-function drawCoin() { for (const e of document.querySelectorAll('.coin')) e.textContent = vn(PROG.coin) + ' xu'; $('bDay').classList.toggle('dot', dayReady() || featNew()); }
+function drawCoin() { for (const e of document.querySelectorAll('.coin')) e.textContent = vn(PROG.coin) + ' xu'; $('bDay').classList.toggle('dot', dayReady() || featNew()); $('bModes').classList.toggle('dot', weekOk() && opt.wk !== weekId()); }
 function openPage(p, i) { page = p; toastOff(); $('menu').hidden = !!p; $('camp').hidden = p != 'camp'; $('daily').hidden = p != 'daily'; $('modes').hidden = p != 'modes'; $('pilot').hidden = p != 'pilot'; if (p == 'pilot') drawPilot(); if (p == 'modes') drawModes(); if (p == 'camp') { selM = i ?? nextMission(); drawCamp(); } if (p == 'daily') drawDay(); if (!p && G.mode == 'menu' && !G.hangar) { drawMenu(); if (!isTouch) $('go').focus({ preventScroll: true }); } }
 function drawCamp() {
   $('cSum').textContent = starSum() + '/' + MIS.length * 3 + ' sao';
