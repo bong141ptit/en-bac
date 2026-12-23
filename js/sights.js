@@ -11,6 +11,22 @@ const SIGHTS = [
 ];
 const HOURS = [[.85, 0], [.25, 1], [.6, 0], [.45, 3], [1, 0], [.7, 3]];
 const SG = { cur: null, left: [], n: 0, geo: {} };
+// Cổng đá vôi: ống đá chạy theo vòm, chân to đỉnh thon, mặt sần theo nhiễu và cây bám chỗ quay lên trời (cùng cách tô với đảo)
+function gateGeo() {
+  const S = 34, T = 60, P = [], C = [], I = [], L0 = 62, A = Math.PI * 92, L = L0 * 2 + A;
+  for (let j = 0; j <= T; j++) {
+    const d = j / T * L, up = d < L0 ? 0 : d > L0 + A ? 1 : -1, a = clamp((d - L0) / A, 0, 1) * Math.PI, cx = -Math.cos(a) * 92, cy = up == 0 ? 34 - (L0 - d) : up == 1 ? 34 - (d - L0 - A) : 34 + Math.sin(a) * 92, ox = -Math.cos(a), oy = Math.sin(a), foot = Math.pow(1 - Math.sin(a), 1.6), R0 = 21 + foot * 13;
+    for (let i = 0; i <= S; i++) {
+      const k = i % S, q = k / S * 6.2832, out = Math.cos(q), n = perlin(k / S * 4, j / T * 13, 4, 31) * .55 + perlin(k / S * 9, j / T * 30, 9, 37) * .34 + perlin(k / S * 18, j / T * 62, 18, 41) * .16;
+      let r = R0 * (1 + n * 1.15) * (out > 0 ? 1 + out * .55 : 1); if (out < -.3) r = Math.min(r, 25 / -out); // mặt trong giữ thoáng cho lỗ chui
+      P.push(cx + ox * out * r, cy + oy * out * r, Math.sin(q) * r * 1.05); C.push(0, 0, 0); if (j < T && i < S) { const u = j * (S + 1) + i; I.push(u, u + 1, u + S + 1, u + 1, u + S + 2, u + S + 1); }
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); const N = g.attributes.normal;
+  for (let j = 0; j <= T; j++) { const a = j * (S + 1), b = a + S, x = N.getX(a) + N.getX(b), y = N.getY(a) + N.getY(b), z = N.getZ(a) + N.getZ(b), l = Math.hypot(x, y, z) || 1; N.setXYZ(a, x / l, y / l, z / l); N.setXYZ(b, x / l, y / l, z / l); }
+  for (let i = 0; i < N.count; i++) { const k = clamp((N.getY(i) - .22) * 3.5, 0, 1), h = hash(i, 3, 5) * .12, w = P[i * 3 + 1] < 9 ? .55 : 1; C[i * 3] = lerp(.60 + h, .10, k) * w; C[i * 3 + 1] = lerp(.53 + h, .26 + h, k) * w; C[i * 3 + 2] = lerp(.47 + h, .08, k) * w; }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeBoundingSphere(); return g;
+}
 function sightGeo(id) {
   if (SG.geo[id]) return SG.geo[id]; const b = new Build(), rock = '#5d5148', moss = '#4f6b45';
   if (id == 'whale') {
@@ -19,17 +35,15 @@ function sightGeo(id) {
   } else if (id == 'light') {
     b.at(GEO.sph, rock, 0, -6, 0, 0, .3, 0, 58, 26, 46); b.at(GEO.sph, moss, 6, 6, 4, 0, .8, 0, 36, 17, 30); for (let i = 0; i < 6; i++) b.at(GEO.cyl, i % 2 ? '#c8402a' : '#f3e6cf', 0, 27 + i * 12, 0, Math.PI / 2, 0, 0, 9 - i * .7, 9 - i * .7, 12);
     b.at(GEO.cyl, '#3a3346', 0, 94, 0, Math.PI / 2, 0, 0, 8, 8, 2); b.at(GEO.cyl, '#3a3346', 0, 107, 0, Math.PI / 2, 0, 0, 6.5, 6.5, 2); b.at(GEO.sph, '#c8402a', 0, 108, 0, 0, 0, 0, 6, 5, 6); b.at(GEO.box, '#f3e6cf', 22, 25, 8, 0, .5, 0, 18, 11, 12); b.at(GEO.box, '#a8452f', 22, 32, 8, 0, .5, 0, 20, 3.5, 14);
-  } else { // cổng đá: nửa vòng đá trên hai trụ
-    b.at(new THREE.TorusGeometry(92, 24, 9, 22, Math.PI), rock, 0, 34, 0); b.at(new THREE.TorusGeometry(97, 20, 8, 20, Math.PI * .7), moss, 0, 40, 0, 0, 0, Math.PI * .15, 1, 1.04, .9);
-    for (const s of [-1, 1]) { b.at(GEO.sph, rock, s * 94, 14, 0, 0, s, 0, 38, 56, 34); b.at(GEO.sph, moss, s * 112, 2, 12, 0, s, 0, 40, 22, 34); }
-  }
+  } else return SG.geo[id] = gateGeo();
   return SG.geo[id] = b.geo();
 }
+const gateMat = () => SG.rock = SG.rock || M({ vertexColors: true, roughness: .95, metalness: 0 }, 'rock');
 function sightMesh(s) {
   if (s.id == 'old') { const m = jetMesh(GEO.seu, true); m.scale.setScalar(1.6); return m; }
   if (s.id == 'lamp') { const m = new THREE.Mesh(deco.lm.geometry, deco.lm.material); m.scale.setScalar(17); return m; }
   if (s.id == 'wreck') { const m = new THREE.Mesh(GEO.ship, MAT.dull); m.rotation.set(-.3, 1, .55); m.scale.setScalar(1.7); return m; }
-  const g = new THREE.Group(), m = new THREE.Mesh(sightGeo(s.id), SG.mat = SG.mat || M({ vertexColors: true, roughness: .8 })); g.add(m); g.body = m;
+  const g = new THREE.Group(), m = new THREE.Mesh(sightGeo(s.id), s.id == 'gate' ? gateMat() : SG.mat = SG.mat || M({ vertexColors: true, roughness: .8 })); g.add(m); g.body = m;
   if (s.id == 'light') { const l = new THREE.Mesh(GEO.sph, SG.glow = SG.glow || new THREE.MeshBasicMaterial({ color: new THREE.Color(7, 4.6, 1.8) })); l.scale.setScalar(4.6); l.position.y = 100; g.add(l); }
   if (s.id == 'whale') m.scale.setScalar(1.5); return g;
 }
