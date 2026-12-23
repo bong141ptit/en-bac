@@ -34,4 +34,4 @@ function updateBoss(e, dt) {
     a.p.forEach((p, i) => queue.push({ t: i * .05, f() { explode(p, v3(), 1.1, { clean: true }); snd3('boom', p, .8, 3000); if (p.distanceTo(PL.pos) < 52 && PL.inv <= 0) { hurt(8); PL.inv = .5; } } })); e.at = null;
   }
 }
-function drawBoss(dt, y, z) { if (!(BW.t > 0)) return; BW.t -= dt; if (incoming()) return; hx.globalAlpha = .65 + .35 * Math.sin(G.t * 18); txt(BW.s, W / 2 - (isTouch && H < 250 ? 24 : 0), y, z, WARN, 'center'); hx.globalAlpha = 1; }
+function drawBoss(dt, y, z) { if (!(BW.t > 0)) return; BW.t -= dt; const x = W / 2 - (isTouch && H < 250 ? 24 : 0), w = BW.s.length * z * .56 + 24; hx.fillStyle = 'rgb(30 10 34/.62)'; hx.fillRect(x - w / 2, y - z * 1.15, w, z * 1.7); hx.globalAlpha = .75 + .25 * Math.sin(G.t * 18); txt(BW.s, x, y, z, WARN, 'center'); hx.globalAlpha = 1; }
