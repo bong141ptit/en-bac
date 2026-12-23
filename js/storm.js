@@ -13,10 +13,13 @@ function boltPath(ax, ay, bx, by, seed) {
   const L = [[ax, ay]], d = Math.hypot(bx - ax, by - ay), n = clamp(d / 16 | 0, 3, 22), px = -(by - ay) / (d || 1), py = (bx - ax) / (d || 1); let w = 0;
   for (let i = 1; i < n; i++) { const t = i / n; w = w * .2 + (hash(i, seed, 3) - .5) * Math.min(46, 8 + d * .16); L.push([lerp(ax, bx, t) + px * w * Math.sin(t * 3.14), lerp(ay, by, t) + py * w * Math.sin(t * 3.14)]); } L.push([bx, by]); return L;
 }
+const boltStroke = (P, k, w) => { for (const [c, z, al] of [['#2f7dff', w * 5, .28], ['#1c4fe0', w * 2.3, .75], ['#f2fbff', w, 1]]) { hx.strokeStyle = c; hx.lineWidth = z; hx.globalAlpha = al * k; hx.beginPath(); P.forEach((q, i) => i ? hx.lineTo(q[0], q[1]) : hx.moveTo(q[0], q[1])); hx.stroke(); } };
+function boltDraw(p, q, k, sd) { // sét nối hai điểm trong không gian, cắt bớt phần nằm sau máy quay
+  const f = cam.getWorldDirection(v3()), a = p.clone(), b = q.clone(), da = a.clone().sub(cam.position).dot(f), db = b.clone().sub(cam.position).dot(f); if (da < 12 && db < 12) return; if (da < 12) a.lerp(b, (12 - da) / (db - da)); if (db < 12) b.lerp(a, (12 - db) / (da - db)); const u = scr(a), v = scr(b); hx.save(); hx.lineJoin = 'miter'; hx.lineCap = 'round'; boltStroke(boltPath(u.x, u.y, v.x, v.y, sd), clamp(k, 0, 1), H < 250 ? 1.8 : 2.8); hx.restore();
+}
 function drawBolt() {
   const B = BOLT; if (!(B.t > 0) || !B.L.length) return; const o = scr(T1.copy(PL.pos).addScaledVector(PL.f, 9).clone()); let a = o; const sd = G.t * 20 | 0; hx.save(); hx.lineJoin = 'miter'; hx.lineCap = 'round';
-  const line = (P, k, w) => { for (const [c, z, al] of [['#2f7dff', w * 5, .28], ['#1c4fe0', w * 2.3, .75], ['#f2fbff', w, 1]]) { hx.strokeStyle = c; hx.lineWidth = z; hx.globalAlpha = al * k; hx.beginPath(); P.forEach((q, i) => i ? hx.lineTo(q[0], q[1]) : hx.moveTo(q[0], q[1])); hx.stroke(); } };
-  B.L.forEach((s, i) => { if (B.n < s.at) return; const b = scr(s.p), k = clamp(1 - (B.n - s.at) / .85, 0, 1) * (.7 + .3 * hash(i, sd, 8)); if (k > 0 && !a.b && !b.b) { const P = boltPath(a.x, a.y, b.x, b.y, sd + i * 31); line(P, k, H < 250 ? 1.5 : 2.4); for (let q = 3; q < P.length - 1; q += 5) { const [x, y] = P[q], an = hash(q, sd, i) * 6.283, l = 14 + hash(q, i, sd) * 34; line(boltPath(x, y, x + Math.cos(an) * l, y + Math.sin(an) * l, sd + q), k * .7, .9); } } a = b; }); hx.restore();
+  B.L.forEach((s, i) => { if (B.n < s.at) return; const b = scr(s.p), k = clamp(1 - (B.n - s.at) / .85, 0, 1) * (.7 + .3 * hash(i, sd, 8)); if (k > 0 && !a.b && !b.b) { const P = boltPath(a.x, a.y, b.x, b.y, sd + i * 31); boltStroke(P, k, H < 250 ? 1.5 : 2.4); for (let q = 3; q < P.length - 1; q += 5) { const [x, y] = P[q], an = hash(q, sd, i) * 6.283, l = 14 + hash(q, i, sd) * 34; boltStroke(boltPath(x, y, x + Math.cos(an) * l, y + Math.sin(an) * l, sd + q), k * .7, .9); } } a = b; }); hx.restore();
 }
 function updateBolt(dt) {
   const B = BOLT; if (!(B.t > 0)) return; B.t -= dt; B.n += dt; const o = v3().copy(PL.pos).addScaledVector(PL.f, 9);

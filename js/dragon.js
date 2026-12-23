@@ -75,7 +75,7 @@ function gemDown(e, left) { // gọi từ kill() khi một viên ngọc vỡ
   b.shield = false; b.st = 'ring'; b.t = 3; say('Khiên rồng đã vỡ', 'Dồn hỏa lực vào đầu nó', 4); SND.play('wave');
 }
 // Máy quay ngoái nhìn trùm lúc nó bị hạ, rồi tự quay lại sau lưng máy bay; CINE.dr là độ ngoái 0 tới 1
-const BC_LEN = { drag: 6.8, fort: 3.4, isle: 4.2, king: 9 }, BC_R = { drag: 330, fort: 260, isle: 420, king: 70 };
+const BC_LEN = { drag: 6.8, fort: 3.4, isle: 4.2, ring: 6, king: 9 }, BC_R = { drag: 330, fort: 260, isle: 420, ring: 270, king: 70 };
 function bossCam(dt) {
   const off = calm || G.over || G.mode != 'play' || MI && MI.gorge, e = off ? null : ents.find(x => BC_LEN[x.kind] && x.dead && !x.gone && x.dt < BC_LEN[x.kind] && !ents.some(o => isBoss(o) && alive(o)));
   if (off) return CINE.dr = 0; if (e) { CINE.at.copy(e.kind == 'drag' ? e.segs[7].p : e.pos); CINE.rr = BC_R[e.kind]; }

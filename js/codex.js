@@ -19,7 +19,8 @@ const CODEX = [
   { id: 'drag', n: 'Rồng Thép', mi: 19, d: 'Cỗ máy người xưa rèn để giữ vịnh, ngủ quên dưới đáy biển.', tip: 'Bay dọc thân bắn vỡ ngọc. Nó hít hơi thì bẻ lái ngay.' },
   { id: 'isle', n: 'Đảo Sắt', mi: 23, d: 'Con tàu khổng lồ khoác vỏ đá, đi săn rồng.', tip: 'Mỗi mắt ra đa vỡ là một mảng đá rụng. Thấy tia quét ngang thì ngóc lên hoặc chúi xuống.' },
   { id: 'mine', n: 'Mìn hàn tay', mi: 25, d: 'Quạ thả lại sau lưng khi chạy trốn trong hẻm đá.', tip: 'Vòng đỏ nhấp nháy là nó. Một viên đạn là nổ, hoặc lách sang bên.' },
-  { id: 'smith', n: 'Quạ Thợ Rèn', mi: 26, d: 'Người đóng Pháo đài bay và Đảo Sắt, nay sửa thuyền cho làng.', tip: 'Hàng mìn luôn chừa một khe. Vách đá nổ thì nhìn lên trước khi lách.' }
+  { id: 'smith', n: 'Quạ Thợ Rèn', mi: 26, d: 'Người đóng Pháo đài bay và Đảo Sắt, nay sửa thuyền cho làng.', tip: 'Hàng mìn luôn chừa một khe. Vách đá nổ thì nhìn lên trước khi lách.' },
+  { id: 'ring', n: 'Vòng Bão', mi: 29, d: 'Máy gọi mưa Thợ Rèn đóng cho mùa hạn, tự thức dậy và giữ bão lại.', tip: 'Vệt xanh chỉ vào mình thì bẻ lái ngang. Bay xuyên lòng vành để nạp chiêu.' }
 ];
 const foeKey = e => e.smith ? 'smith' : e.mine ? 'mine' : e.gold ? 'gold' : e.guard ? 'guard' : e.night ? 'night' : e.aid ? 'aid' : e.name == 'Quạ Trắng' || e.name == 'Quạ Xám' ? 'twin' : e.kind;
 const codexOk = c => !!(PROG.seen || {})[c.id] || c.mi !== undefined && !!PROG.stars[c.mi];
@@ -37,7 +38,7 @@ function codexModel(c) {
   if (c.id == 'mine') { const m = mineMesh(); m.scale.setScalar(1.5); m.position.y = .6; if (dark) m.traverse(o => { if (o.isMesh) o.material = MAT.shade; }); g.add(m); g.anim = () => { m.rotation.y = HG.t * .8; }; return g; }
   if (c.id == 'twin') { jet('twinA', -3.4, -1.5).scale.setScalar(.72); jet('twinB', 3.4, 2).scale.setScalar(.72); return g; }
   if (['jet', 'ace', 'guard', 'night', 'aid', 'gold', 'king', 'smith'].includes(c.id)) { const m = jet(c.id == 'jet' ? 'fighter' : c.id); if (c.id == 'guard' && !dark) { const s = new THREE.Mesh(GEO.cap, MAT.cap); s.scale.setScalar(.78); m.add(s); g.anim = () => { MAT.cap.uniforms.t.value = HG.t; }; } return g; }
-  const geo = { drone: GEO.drone, bomber: GEO.bomber, ship: GEO.ship, zep: GEO.balloon, nest: GEO.nest, fort: GEO.fort, isle: GEO.isle }[c.id], b = (geo.computeBoundingBox(), geo.boundingBox), w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z), k = (c.id == 'drone' ? 7 : c.id == 'zep' ? 10 : 15) / w;
+  const geo = { drone: GEO.drone, bomber: GEO.bomber, ship: GEO.ship, zep: GEO.balloon, nest: GEO.nest, fort: GEO.fort, isle: GEO.isle, ring: GEO.ring8 = GEO.ring8 || ringGeo() }[c.id], b = (geo.computeBoundingBox(), geo.boundingBox), w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z), k = (c.id == 'drone' ? 7 : c.id == 'zep' ? 10 : 15) / w;
   if (c.id == 'nest') { if (!GEO.nestB) { GEO.nestB = GEO.nest.clone(); GEO.nestB.setDrawRange(96, 1e9); } add(GEO.nestB, MAT.dull, .15, [0, .7, 0]); const o = add(GEO.dish, MAT.dull, .15, [0, 2.05, 0]); g.anim = () => { o.rotation.y = HG.t * .7; }; return g; }
   add(geo, c.id == 'zep' && MAT.zep || MAT.dull, k, [-(b.max.x + b.min.x) / 2 * k, Math.max(-(b.max.y + b.min.y) / 2 * k, -b.min.y * k - 2.2), -(b.max.z + b.min.z) / 2 * k]); return g;
 }
