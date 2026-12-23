@@ -2,9 +2,9 @@
 /* Vũ khí đổi cách đánh: hai loại nòng pháo và hai loại tên lửa. Là linh kiện như mọi món khác (ITEMS), phần khác biệt nằm ở hero().fx[mã món]. Giữ nguyên mã món. */
 ITEMS.push(
   { id: 'g4', s: 'gun', t: 1, n: 'Nòng chùm', m: { gun: .05 } }, { id: 'g5', s: 'gun', t: 2, n: 'Pháo phá giáp', m: { gun: .1 } },
-  { id: 'm4', s: 'mis', t: 1, n: 'Giá phóng đôi', m: { lock: .15 } }, { id: 'm5', s: 'mis', t: 2, n: 'Đầu nổ ánh sáng', m: { dmg: .1 } }
+  { id: 'm4', s: 'mis', t: 1, n: 'Giá phóng đôi', m: { lock: .35 } }, { id: 'm5', s: 'mis', t: 2, n: 'Đầu nổ ánh sáng', m: { dmg: .1, lock: .35 } }
 );
-Object.assign(LEGEND, { g4: 'Bắn tỏa năm viên: áp sát thì rất đau, ở xa thì yếu', g5: 'Bắn chậm, viên nào cũng nổ lan sang địch đứng gần', m4: 'Mỗi lần bấm phóng hai quả, quả sau tự tìm địch khác', m5: 'Bay chậm hơn nhưng nổ rộng, quét cả tốp địch' });
+Object.assign(LEGEND, { g4: 'Bắn tỏa năm viên: áp sát thì rất đau, ở xa thì yếu', g5: 'Bắn chậm, viên nào cũng nổ lan sang địch đứng gần', m4: 'Mỗi lần bấm phóng hai quả, quả sau tự tìm địch khác', m5: 'Nổ rộng, quét cả tốp địch' });
 // Trả về true nếu nòng đang lắp tự lo phần bắn. best: địch được trợ ngắm, pow: hệ số sát thương lúc này
 function armGun(g, best, pow) {
   const fx = hero().fx, wide = fx.g4; if (!wide && !fx.g5) return false; const n = wide ? 5 : Math.min(2, g.n);
@@ -26,7 +26,7 @@ const shellHit = (s, e, q) => { if (s.hv) blast(q, 48, s.dmg * .5, e); };
 const lightHit = m => { if (m.one && hero().fx.m5) blast(m.p, 120, m.dmg * .6, m.tgt, true); };
 // Phóng tên lửa theo giá đang lắp
 function armMissile() {
-  const fx = hero().fx, m = missiles.at(-1); if (fx.m5) { m.max = 480; m.turn = 3.4; m.l = 8; m.dmg *= 1.3; m.m.scale.setScalar(1.9); return; }
+  const fx = hero().fx, m = missiles.at(-1); if (fx.m5) { m.max = 540; m.turn = 4.4; m.l = 8; m.dmg *= 1.3; m.m.scale.setScalar(1.9); return; }
   if (!fx.m4) return; m.dmg *= .76; const a = m.tgt, b = a && ents.filter(e => e !== a && alive(e) && !e.dead && !e.shield && !e.veil && e.pos.distanceTo(PL.pos) < 1800 && T1.copy(e.pos).sub(PL.pos).normalize().dot(PL.f) > .8).sort((x, y) => x.pos.distanceTo(PL.pos) - y.pos.distanceTo(PL.pos))[0];
   launch(v3(-PL.side * 3.3, -.9, 1).applyQuaternion(PL.mesh.quaternion).add(PL.pos), PL.f, b || a, false, PL.spd + 30, { drop: .26, dmg: 55 * hero().dmg * .76, one: true });
 }
