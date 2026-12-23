@@ -145,7 +145,7 @@ const MIS = [
     { foe: { bomber: 2, night: 2, ace: 1 }, g: 'Chặn tốp ném bom', say: [['trang', 'Để bọn ta chỉ cho: Quạ Đêm giấu được thân, không giấu được khói cánh.'], ['lam', 'Tôi vẫn chưa quen được việc các người ở cùng phe đâu nhé.']] }] },
   { n: 'Bóng dài trong mây', ch: 4, day: .55, th: 2, par: 95, b: 'Nó trồi lên giữa cơn dông. Bắn vỡ ngọc, buộc nó lộ mặt.', out: ['seu', 'Rồng Thép. Người xưa rèn nó để giữ vịnh. Ngủ lâu quá, nó quên mất ai là bạn rồi.'], steps: [
     { foe: { jet: 3, night: 1 }, g: 'Dọn đường', say: [['lam', 'Mây dày quá, ra đa chỉ thấy một vệt dài. Rất dài.']] },
-    { drag: { gem: 4, hp: .9, flee: true }, g: 'Bắn vỡ ngọc rồng', say: [['lam', 'Trời ơi. Đó là... một con rồng?'], ['seu', 'Ngọc trên lưng nuôi lá chắn của nó. Bám theo thân mà bắn!']] }] },
+    { drag: { gem: 5, hp: 1, flee: true }, g: 'Bắn vỡ ngọc rồng', say: [['lam', 'Trời ơi. Đó là... một con rồng?'], ['seu', 'Ngọc trên lưng nuôi lá chắn của nó. Bám theo thân mà bắn!']] }] },
   { n: 'Rồng Thép', ch: 4, day: .7, par: 240, fin: 1, b: 'Nó đang tới làng chài. Phải đánh thức con rồng, bằng rất nhiều đạn.', out: ['lam', 'Lớp vỏ thép bong hết rồi, bên trong toàn ánh sáng! Nó tỉnh rồi. Tôi nghĩ từ nay nó gác vịnh cho mình ngủ.'], steps: [
     { ally: 'chua', tough: 900, foe: { guard: 2, night: 2 }, g: 'Phá vòng gác', fail: 'Quạ Chúa bị bắn hạ', say: [['chua', 'Rồng à. Cuối cùng cũng có đối thủ xứng tầm.'], ['trang', 'Bọn ta giữ làng chài. Lần này là thật.']] },
     { drag: { gem: 5, flee: true }, g: 'Bắn vỡ ngọc rồng', fail: 'Quạ Chúa bị bắn hạ', say: [['lam', 'Năm viên ngọc trên lưng! Vỡ hết là nó mất khiên!'], ['seu', 'Nó hít hơi là sắp phun lửa. Đừng bay thẳng trước mặt nó.']] },
@@ -169,7 +169,7 @@ function dayDare() { // cùng một ngày thì mọi người gặp cùng một 
 let again = null; // thua giữa chừng: { k: chặng, t: giờ đã bay }, dùng một lần cho lượt kế
 function startMission(i, mod) {
   const m = MIS[i]; clearRadio(); MI = { m, i, k: -1, s: null, t: 0, low: 1, ease: 1 - Math.min(.45, .15 * ((PROG.fail || {})[i] || 0)), rings: [], ally: null, det: 0, end: 0, win: false, why: '' };
-  G.wave = i ? 1 + m.ch : 0; setDay(m.day, m.th ?? m.ch); SND.mood(1); say(m.n, mod ? 'Thử thách: ' + MODS[mod].n : 'Nhiệm vụ ' + (i + 1), 3.5); SND.play('wave');
+  G.wave = i ? 1 + m.ch : 0; setDay(m.day, m.th ?? m.ch); SND.mood(1); heatMission(i); say(m.n, mod ? 'Thử thách: ' + MODS[mod].n : 'Nhiệm vụ ' + (i + 1), 3.5); SND.play('wave');
   if (again) { const a = again; again = null; MI.k = a.k - 1; MI.t = a.t; MI.low = .45; const s = m.steps.slice(0, a.k).find(s => s.ally); if (s) MI.ally = makeAlly(s.ally, s.tough); G.sub = 'Bay tiếp từ chặng ' + (a.k + 1) + '/' + m.steps.length; }
   nextStep();
 }

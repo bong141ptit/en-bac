@@ -11,6 +11,8 @@ const T1 = v3(), T2 = v3(), T3 = v3(), TQ = new Q4(), TQ2 = new Q4(), TM = new T
 const D = () => G.dd || DIFF[opt.diff];
 // Vô tận: mỗi đợt người chơi thêm một thẻ, nên từ đợt 6 địch cũng mạnh dần để lượt bay luôn có hồi gay cấn
 const HEAT = { hp: .045, dmg: .11, aim: .07 };
+// Chiến dịch: từ nhiệm vụ 13 người chơi đã có máy bay và linh kiện tốt, địch cũng mạnh theo
+function heatMission(i) { const c = i == 19 ? 3 : i > 11 ? i - 9 : 0, b = DIFF[opt.diff]; G.dd = c ? { ...b, hp: b.hp * (1 + .06 * c), dmg: b.dmg * (1 + .05 * c), aim: b.aim * (1 + .045 * c), mis: b.mis + (c > 5 ? 2 : 1) } : null; }
 function heatUp(w) { const h = Math.max(0, w - 4), b = DIFF[opt.diff]; G.dd = h ? { ...b, hp: b.hp * (1 + HEAT.hp * h), dmg: b.dmg * (1 + HEAT.dmg * h), aim: b.aim * Math.min(2.2, 1 + HEAT.aim * h), mis: b.mis + Math.min(4, Math.ceil(h / 6)), reg: 1 / (1 + .15 * h) } : null; }
 
 /* ---------- Khởi tạo ---------- */
