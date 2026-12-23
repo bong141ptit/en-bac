@@ -11,7 +11,7 @@ const PROG = (() => {
   const p = Object.assign({ v: 1, coin: had ? 300 : 0, stars: {}, all: !!had, day: null, streak: 0, last: '', bestWave: 0 }, old);
   // Bản lưu hỏng hoặc bị sửa tay: mục nào sai kiểu thì bỏ riêng mục đó, phần còn lại giữ nguyên
   for (const k of ['coin', 'streak', 'bestWave']) p[k] = num(p[k], 0, 1e9, 0); for (const k of ['land', 'gorge']) if (p[k] != null) p[k] = num(p[k], 0, 1e6, 0); if (!isObj(p.stars)) p.stars = {}; if (p.rank != null) p.rank = num(p.rank, 0, 12, 0);
-  for (const k of ['tot', 'feat', 'hard', 'sight', 'race', 'seen', 'paint', 'fail', 'tips', 'patrol', 'rush', 'day', 'mas', 'vil', 'hunt', 'season', 'war']) if (p[k] != null && !isObj(p[k])) delete p[k];
+  for (const k of ['tot', 'feat', 'hard', 'sight', 'race', 'seen', 'paint', 'mix', 'fail', 'tips', 'patrol', 'rush', 'day', 'mas', 'vil', 'hunt', 'season', 'war']) if (p[k] != null && !isObj(p[k])) delete p[k];
   for (const k of ['paints', 'trails', 'top']) if (p[k] != null && !Array.isArray(p[k])) delete p[k]; if (p.top) p.top = p.top.filter(x => isObj(x) && isFinite(x.s)); if (p.race) for (const k in p.race) if (!isObj(p.race[k]) || !isFinite(p.race[k].t)) delete p.race[k];
   return p;
 })();

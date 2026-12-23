@@ -13,18 +13,20 @@ const PAINTS = [
   { id: 'qua', n: 'Quạ Chúa', d: 'Chiến lợi phẩm', mi: 7, c: ['#15111d', '#07060b', '#a63cff', '#ffcf5a'] },
   { id: 'binh', n: 'Bình minh', d: 'Phần thưởng của người giải phóng vịnh', mi: 11, c: ['#ff9a5c', '#a63d4f', '#ffe08a', '#fff4de'] },
   { id: 'rong', n: 'Vảy rồng', d: 'Quà của người đánh thức Rồng Thép', mi: 19, c: ['#3f8f84', '#1d3a3c', '#e8b84a', '#c23a28'] },
-  { id: 'da', n: 'Vân đá', d: 'Màu vỏ đá của Đảo Sắt', mi: 23, c: ['#b9a58f', '#4c4650', '#ff7a3c', '#7fb08a'] }
+  { id: 'da', n: 'Vân đá', d: 'Màu vỏ đá của Đảo Sắt', mi: 23, c: ['#b9a58f', '#4c4650', '#ff7a3c', '#7fb08a'] },
+  { id: 'tu', n: 'Tự phối', d: 'Chọn bốn màu theo ý bạn, mỗi chiếc một kiểu', cost: 300 }
 ];
 const paintOf = i => PAINTS.find(p => p.id == ((PROG.paint || {})[i] || 'goc')) || PAINTS[0];
 const paintOk = p => p.mi !== undefined ? !!PROG.stars[p.mi] : !p.cost || (PROG.paints || []).includes(p.id);
 const paintGeo = {};
 function heroGeo(i) {
-  const p = paintOf(i); if (!p.c) return GEO.players[i];
+  const p = paintOf(i); if (p.id == 'tu') return mixGeo(i); if (!p.c) return GEO.players[i];
   const k = i + p.id; return paintGeo[k] || (paintGeo[k] = jetGeo({ ...HEROES[i].shape, c: p.c }));
 }
+const paintCss = c => `linear-gradient(120deg,${c[0]} 45%,${c[2]} 45% 65%,${c[3]} 65% 78%,${c[1]} 78%)`;
 function drawPaints() {
   const cur = paintOf(opt.hero);
-  return '<h3 class="keep">Màu sơn</h3>' + PAINTS.filter(seasonShow).map(p => { const c = p.c || HEROES[opt.hero].shape.c, ok = paintOk(p), on = p == cur; return `<div class="it${ok ? '' : ' no'}" style="--t:var(--cream)"><button type="button" id="pt-${p.id}" aria-pressed="${on}"><s style="background:linear-gradient(120deg,${c[0]} 45%,${c[2]} 45% 65%,${c[3]} 65% 78%,${c[1]} 78%)"></s><span><b>${p.n}</b><small>${p.d}</small></span><em>${ok ? (on ? 'Đang sơn' : 'Sơn') : p.mi !== undefined ? 'Qua nhiệm vụ ' + (p.mi + 1) : p.ss ? seasonNeed(p) : 'Mua ' + p.cost}</em></button></div>`; }).join('');
+  return '<h3 class="keep">Màu sơn</h3>' + PAINTS.filter(seasonShow).map(p => { const c = p.id == 'tu' ? mixOf(opt.hero) : p.c || HEROES[opt.hero].shape.c, ok = paintOk(p), on = p == cur; return `<div class="it${ok ? '' : ' no'}" style="--t:var(--cream)"><button type="button" id="pt-${p.id}" aria-pressed="${on}"><s style="background:${paintCss(c)}"></s><span><b>${p.n}</b><small>${p.d}</small></span><em>${ok ? (on ? 'Đang sơn' : 'Sơn') : p.mi !== undefined ? 'Qua nhiệm vụ ' + (p.mi + 1) : p.ss ? seasonNeed(p) : 'Mua ' + p.cost}</em></button></div>${on && p.id == 'tu' ? mixRow() : ''}`; }).join('');
 }
 function takePaint(id) {
   const p = PAINTS.find(x => x.id == id);
