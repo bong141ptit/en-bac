@@ -6,7 +6,13 @@ const GO_DS = 20, GO_N = 16, GO_H = 230, GO_ROWS = [-14, 0, 14, 34, 60, 92, 128,
 const GMEDAL = [12000, 7000, 4000], gorgeMedal = d => d >= GMEDAL[0] ? 3 : d >= GMEDAL[1] ? 2 : d >= GMEDAL[2] ? 1 : 0;
 const gorgeOk = () => PROG.all || !!PROG.stars[2], met = d => vn(Math.floor(d)) + ' m';
 const gorgeText = () => PROG.gorge > 0 ? `Kỷ lục ${met(PROG.gorge)}. ` + (gorgeMedal(PROG.gorge) < 3 ? 'Huy chương ' + MEDAL[gorgeMedal(PROG.gorge) + 1] + ': ' + met(GMEDAL[2 - gorgeMedal(PROG.gorge)]) : 'Hẻm này là nhà của bạn') : 'Mỗi ngày một hẻm mới, càng xa càng nhanh. Vàng: ' + met(GMEDAL[0]);
-const GO_SKY = [[.5, 0], [.75, 0], [.35, 1], [.4, 3], [.2, 0]]; // trời đổi sau mỗi 2.500 m
+// Màu đá đổi dần theo đường bay, mỗi vùng dài GO_ZL mét: hẻm đất đỏ, hẻm băng, hẻm than hồng, hẻm ngọc
+const GO_ZL = 4000, GO_ZONE = [
+  { n: 'Hẻm Gió', c: [.60, .36, .24], t: [.16, .30, .11], sky: [.5, 0] }, { n: 'Hẻm Băng', c: [.42, .62, .82], t: [.80, .88, .95], sky: [.75, 5] },
+  { n: 'Hẻm Than Hồng', c: [.30, .15, .13], t: [.34, .10, .05], sky: [.35, 1] }, { n: 'Hẻm Ngọc', c: [.20, .46, .40], t: [.10, .34, .18], sky: [.4, 3] }
+];
+const goZone = s => Math.floor(s / GO_ZL) % GO_ZONE.length;
+function goTint(s) { const k = goZone(s), f = clamp((s % GO_ZL - GO_ZL + 240) / 240, 0, 1), a = GO_ZONE[k], b = GO_ZONE[(k + 1) % GO_ZONE.length], m = (x, y) => x.map((v, i) => lerp(v, y[i], f)); return [m(a.c, b.c), m(a.t, b.t)]; }
 const GO = { pool: [], on: false };
 
 const goMat = () => MAT.gorge = MAT.gorge || M({ vertexColors: true, roughness: .95, metalness: 0 }, 'gorge');
@@ -46,19 +52,19 @@ function goChunk(A, c) { // khúc c gồm GO_N nút; dựng lại vào bộ đ�
   if (!k) { const g = new THREE.BufferGeometry(), I = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(V * 6), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(V * 6), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(V * 6), 3));
     for (let s = 0; s < 2; s++) for (let i = 0; i < GO_N; i++) for (let j = 0; j < R - 1; j++) { const a = s * V + i * R + j, b = a + R; s ? I.push(a, a + 1, b, b, a + 1, b + 1) : I.push(a, b, a + 1, b, b + 1, a + 1); } g.setIndex(I);
     k = { c: -1, m: new THREE.Mesh(g, goMat()) }; k.m.frustumCulled = true; k.m.castShadow = k.m.receiveShadow = true; GO.pool.push(k); scene.add(k.m); }
-  const g = k.m.geometry, P = g.attributes.position.array, C = g.attributes.color.array, i0 = c * GO_N; while (A.nodes.length <= i0 + GO_N + 1) goNode(A); let q = 0; const o = A.nodes[i0];
+  const g = k.m.geometry, P = g.attributes.position.array, C = g.attributes.color.array, i0 = c * GO_N; while (A.nodes.length <= i0 + GO_N + 1) goNode(A); let q = 0; const o = A.nodes[i0], tint = []; for (let i = 0; i <= GO_N; i++) tint.push(goTint(Math.max(0, i0 + i - 4) * GO_DS));
   for (let s = 0; s < 2; s++) { const sd = s ? 1 : -1; for (let i = 0; i <= GO_N; i++) { const n = A.nodes[i0 + i], rx = Math.cos(n.h) * sd, rz = Math.sin(n.h) * sd, tp = goTop(i0 + i, sd); for (let j = 0; j < R; j++) {
     const y = GO_ROWS[j], e = goEdge(A, i0 + i, sd, y), Y = y > 0 ? y * tp : y; P[q] = n.x + rx * e - o.x; P[q + 1] = Y; P[q + 2] = n.z + rz * e - o.z;
-    const b = perlin(Y * .07 + i * .02, i * .06 + c, 64, 75), m = y > GO_H ? 1 : 0, wet = clamp(1 - Y / 16, 0, 1) * .5, l = (1 + b * .55) * (1 - wet); C[q] = lerp(.60, .16, m) * l; C[q + 1] = lerp(.36, .30, m) * l; C[q + 2] = lerp(.24, .11, m) * l; q += 3; } } }
+    const b = perlin(Y * .07 + i * .02, i * .06 + c, 64, 75), m = y > GO_H ? 1 : 0, wet = clamp(1 - Y / 16, 0, 1) * .5, l = (1 + b * .55) * (1 - wet); const [tc, tt] = tint[i]; for (let u = 0; u < 3; u++) C[q + u] = lerp(tc[u], tt[u], m) * l; q += 3; } } }
   k.m.position.set(o.x, 0, o.z); g.computeVertexNormals(); for (const a of ['position', 'color', 'normal']) g.attributes[a].needsUpdate = true; g.computeBoundingSphere(); k.c = c; k.m.visible = true; if (c > 1) goFill(A, i0);
 }
 
 /* ---------- Chướng ngại và lồng đèn ---------- */
-const goGeo = () => GO.geo = GO.geo || (() => { // một tảng đá trụ dài 1, bán kính 1, mặt gồ ghề
-  const g = new THREE.CylinderGeometry(1, 1.12, 1, 14, 10), P = g.attributes.position, C = []; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.atan2(z, x) / 6.2832 * 6 + 6, k = 1 + perlin(a, y * 5 + 7, 6, 76) * .34 + perlin(a * 2, y * 13 + 9, 12, 77) * .16; P.setXYZ(i, x * k, y, z * k); const l = 1 + perlin(y * 9 + 5, a, 64, 78) * .5; C.push(.55 * l, .33 * l, .22 * l); }
+const goGeo = (zn = 0) => (GO.geo = GO.geo || [])[zn] = GO.geo[zn] || (() => { // một tảng đá trụ dài 1, bán kính 1, mặt gồ ghề
+  const g = new THREE.CylinderGeometry(1, 1.12, 1, 14, 10), P = g.attributes.position, C = []; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.atan2(z, x) / 6.2832 * 6 + 6, k = 1 + perlin(a, y * 5 + 7, 6, 76) * .34 + perlin(a * 2, y * 13 + 9, 12, 77) * .16; P.setXYZ(i, x * k, y, z * k); const l = 1 + perlin(y * 9 + 5, a, 64, 78) * .5; const c = GO_ZONE[zn].c; C.push(c[0] * .92 * l, c[1] * .92 * l, c[2] * .92 * l); }
   g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g; })();
 function goRock(A, o) { // o: { i, k: 'pil' | 'beam', x, y, r }
-  const n = A.nodes[o.i], m = new THREE.Mesh(goGeo(), goMat()), rt = goRt(n.h, T1); m.castShadow = m.receiveShadow = true;
+  const n = A.nodes[o.i], m = new THREE.Mesh(goGeo(goZone(Math.max(0, o.i - 4) * GO_DS)), goMat()), rt = goRt(n.h, T1); m.castShadow = m.receiveShadow = true;
   if (o.k == 'pil') { m.scale.set(o.r, 300, o.r); m.position.set(n.x + rt.x * o.x, 120, n.z + rt.z * o.x); m.rotation.set(0, rnd(6), rnd(-.05, .05)); }
   else { m.scale.set(o.r, n.w * 2 + 120, o.r); m.position.set(n.x, o.y, n.z); m.quaternion.setFromUnitVectors(UP, rt); }
   scene.add(m); o.m = m; A.rocks.push(o);
@@ -83,7 +89,7 @@ function startGorge() {
   const A = { nodes: [{ x: 0, z: 0, h: 0, w: 150 }], sd, R, Q: goSeed(sd + 77), seed: R(40), bend: 0, want: 0, turnAt: 500, k: 3, d: 0, rocks: [], lamps: [], nextRock: 48, got: 0, wall: 0, km: 0, sky: 0, last: du ? DUEL.v : PROG.gorge | 0, du, wind: 0 };
   MI = { m: { n: 'Hẻm Gió', ch: 0, par: 0, steps: [] }, i: null, race: { gorge: true }, gorge: A, k: 0, s: {}, t: 0, low: 1, ease: 1, rings: [], ally: null, det: 0, end: 0, win: false, why: '', on: true, rec: [], rt: 0 };
   const g = store.get('ghost-gorge'); if (isObj(g) && g.sd === sd && Array.isArray(g.p) && g.p.length > 40) { const m = new THREE.Mesh(heroGeo(HEROES[g.h] ? g.h : 0), RC.mat = RC.mat || ghostMat()); m.visible = false; m.renderOrder = 5; scene.add(m); MI.ghost = { m, p: g.p }; } // bóng ma lượt xa nhất của mình trong đúng hẻm này
-  clearRadio(); GO.on = isl.off = true; isl.cx = 1e9; updateIslands(PL.pos); $('app').classList.add('free'); setDay(...GO_SKY[0]); SND.mood(1);
+  clearRadio(); GO.on = isl.off = true; isl.cx = 1e9; updateIslands(PL.pos); $('app').classList.add('free'); setDay(...GO_ZONE[0].sky); SND.mood(1);
   for (let c = 0; c < 7; c++) goChunk(A, c); const n = A.nodes[4]; PL.pos.set(n.x, 85, n.z); goDir(n.h, T2); PL.q.setFromRotationMatrix(TM.lookAt(T1.set(0, 0, 0), T2, UP)); PL.f.copy(FWD).applyQuaternion(PL.q); PL.r.copy(RT).applyQuaternion(PL.q); PL.u.copy(UP).applyQuaternion(PL.q); PL.sw = 0; PL.spd = 150; PL.rib.forEach(r => r.clear()); camInit = false;
   if (A.last > 300) A.flagAt = A.last; say(du ? 'Lời thách' : 'Hẻm Gió', du ? 'Bay xa hơn ' + met(A.last) : A.last ? 'Kỷ lục ' + met(A.last) : 'Bay sát vách để nạp Tăng tốc', 3); SND.play('wave');
 }
@@ -118,14 +124,14 @@ function updateGorge(dt) {
   A.lamps = A.lamps.filter(o => { if (o.i < A.k - 3) return goDrop(o); if (Math.abs(o.i - A.k) < 4 && o.p.distanceTo(p) < 19) { goDrop(o); A.got++; PL.hp = Math.min(hero().hp, PL.hp + 2); PL.boost = Math.min(1, PL.boost + .07); SND.play('tick'); puff(o.p.x, o.p.y, o.p.z, PL.vel.x * .8, PL.vel.y * .8, PL.vel.z * .8, .3, 2, 6, RING, 5, 3, 1, .5); return false; } o.m.rotation.y += dt * 2; return true; });
   goFall(A, dt); goGust(A, dt);
   // Mốc đường: mỗi nghìn mét, trời đổi, vượt kỷ lục
-  const km = A.d / 1000 | 0; if (km > A.km) { A.km = km; ev('canyon'); SND.play('lantern'); G.chain = { t: 1.8, s: met(km * 1000), c: GOLD }; } const sk = A.d / 2500 | 0; if (sk > A.sky) { A.sky = sk; setDay(...GO_SKY[sk % GO_SKY.length]); G.white = .35; }
+  const km = A.d / 1000 | 0; if (km > A.km) { A.km = km; ev('canyon'); SND.play('lantern'); if (km * 1000 % GO_ZL) G.chain = { t: 1.8, s: met(km * 1000), c: GOLD }; } const sk = A.d / GO_ZL | 0; if (sk > A.sky) { A.sky = sk; const z = GO_ZONE[sk % GO_ZONE.length]; setDay(...z.sky); G.white = .35; say(z.n, met(sk * GO_ZL), 2.2); SND.play('wave'); }
   if (A.flagAt && !A.flag) { const i = Math.round(A.flagAt / GO_DS) + 4, q = A.nodes[i]; if (q) { const m = A.flag = new THREE.Mesh(GEO.ring, MAT.ring); m.position.set(q.x, 95, q.z); m.rotation.y = -q.h; m.scale.setScalar(1.5); scene.add(m); } }
   if (A.last && A.d > A.last && !A.rec) { A.rec = 1; if (A.flag) { scene.remove(A.flag); A.flag = null; } SND.play('win'); say(A.du ? 'Thắng lời thách' : 'Kỷ lục mới', 'Từ đây mỗi mét đều là mét mới', 2.5); }
 }
 /* Đá lở: từ 3.500 m, tảng đá rời miệng hẻm đúng lúc máy bay còn cách hơn một giây, có bụi báo trước. */
 function goFall(A, dt) {
   if (A.d > 3500 && (A.nextFall = A.nextFall || A.d + 300) < A.d) {
-    A.nextFall = A.d + A.Q(700, 1300); const i = A.k + Math.round(PL.spd * 2.1 / GO_DS), n = A.nodes[i]; if (n && !A.rocks.some(o => Math.abs(o.i - i) < 5)) { const sd = A.Q() < .5 ? -1 : 1, x = goEdge(A, i, sd, 225) - 4, to = A.Q(-10, 34), rt = goRt(n.h, v3()).multiplyScalar(sd), m = new THREE.Mesh(goGeo(), goMat()), r = A.Q(9, 13); m.scale.set(r, r * 1.7, r); m.castShadow = true; m.position.set(n.x + rt.x * x, 235, n.z + rt.z * x); scene.add(m); (A.falls = A.falls || []).push({ m, r, v: 0, i, s: A.Q(1, 3), h: rt.multiplyScalar(-(x - to) / 2.2) });
+    A.nextFall = A.d + A.Q(700, 1300); const i = A.k + Math.round(PL.spd * 2.1 / GO_DS), n = A.nodes[i]; if (n && !A.rocks.some(o => Math.abs(o.i - i) < 5)) { const sd = A.Q() < .5 ? -1 : 1, x = goEdge(A, i, sd, 225) - 4, to = A.Q(-10, 34), rt = goRt(n.h, v3()).multiplyScalar(sd), m = new THREE.Mesh(goGeo(goZone(A.d)), goMat()), r = A.Q(9, 13); m.scale.set(r, r * 1.7, r); m.castShadow = true; m.position.set(n.x + rt.x * x, 235, n.z + rt.z * x); scene.add(m); (A.falls = A.falls || []).push({ m, r, v: 0, i, s: A.Q(1, 3), h: rt.multiplyScalar(-(x - to) / 2.2) });
       for (let q = 0; q < 16; q++) puff(m.position.x + rnd(-14, 14), 225 + rnd(-8, 8), m.position.z + rnd(-14, 14), rnd(-8, 8), rnd(-24, 2), rnd(-8, 8), rnd(1, 2), 5, 26, SMOKE, .8, .62, .5, .7, 1, -10); snd3('boom', m.position, .5, 1600); if (!A.warn) { A.warn = 1; say('Đá lở', 'Nhìn bụi trên miệng hẻm mà tránh', 2); } }
   }
   if (A.falls) A.falls = A.falls.filter(o => { const p = o.m.position; o.v += 62 * dt; p.y -= o.v * dt; if (p.y > 0) p.addScaledVector(o.h, dt); o.m.rotation.x += o.s * dt; o.m.rotation.z += dt; if (Math.random() < dt * 24 * FX.scale) puff(p.x, p.y + o.r, p.z, 0, -o.v * .3, 0, .9, 4, 13, SMOKE, .8, .62, .5, .4, 1, 0); const dx = PL.pos.x - p.x, dz = PL.pos.z - p.z; if (!o.hit && Math.hypot(dx, dz) < o.r + 4 && Math.abs(PL.pos.y - p.y) < o.r * 1.5 + 4) { o.hit = 1; const l = Math.hypot(dx, dz) || 1; goCrash(A, dx / l, dz / l, 'Trúng đá lở'); } if (p.y > -20) { if (!o.wet && p.y < 4) { o.wet = 1; splash(p.x, p.z, 2.4); snd3('splash', p, 1, 1200); } return true; } return goDrop(o); });
@@ -135,7 +141,7 @@ function goGust(A, dt) {
   if (A.gust > 0) { A.gust -= dt; const n = A.nodes[A.k], k = Math.sin(clamp(A.gust / A.gT, 0, 1) * Math.PI) * A.gS, rt = goRt(n.h, T1); PL.pos.addScaledVector(rt, k * 26 * dt); if (Math.random() < dt * 60 * FX.scale) { const f = rnd(40, 220), u = -Math.sign(A.gS) * rnd(20, 60); puff(PL.pos.x + PL.f.x * f + rt.x * u, PL.pos.y + rnd(-30, 40), PL.pos.z + PL.f.z * f + rt.z * u, rt.x * A.gS * 130, 0, rt.z * A.gS * 130, .55, 1, 3, SMOKE, 1.2, 1.15, 1.1, .5, .3, 0); } }
   else if (A.d > (A.nextGust = A.nextGust || 2600)) { A.nextGust = A.d + A.Q(1500, 2600); A.gT = A.gust = A.Q(1.8, 2.6); A.gS = A.Q() < .5 ? -1 : 1; SND.play('wave'); pop(PL.pos.clone(), A.gS > 0 ? 'Gió giật sang phải' : 'Gió giật sang trái'); }
 }
-const gorgeGoal = () => { const A = MI.gorge; return A.rec ? (A.du ? 'Thắng lời thách' : 'Kỷ lục mới') : A.last ? (A.du ? 'Lời thách ' : 'Kỷ lục ') + met(A.last) : 'Hẻm Gió'; };
+const gorgeGoal = () => { const A = MI.gorge; return A.rec ? (A.du ? 'Thắng lời thách' : 'Kỷ lục mới') : A.last ? (A.du ? 'Lời thách ' : 'Kỷ lục ') + met(A.last) : GO_ZONE[goZone(A.d)].n; };
 function finishGorge() {
   const A = MI.gorge, d = Math.floor(A.d), old = PROG.gorge | 0, best = d > old, m = gorgeMedal(d), om = gorgeMedal(old); if (best) PROG.gorge = d; const g = store.get('ghost-gorge'); if (!isObj(g) || g.sd !== A.sd || !(g.d >= d)) store.set('ghost-gorge', { sd: A.sd, d, h: opt.hero, p: MI.rec }); let coin = 5 + d / 80 + A.got | 0; for (let k = om + 1; k <= m; k++) coin += [0, 60, 100, 180][k]; pay(coin);
   $('oT').textContent = m > om ? 'Huy chương ' + MEDAL[m] : best && old ? 'Kỷ lục mới' : PL.pos.y < 14 && !A.why ? 'Chạm mặt nước' : A.why || 'Hết hẻm'; $('oS').hidden = false; $('oS').textContent = met(d);
