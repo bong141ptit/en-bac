@@ -38,7 +38,7 @@ function startRace(id) {
   if (r.gate) raceGates(L); setDay(r.day, r.th); SND.mood(1); say(r.n, b ? 'Kỷ lục của bạn ' + secs(b.t) : 'Huy chương vàng: ' + secs(r.gold), 3); SND.play('wave'); $('app').classList.add('free');
   const g = store.get(ghostKey(r)); if (b && g && Array.isArray(g.p) && g.p.length > 40) { const m = new THREE.Mesh(heroGeo(g.h < HEROES.length ? g.h : 0), RC.mat = RC.mat || new THREE.MeshBasicMaterial({ color: new THREE.Color(.35, .9, 1.5), transparent: true, opacity: .32, depthWrite: false, blending: THREE.AdditiveBlending })); m.visible = false; m.renderOrder = 5; scene.add(m); MI.ghost = { m, p: g.p }; }
 }
-function clearRace() { if (MI && MI.gates) for (const m of MI.gates) scene.remove(m); if (MI && MI.ghost) scene.remove(MI.ghost.m); $('app').classList.toggle('free', !!G.free); }
+function clearRace() { dropGates(); if (MI && MI.ghost) scene.remove(MI.ghost.m); $('app').classList.toggle('free', !!G.free); }
 function moveGhost() { // bản ghi: x, y, z, độ nghiêng; 8 lần mỗi giây
   const g = MI.ghost; if (!g) return; const n = g.p.length / 4 | 0, f = MI.t * 8, i = Math.min(n - 2, f | 0), k = Math.min(1, f - i); g.m.visible = MI.on && f < n - 1; if (!g.m.visible) return;
   const at = (j, o) => o.set(g.p[j * 4], g.p[j * 4 + 1], g.p[j * 4 + 2]); at(i, T1); at(i + 1, T2); T3.copy(T2).sub(T1); g.m.position.copy(T1).lerp(T2, k); if (T3.lengthSq() > 1) { TM.lookAt(T1.set(0, 0, 0), T3, UP); g.m.quaternion.slerp(TQ.setFromRotationMatrix(TM).multiply(TQ2.setFromAxisAngle(FWD, g.p[i * 4 + 3] || 0)), .35); }

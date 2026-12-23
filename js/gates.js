@@ -20,6 +20,7 @@ function gateBump(m, l, o) { // l: vị trí trong hệ của cổng. Đụng đ
   const h = l.y - 34, r = h > 0 ? Math.hypot(l.x, h) : Math.abs(l.x); if (Math.abs(l.z) > 26 || r < GT_IN + 4 || r > 114 || l.y > 160 || o.hit > 0) return;
   o.hit = 1; if (PL.inv <= 0) { hurt(22); PL.inv = 1; PL.spd *= .7; } else G.shake = .4; explode(PL.pos, v3(), .35, { clean: true }); const k = (r < GT_MID ? GT_IN - 6 : 122) / r; l.x *= k; if (h > 0) l.y = 34 + h * k; PL.pos.copy(m.localToWorld(l));
 }
+function dropGates() { if (MI && MI.gates) { for (const m of MI.gates) scene.remove(m); MI.gates = null; } }
 // Cổng của đường đua: đặt sẵn quanh các vòng lẻ, chỉ vẽ mấy cổng sắp tới
 function raceGates(L) { MI.gates = L.filter((_, i) => i % 2).map(o => { const m = new THREE.Mesh(sightGeo('gate'), gateMat()); m.position.copy(o.p).setY(0); m.rotation.y = Math.atan2(o.d.x, o.d.z); m.scale.setScalar(GT_S); scene.add(m); m.updateMatrixWorld(true); return m; }); MI.gb = { hit: 0 }; }
 function updateRaceGates(dt) { MI.gb.hit -= dt; for (const m of MI.gates) { const d = m.position.distanceTo(PL.pos); m.visible = d < 3200; if (d < 400) gateBump(m, m.worldToLocal(T1.copy(PL.pos)), MI.gb); } }

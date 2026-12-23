@@ -91,7 +91,7 @@ function coach(dt) {
 const CHAP = ['Vịnh Đèn Trời', 'Biển Lửa', 'Giành lại bình minh', 'Tàn quân Quạ', 'Rồng dưới biển'];
 const byTouch = (a, b) => isTouch ? a : b;
 /* Bước của nhiệm vụ:
-   rings: số vòng phải bay qua (low: phải bay thấp) | foe: hạ hết | limit: giới hạn giây
+   rings: số vòng phải bay qua (low: phải bay thấp, arch: vòng nằm trong cổng đá) | foe: hạ hết | limit: giới hạn giây
    twin: hai trùm bay cặp | ally: có đồng minh cần giữ | dur + wave: trụ đủ giây, địch tới theo từng tốp | king, fort: trùm
    drag: Rồng Thép { gem: số ngọc, hp: hệ số máu, flee: vỡ hết ngọc thì bỏ chạy } */
 const MIS = [
@@ -137,7 +137,7 @@ const MIS = [
     { ally: 'chua', tough: 900, foe: { ace: 2, drone: 5 }, g: 'Phá vòng gác', fail: 'Quạ Chúa bị bắn hạ', say: [['chua', 'Ta giữ sườn trái. Ngươi lo phía trước.'], ['trang', 'Thầy tới kìa. Mang theo cả con én.']] },
     { twin: .52, g: 'Hạ song sinh', fail: 'Quạ Chúa bị bắn hạ', say: [['trang', 'Một đứa bắn, một đứa vòng sau lưng. Thầy dạy vậy mà.'], ['chua', 'Đánh dồn một đứa trước. Chúng không quen bay một mình.']] }] },
   { n: 'Vệt sóng lạ', ch: 4, day: .8, par: 85, b: 'Một cái bóng rất dài lướt dưới mặt biển, ngay sát làng chài.', out: ['trang', 'Khoan bắn! Tín hiệu bọn ta phát đêm đó... nó đánh thức một thứ dưới đáy vịnh. Bọn ta không biết là nó còn sống.'], steps: [
-    { rings: 7, low: true, g: 'Lần theo vệt sóng', say: [['lam', 'Có gì đó dài lắm đang bơi dưới kia. Bám sát mặt nước giúp tôi.'], ['seu', 'Vịnh này ngày xưa có một cỗ máy bị chôn. Ta cứ tưởng là chuyện kể.']] },
+    { rings: 7, low: true, arch: true, g: 'Lần theo vệt sóng', say: [['lam', 'Có gì đó dài lắm đang bơi dưới kia. Bám sát mặt nước giúp tôi.'], ['seu', 'Vịnh này ngày xưa có một cỗ máy bị chôn. Ta cứ tưởng là chuyện kể.']] },
     { foe: { night: 3, guard: 1, drone: 4 }, g: 'Hạ Quạ hoang', say: [['lam', 'Quạ, nhưng không có ai trong buồng lái! Có thứ gì đang điều khiển chúng!']] }] },
   { n: 'Đàn Quạ hoang', ch: 4, day: .95, par: 140, b: 'Những chiếc Quạ rơi năm xưa tự cất cánh, bay về làng chài.', out: ['chua', 'Máy bay của ta mà không nghe lời ta. Kẻ nào đang cầm lái, ta muốn gặp mặt.'], steps: [
     { foe: { guard: 3, drone: 5 }, g: 'Phá tường khiên', say: [['chua', 'Quạ Khiên do ta thiết kế. Lưng chúng mỏng như giấy, cứ vòng ra sau.']] },
@@ -186,12 +186,13 @@ function nextStep() {
 }
 const crowd = l => MODS[G.mod] && MODS[G.mod].x ? { ...l, ...MODS[G.mod].x } : l;
 function layRings(n) {
-  const low = MI.s.low, d = PL.f.clone().setY(0).normalize(), p = PL.pos.clone(); dropRings(); let y = p.y;
+  const low = MI.s.low, arch = MI.s.arch, d = PL.f.clone().setY(0).normalize(), p = PL.pos.clone(); dropRings(); let y = p.y;
   for (let i = 0; i < n; i++) {
     let best = null; // thử vài hướng, chọn hướng không vướng đảo
-    for (let q = 0; q < 14; q++) { const a = d.clone().applyAxisAngle(UP, rnd(-.42, .42) * (1 + q * .22)), b = p.clone().addScaledVector(a, i ? 620 : 800); b.y = low ? rnd(70, 125) : clamp(y + rnd(-110, 110), 420, 1500); let ok = true; for (let t = .2; t <= 1.35; t += .19) { T1.copy(p).addScaledVector(a, 620 * t).setY(b.y); if (islandHit(T1, 95)) { ok = false; break; } } if (!best || ok) best = [a, b]; if (ok) break; }
-    d.copy(best[0]); p.copy(best[1]); y = p.y; const m = new THREE.Mesh(GEO.ring, MAT.ring.clone()); m.position.copy(p); m.quaternion.setFromUnitVectors(v3(0, 0, 1), d); scene.add(m); MI.rings.push({ p: p.clone(), m });
+    for (let q = 0; q < 14; q++) { const a = d.clone().applyAxisAngle(UP, rnd(-.42, .42) * (1 + q * .22)), b = p.clone().addScaledVector(a, i ? 620 : 800); b.y = arch ? rnd(66, 100) : low ? rnd(70, 125) : clamp(y + rnd(-110, 110), 420, 1500); let ok = true; for (let t = .2; t <= 1.35; t += .19) { T1.copy(p).addScaledVector(a, 620 * t).setY(b.y); if (islandHit(T1, arch ? 215 : 95)) { ok = false; break; } } if (!best || ok) best = [a, b]; if (ok) break; }
+    d.copy(best[0]); p.copy(best[1]); y = p.y; const m = new THREE.Mesh(GEO.ring, MAT.ring.clone()); m.position.copy(p); m.quaternion.setFromUnitVectors(v3(0, 0, 1), d); scene.add(m); MI.rings.push({ p: p.clone(), d: d.clone(), m });
   }
+  if (arch) { dropGates(); raceGates(MI.rings); }
 }
 function dropRings() { for (const r of MI.rings) { scene.remove(r.m); r.m.material.dispose(); } MI.rings = []; }
 const ALLY = { seu: { n: 'Bác Sếu', g: 'seu', s: 1.35, hp: 330 }, chua: { n: 'Quạ Chúa', g: 'king', s: 1.9, hp: 380 } };
@@ -217,6 +218,7 @@ function updateMission(dt) {
   if (MI.end) { if (MI.win) for (const m of missiles) if (m.foe) m.tgt = null; if ((MI.end -= dt) <= 0) finishMission(); return; }
   const s = MI.s; MI.c += dt;
   if (s.limit && MI.c > s.limit) return endMission(false, s.fail);
+  if (MI.gates) updateRaceGates(dt);
   if (s.rings) {
     MI.rings.forEach((r, i) => { const u = r.m.material.color; i ? u.setRGB(.9, .7, .45) : u.setRGB(4, 2.4, .8); r.m.material.opacity = i ? .5 : 1; r.m.scale.setScalar(i ? 1 : 1 + .05 * Math.sin(G.t * 6)); });
     const r = MI.rings[0], d = r.p.distanceTo(PL.pos);
