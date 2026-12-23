@@ -29,7 +29,7 @@ function modText(it, lv = 1) { return Object.entries(it.m).map(([k, v]) => { con
 // Chỉ số thật sau khi lắp đồ
 function effective(hi) {
   const h = HEROES[hi], a = { spd: 0, bst: 0, gun: 0, rate: 0, mis: 0, lock: 0, dmg: 0, hp: 0, reg: 0, red: 0, turn: 0, fl: 0, chg: 0 }; for (const id of Object.values(fitted(hi))) { const it = itemOf(id), lv = BAG.own[id]; if (it && lv) for (const k in it.m) a[k] += modVal(k, it.m[k], lv); }
-  return withMas({ ...h, spd: h.spd * (1 + a.spd), turn: h.turn * (1 + a.turn), hp: Math.round(h.hp * (1 + a.hp)), dmg: h.dmg * (1 + a.dmg), mis: h.mis + a.mis, gun: { cd: h.gun.cd / (1 + a.rate), dmg: h.gun.dmg * (1 + a.gun), n: h.gun.n }, fl: 3 + a.fl, bst: 1 + a.bst, lockT: .75 * (1 - Math.min(.8, a.lock)), reg: a.reg, red: a.red, chg: 1 + a.chg,
+  return withMas({ ...h, fx: fxOf(hi), spd: h.spd * (1 + a.spd), turn: h.turn * (1 + a.turn), hp: Math.round(h.hp * (1 + a.hp)), dmg: h.dmg * (1 + a.dmg), mis: h.mis + a.mis, gun: { cd: h.gun.cd / (1 + a.rate), dmg: h.gun.dmg * (1 + a.gun), n: h.gun.n }, fl: 3 + a.fl, bst: 1 + a.bst, lockT: .75 * (1 - Math.min(.8, a.lock)), reg: a.reg, red: a.red, chg: 1 + a.chg,
     st: [h.stat[0] * (1 + a.spd), h.stat[1] * (1 + a.turn), h.stat[2] * (1 + a.hp) / (1 - a.red), h.stat[3] * (1 + (a.gun + a.rate + a.dmg) / 2 + a.mis * .05)] }, hi);
 }
 let HE = null; const hero = () => HE || (HE = withPerks(effective(opt.hero)));
