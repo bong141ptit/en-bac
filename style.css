@@ -213,5 +213,5 @@ ol.hiscore{list-style:none;margin:0;padding:0;display:grid;gap:4px}.hiscore li{d
 #over .main{flex-grow:1.7;max-width:290px}
 @container (max-height:250px) and (min-width:640px){#over #oD{padding-inline:140px;box-sizing:border-box;line-height:1.25}}
 @container (max-height:460px) and (orientation:landscape){#hangar.bagon #strip{display:none}#hangar.bagon #fly{position:fixed;left:27cqw;bottom:12px;transform:translateX(-50%);width:auto;min-width:min(200px,36cqw);min-height:46px}#hangar.bagon #items{flex:1}}
-#tSky{display:none!important}.free #touch #tSky{display:grid!important;--s:72px;--x:22px;--y:24px}#tSky svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:26px;height:26px}
+#tSky{display:none!important}.sky #touch #tSky{display:grid!important;--s:72px;--x:22px;--y:24px}#tSky svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:26px;height:26px}
 @container (max-height:250px) and (min-width:640px){#cInfo p{font-size:13.5px;line-height:1.12}#cInfo h3{margin:0;line-height:1.1}#cInfo{gap:2px}}
