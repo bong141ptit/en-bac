@@ -69,6 +69,7 @@ const FEATS = [
   { id: 'z1', t: 'Cánh chạm sóng', d: 'Lướt sát mặt biển tổng cộng 5 phút', k: 'skim', n: 300, c: 400 }, { id: 'z2', t: 'Tim thép', d: 'Bay liều 60 lần: lướt sóng, lách vách đá, sượt qua địch', k: 'risk', n: 60, c: 500 },
   { id: 'z3', t: 'Xỏ kim giữa vịnh', d: 'Bay xuyên cổng đá 15 lần trong trận', k: 'gate', n: 15, c: 500 },
   { id: 'z4', t: 'Lật kèo', d: 'Quay đầu 20 lần khi có địch bám sau', k: 'flip', n: 20, c: 250 },
+  { id: 'z6', t: 'Nghệ nhân dệt trời', d: 'Bắt 40 kẻ địch bằng vòng vệt cánh', k: 'weave', n: 40, c: 600 },
   { id: 'z5', t: 'Bịt mắt ra đa', d: 'Phá 12 trạm ra đa', k: 'nest', n: 12, c: 400 },
   { id: 'y1', t: 'Bậc thầy', d: 'Đưa một chiến cơ lên bậc 5', v: () => Math.max(...HEROES.map((_, i) => masRank(i))), n: 5, c: 600 },
   { id: 'y2', t: 'Lái gì cũng được', d: 'Đưa ba chiến cơ lên bậc 3', v: () => HEROES.filter((_, i) => masRank(i) > 2).length, n: 3, c: 800 },

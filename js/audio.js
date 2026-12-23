@@ -57,6 +57,8 @@ const SND = (() => {
     skim: [.2, o => hiss({ ...o, d: .5, g: .42, f: 900, to: 2600, type: 'bandpass', q: .8, a: .16 })],
     splash: [.2, o => hiss({ ...o, d: 1.200, g: .7, f: 1500, to: 300, a: .03, wet: .3 })],
     drop: [.05, () => [0, 7, 12].forEach((n, i) => tone({ f: 880 * 2 ** (n / 12), d: .16, g: .13, type: 'triangle', t: N() + i * .05, wet: .3 }))],
+    rewind: [0, () => { tone({ f: 90, to: 900, d: 2.2, g: .16, type: 'sawtooth', lp: 1500, a: .5, wet: .8 }); hiss({ d: 2.2, g: .22, f: 300, to: 5200, type: 'bandpass', a: 1.2, wet: .6 }); for (let i = 0; i < 12; i++) tone({ f: 1250 - i * 40, d: .04, g: .07, t: N() + 2 * (i / 12) ** 1.6 }); }],
+    drum: [.3, () => { for (const [i, t] of [0, .16, .5].entries()) { const g = [.9, .5, .75][i]; tone({ f: 96, to: 52, d: 1.5, g, type: 'sine', t: N() + t, wet: .7 }); tone({ f: 238, to: 180, d: .5, g: g * .22, type: 'triangle', t: N() + t, wet: .8 }); hiss({ d: .05, g: g * .3, f: 1500, to: 300, t: N() + t }); } [0, 7, 12, 16].forEach((n, i) => tone({ f: 294 * 2 ** (n / 12), d: 2.2, g: .07, type: 'sine', t: N() + .5 + i * .05, wet: .9 })); }],
     lantern: [0, () => [0, 4, 7, 11, 14].forEach((n, i) => tone({ f: 587 * 2 ** (n / 12), d: .9, g: .12, type: 'sine', t: N() + i * .07, wet: .8 }))],
     charge: [.3, () => { tone({ f: 180, to: 760, d: 1.1, g: .16, type: 'sawtooth', lp: 1500, a: .3 }); for (let i = 0; i < 3; i++) tone({ f: 988, d: .09, g: .13, type: 'square', lp: 2600, t: N() + i * .16 }); }],
     ray: [.2, () => { tone({ f: 900, to: 70, d: .7, g: .4, type: 'sawtooth', lp: 3000, wet: .5 }); hiss({ d: .6, g: .4, f: 5000, to: 300 }); }],
