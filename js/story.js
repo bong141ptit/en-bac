@@ -17,7 +17,7 @@ const PROG = (() => {
 })();
 const saveProg = () => store.set('prog', PROG);
 const starSum = () => Object.values(PROG.stars).reduce((a, b) => a + b, 0);
-const HERO_MI = { 6: 23 }; // chiến cơ mở bằng nhiệm vụ thay vì bằng sao
+const HERO_MI = { 6: 23, 7: 26 }; // chiến cơ mở bằng nhiệm vụ thay vì bằng sao
 const heroOk = i => HERO_MI[i] !== undefined ? !!PROG.stars[HERO_MI[i]] : PROG.all || starSum() >= HERO_AT[i];
 const nextMission = () => { const i = MIS.findIndex((_, i) => !PROG.stars[i]); return i < 0 ? MIS.length - 1 : i; };
 const missionOk = i => i == 0 || !!PROG.stars[i - 1] || !!PROG.stars[i];

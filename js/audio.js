@@ -68,6 +68,7 @@ const SND = (() => {
     thunder: [.5, o => { hiss({ ...o, d: .25, g: .5, f: 1800, to: 300 }); hiss({ ...o, d: 3.4, g: .9, f: 420, to: 45, a: .12, wet: .9 }); tone({ ...o, f: 70, to: 24, d: 2.2, g: .6, type: 'sine', a: .1 }); }],
     pull: [.25, () => { for (let i = 0; i < 2; i++) tone({ f: 420, to: 1150, d: .2, g: .14, type: 'triangle', lp: 3200, a: .02, t: N() + i * .24 }); }],
     // Giọng bộ đàm: chuỗi âm ngắn theo nhịp câu nói, mỗi nhân vật một cao độ, có tiếng rè mở và đóng máy
+    zap: [.1, () => { for (let i = 0; i < 7; i++) setTimeout(() => hiss({ d: .09 + Math.random() * .1, g: .5 - i * .05, f: 1800 + Math.random() * 3600, type: 'bandpass', q: 1.2 }), i * 55 + Math.random() * 30); hiss({ d: 1.3, g: .55, f: 240, type: 'lowpass', q: .8 }); }],
     voice: [.4, o => { hiss({ d: .07, g: .1, f: 3200, type: 'bandpass', q: 2 }); let t = N() + .09; const n = Math.min(16, Math.round((o.n || 30) / 4.5)); for (let i = 0; i < n; i++) { const last = i > n - 3, f = o.f * (1 + .22 * Math.sin(i * 1.7 + (o.n || 0)) + (Math.random() - .5) * .16) * (last ? .88 : 1), d = .055 + Math.random() * .045; tone({ t, f, to: f * (Math.random() < .5 ? 1.12 : .9), d, g: .17, type: 'sawtooth', lp: 1500 + o.f * 4 }); tone({ t, f: f * 4, to: f * 4.3, d: d * 1.1, g: .13, type: 'triangle' }); hiss({ t, d, g: .06, f: 1700, type: 'bandpass', q: 2.5 }); t += d + .012 + (Math.random() < .16 ? .09 : 0); } hiss({ t: t + .03, d: .05, g: .08, f: 2600, type: 'bandpass', q: 2 }); }],
     click: [0, () => tone({ f: 740, to: 1100, d: .07, g: .1, type: 'triangle' })]
   };
