@@ -1,0 +1,43 @@
+'use strict';
+/* Xem lại cú hạ: ghi 20 khung mỗi giây vị trí của mình, địch và tên lửa trong ba giây rưỡi gần nhất; cú hạ đáng xem nhất của lượt được giữ lại.
+   Trang kết quả có nút phát lại: máy quay bay cùng con mồi, nhìn ngược về phía mình đang lao tới, chậm hẳn lúc nổ. Không động gì tới trạng thái của lượt chơi. */
+const RP = { h: [], a: 0, id: 0, geo: new Map(), best: null, wait: null, on: false };
+function replayReset() { RP.h.length = 0; RP.best = RP.wait = null; RP.geo.clear(); if (RP.on) replayEnd(false); }
+const rpUse = () => G.mode == 'play' && !G.free && !(MI && (MI.race || MI.gorge || MI.land));
+function replayRec(dt) {
+  if (!rpUse()) return; RP.a += dt; if (RP.a < .05) return; RP.a = 0; const q = PL.mesh.quaternion, f = { t: G.t, p: [PL.pos.x, PL.pos.y, PL.pos.z, q.x, q.y, q.z, q.w], up: !G.over, g: PL.gunT > -.06, e: [], m: [] };
+  for (const e of ents) if (isJet(e) && !e.rail && f.e.length < 9 && e.pos.distanceTo(PL.pos) < 2200) { const o = e.m.quaternion, i = e.rid = e.rid || ++RP.id; if (!RP.geo.has(i)) RP.geo.set(i, { g: e.m.children[0].geometry, s: e.m.scale.x }); f.e.push([i, e.pos.x, e.pos.y, e.pos.z, o.x, o.y, o.z, o.w]); }
+  for (const m of missiles) if (!m.foe && !(m.drop > 0) && f.m.length < 6) f.m.push([m.p.x, m.p.y, m.p.z, m.d.x, m.d.y, m.d.z]);
+  RP.h.push(f); if (RP.h.length > 74) RP.h.shift(); if (RP.wait && G.t - RP.wait.t > 1.1) replayKeep();
+}
+function replayKeep() { const w = RP.wait; RP.wait = null; if (!w) return; const L = RP.h.filter(f => f.t > w.t - 2.5 && f.t < w.t + 1.3); if (L.length < 24 || L.at(-1).t < w.t + .3) return; w.L = L; w.geo = new Map(L.flatMap(f => f.e.map(e => [e[0], RP.geo.get(e[0])]))); RP.best = w; }
+function replayKill(e) { // chấm điểm cú hạ: chuỗi dài, áp sát, trùm thì đáng xem hơn
+  if (!rpUse() || WR.by || e.par || !isJet(e) || e.rail || !e.rid) return; const d = e.pos.distanceTo(PL.pos); if (d > 1300) return; const v = (e.kind == 'king' ? 12 : e.kind == 'ace' ? 1.5 : 0) + Math.min(5, G.combo) * .5 + (d < 420 ? 1.5 : d < 700 ? .6 : 0) + (inFront(e, .9) ? 1 : -1.5) + (e.cap2 ? 4 : 0) + Math.random() * .5;
+  if (v > Math.max(RP.best ? RP.best.v : -1, RP.wait ? RP.wait.v : -1)) RP.wait = { v, t: G.t, id: e.rid, n: e.name, p: e.pos.clone(), vel: e.vel.clone(), s: Math.max(1.1, e.r / 12 * 1.4) };
+}
+function replayBtn() { if (RP.wait) replayKeep(); $('rep').hidden = !RP.best; }
+function replayStart() {
+  const b = RP.best; if (!b || RP.on) return; SND.play('click'); RP.on = true; const hide = [...ents.map(e => e.m), ...missiles.map(m => m.m), ...WR.f.map(f => f.m), ...drops.map(d => d.m), MT.e && MT.e.m].filter(o => o && o.visible); for (const o of hide) o.visible = false;
+  RP.s = { t: b.L[0].t, hide, vis: PL.mesh.visible, p: PL.pos.clone(), q: PL.mesh.quaternion.clone(), o: new Map(), ms: [], sh: [], g: 0, boom: false, end: 0, side: Math.random() < .5 ? -1 : 1, cp: v3(), at: v3(), set: false }; for (const [i, x] of b.geo) { const m = jetMesh(x.g, false); m.scale.setScalar(x.s); m.visible = false; scene.add(m); RP.s.o.set(i, m); }
+  for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(GEO.missile, MAT.dull); m.visible = false; m.scale.setScalar(1.2); scene.add(m); RP.s.ms.push(m); } FX.n = 0; FX.sparks = []; FX.debris = []; PL.rib.forEach(r => r.clear()); PL.mesh.visible = true; $('over').hidden = true; $('app').classList.add('photo');
+}
+function replayEnd(back = true) {
+  if (!RP.on) return; RP.on = false; const s = RP.s; for (const m of [...s.o.values(), ...s.ms]) scene.remove(m); for (const o of s.hide) o.visible = true; PL.mesh.visible = s.vis; PL.mesh.position.copy(s.p); PL.pos.copy(s.p); PL.mesh.quaternion.copy(s.q); PL.rib.forEach(r => r.clear()); FX.n = 0; FX.sparks = []; FX.debris = []; camInit = false; RP.s = null; $('app').classList.remove('photo'); hx.clearRect(0, 0, W, H); if (back) $('over').hidden = false;
+}
+function replayTick(real) {
+  const b = RP.best, s = RP.s, L = b.L, dk = s.t - b.t, k = dk < -.45 ? 1 : dk < .5 ? .28 : .7, dt = real * k; s.t += dt; G.t += dt; U.uT.value = G.t; viewShift(false); if (s.t >= L.at(-1).t) { s.t = L.at(-1).t - 1e-4; if ((s.end += real) > .5) return replayEnd(); }
+  let i = 0; while (i < L.length - 2 && L[i + 1].t <= s.t) i++; const A = L[i], B = L[i + 1], u = clamp((s.t - A.t) / Math.max(1e-3, B.t - A.t), 0, 1), put = (m, a, c, j) => { m.position.set(lerp(a[j], c[j], u), lerp(a[j + 1], c[j + 1], u), lerp(a[j + 2], c[j + 2], u)); m.quaternion.set(a[j + 3], a[j + 4], a[j + 5], a[j + 6]).slerp(TQ.set(c[j + 3], c[j + 4], c[j + 5], c[j + 6]), u); };
+  put(PL.mesh, A.p, B.p, 0); PL.pos.copy(PL.mesh.position); const f = T1.set(0, 0, -1).applyQuaternion(PL.mesh.quaternion).clone(); let tg = null;
+  for (const [id, m] of s.o) { const a = A.e.find(e => e[0] == id), c = B.e.find(e => e[0] == id); m.visible = !!(a && c); if (m.visible) { put(m, a, c, 1); m.flames.forEach(o => o.scale.z = 5 + rnd(1.5)); if (id == b.id) tg = m; } }
+  s.ms.forEach((m, j) => { const a = A.m[j], c = B.m[j]; m.visible = !!(a && c) && Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]) < 60; if (!m.visible) return; m.position.set(lerp(a[0], c[0], u), lerp(a[1], c[1], u), lerp(a[2], c[2], u)); TM.lookAt(T1.set(0, 0, 0), T2.set(a[3], a[4], a[5]), UP); m.quaternion.setFromRotationMatrix(TM); for (let n = 0; n < 2; n++) puff(m.position.x - a[3] * (3 + n * 3), m.position.y - a[4] * (3 + n * 3), m.position.z - a[5] * (3 + n * 3), 0, 0, 0, 1.6, 2, 5, SMOKE, .92, .88, .88, .6, .5, .6); puff(m.position.x, m.position.y, m.position.z, 0, 0, 0, .05, 4.5, 5, GLOW, 9, 3.8, 1, 1, 0); });
+  // Đạn: bắn từ mũi mình tới con mồi trong những khung có nổ súng
+  const at = tg && dk < .1 ? tg.position : b.p; if (A.g && dk < 0 && (s.g -= dt) < 0) { s.g = .08; const o = PL.pos.clone().addScaledVector(f, 9), d = at.distanceTo(o), w = at.clone().addScaledVector(b.vel, d / 1450).sub(o).normalize(); w.x += rnd(-.006, .006); w.y += rnd(-.006, .006); s.sh.push({ p: o, v: w.multiplyScalar(1450), l: d / 1450 }); puff(o.x, o.y, o.z, f.x * 200, f.y * 200, f.z * 200, .05, 2.4, 3.2, GLOW, 8, 4.5, 1.5, 1, 0); SND.play('gun', { v: .5 }); }
+  s.sh = s.sh.filter(q => { q.l -= dt; q.p.addScaledVector(q.v, dt); streak(T2.copy(q.p).addScaledVector(q.v, -.018), q.p, .22, 8, 4.8, 1.3); if (q.l < 0) { spark(q.p, b.vel, 4, 45, .35); return false; } return true; });
+  if (!s.boom && dk >= 0) { s.boom = true; explode(at.clone(), b.vel, b.s * .8); SND.play('boom', { v: 1 }); G.shake = calm ? 0 : .7; buzz(40); } if (s.boom && tg && Math.random() < real * 40) puff(tg.position.x, tg.position.y, tg.position.z, 0, 0, 0, rnd(.8, 1.4), 4, 9, FIRE, .14, .11, .13, 1, 1, 4);
+  // Máy quay đi trước con mồi, chếch một bên, nhìn ngược về phía mình
+  const to = T2.copy(at).sub(PL.pos).normalize().clone(), sd = T3.crossVectors(to, UP).normalize().clone(); if (dk < 0 || !s.set) { const c = T1.copy(at).addScaledVector(to, 92 - clamp(dk + 2.5, 0, 2.5) * 8).addScaledVector(sd, s.side * (34 - clamp(dk + 2.5, 0, 2.5) * 6)).addScaledVector(UP, 15); if (!s.set) { s.cp.copy(c); s.set = true; } else s.cp.lerp(c, 1 - Math.exp(-14 * dt)); if (s.cp.distanceTo(c) > 60) s.cp.copy(c); } else s.cp.addScaledVector(to, 60 * dt).addScaledVector(UP, 7 * dt);
+  s.cp.y = Math.max(5, s.cp.y); cam.position.copy(s.cp); G.shake = Math.max(0, G.shake - real * 1.5); const sh = G.shake * G.shake; T1.copy(at).lerp(PL.pos, at.distanceTo(PL.pos) > 60 ? Math.min(.5, 34 / at.distanceTo(PL.pos)) : .3); T1.x += (Math.random() - .5) * sh * 5; T1.y += (Math.random() - .5) * sh * 5; cam.up.copy(UP); cam.lookAt(T1); cam.fov = dk < 0 ? 36 - clamp(dk + 2.5, 0, 2.5) * 3 : Math.min(50, 28.5 + dk * 34); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); sea.position.set(cam.position.x, 0, cam.position.z);
+  updateIslands(PL.pos); cullIslands(cam); updateFx(dt, cam); updateClouds(cam, PL.pos); flushStreaks(); sunL.position.copy(PL.pos).addScaledVector(U.uSun.value, 40); sunL.target.position.copy(PL.pos); const c = post.comp; c.boost.value = 0; c.hurt.value = 0; c.hz.value = 0; c.white.value = 0;
+  const z = $('hud').k; hx.setTransform(z, 0, 0, z, 0, 0); hx.clearRect(0, 0, W, H); const h = Math.round(H * .1); hx.fillStyle = '#1a0e22'; hx.fillRect(0, 0, W, h); hx.fillRect(0, H - h, W, h); const y = Math.max(12, Math.min(20, h * .6)); txt('Hạ ' + b.n, 18, h / 2 + y * .36, y, GOLD); txt('Chạm để đóng', W - 18, H - h / 2 + y * .3, y * .8, HC, 'right');
+}
+function bindReplay() { $('rep').onclick = replayStart; addEventListener('pointerdown', e => { if (RP.on && RP.s.t > RP.best.L[0].t + .25) { e.preventDefault(); e.stopPropagation(); replayEnd(); } }, true); addEventListener('keydown', () => { if (RP.on && RP.s.t > RP.best.L[0].t + .25) replayEnd(); }); }
