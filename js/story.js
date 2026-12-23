@@ -322,7 +322,8 @@ const TASKS = [
   { k: 'kill', n: 20, t: 'Hạ 20 mục tiêu', c: 120 }, { k: 'mis', n: 2, t: 'Hoàn thành 2 nhiệm vụ chiến dịch', c: 120 }, { k: 'wave', n: 5, t: 'Vượt 5 đợt vô tận', c: 140 },
   { k: 'lamp', n: 5, t: 'Tìm 5 đèn trời', c: 100 }, { k: 'spec', n: 5, t: 'Tung tuyệt chiêu 5 lần', c: 100 }, { k: 'ace', n: 4, t: 'Hạ 4 Quạ Đỏ', c: 140 }, { k: 'perk', n: 4, t: 'Chọn 4 thẻ sức mạnh', c: 100 },
   { k: 'risk', n: 6, t: 'Bay liều 6 lần', c: 120 }, { k: 'skim', n: 40, t: 'Lướt sát sóng 40 giây', c: 120 },
-  { k: 'hold', n: 4, t: 'Giữ làng chài 4 đợt', c: 140, ok: () => vilOk() }, { k: 'crane', n: 1, t: 'Bay cùng đàn sếu khi ngắm cảnh', c: 100 }
+  { k: 'hold', n: 4, t: 'Giữ làng chài 4 đợt', c: 140, ok: () => vilOk() }, { k: 'crane', n: 1, t: 'Bay cùng đàn sếu khi ngắm cảnh', c: 100 },
+  { k: 'canyon', n: 5, t: 'Bay 5 km trong Hẻm Gió', c: 130, ok: () => gorgeOk() }
 ];
 function rollDay() {
   const d = today(); if (PROG.day && PROG.day.d == d) return PROG.day; const y = new Date(); y.setDate(y.getDate() - 1); const yd = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
