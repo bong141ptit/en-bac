@@ -7,11 +7,13 @@ const hash = (x, y, s) => { let n = Math.imul(x | 0, 374761393) + Math.imul(y | 
 
 /* Nhiễu Perlin tuần hoàn, dùng cho sóng, mây, vách đá */
 const gradT = new Map(); // bảng hướng tính sẵn theo (seed, chu kỳ), nhanh gấp nhiều lần tính lại từng điểm
-function perlin(x, y, per, seed) {
-  const S = Math.min(per, 64), key = seed * 1000 + per; let T = gradT.get(key); if (!T) { T = new Float32Array(S * S * 2); for (let b = 0; b < S; b++) for (let a = 0; a < S; a++) { const q = hash(a, b, seed) * 6.2832; T[(b * S + a) * 2] = Math.cos(q); T[(b * S + a) * 2 + 1] = Math.sin(q); } gradT.set(key, T); }
-  const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, f = t => t * t * t * (t * (t * 6 - 15) + 10);
-  const d = (a, b) => { const k = ((((j + b) % per + per) % per) * S + ((i + a) % per + per) % per) * 2; return T[k] * (u - a) + T[k + 1] * (v - b); };
-  const s = f(u), a = lerp(d(0, 0), d(1, 0), s), b = lerp(d(0, 1), d(1, 1), s); return lerp(a, b, f(v));
+let gT = null, gK = -1;
+function perlin(x, y, per, seed) { // chạy hàng triệu lần lúc mở game nên viết thẳng, không tạo hàm con
+  const S = Math.min(per, 64), key = seed * 1000 + per;
+  if (key != gK) { let T = gradT.get(key); if (!T) { T = new Float32Array(S * S * 2); for (let b = 0; b < S; b++) for (let a = 0; a < S; a++) { const q = hash(a, b, seed) * 6.2832; T[(b * S + a) * 2] = Math.cos(q); T[(b * S + a) * 2 + 1] = Math.sin(q); } gradT.set(key, T); } gT = T; gK = key; }
+  const T = gT, i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, i0 = (i % per + per) % per, i1 = i0 + 1 == per ? 0 : i0 + 1, j0 = ((j % per + per) % per) * S, j1 = j0 / S + 1 == per ? 0 : j0 + S;
+  const s = u * u * u * (u * (u * 6 - 15) + 10), t = v * v * v * (v * (v * 6 - 15) + 10), A = (j0 + i0) * 2, B = (j0 + i1) * 2, C = (j1 + i0) * 2, D = (j1 + i1) * 2;
+  const p = T[A] * u + T[A + 1] * v, q = T[B] * (u - 1) + T[B + 1] * v, r = T[C] * u + T[C + 1] * (v - 1), w = T[D] * (u - 1) + T[D + 1] * (v - 1), a = p + (q - p) * s, b = r + (w - r) * s; return a + (b - a) * t;
 }
 function waveTexture() { // rg: độ dốc, b: độ cao, a: nhiễu mịn
   const n = 256, h = new Float32Array(n * n), D = new Uint8Array(n * n * 4);
