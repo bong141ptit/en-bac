@@ -58,16 +58,17 @@ function updateRadio(dt) { if (CINE.ch && CINE.in > 0) return;
 
 /* ---------- Lời bộ đàm ngắn theo diễn biến trận đánh, thưa thôi để khỏi ồn ---------- */
 const BARKS = {
-  multi: [['lam', 'Liên tiếp luôn! Tôi ghi không kịp!'], ['seu', 'Giữ nhịp đó đi cháu.'], ['lam', 'Cả vịnh vừa reo lên kìa!'], ['seu', 'Tay lái này ta nhận ra. Giống ta hồi trẻ.']],
-  low: [['lam', 'Vỏ mỏng lắm rồi! Giãn ra lấy lại sức đi!'], ['seu', 'Đừng liều. Chui vào mây cắt đuôi đã.'], ['lam', 'Khói đang ra từ cánh cậu đấy!']],
-  ace: [['seu', 'Hạ được Quạ Đỏ à. Khá.'], ['lam', 'Quạ Đỏ rơi rồi! Chúng đang rối loạn!'], ['seu', 'Hắn vòng đẹp đấy. Nhưng cháu vòng đẹp hơn.'], ['lam', 'Thêm một chiếc sơn đỏ xuống biển!']],
-  big: [['lam', 'Trúng rồi! To thế mà cũng rơi!'], ['seu', 'Thấy chưa, càng to càng dễ ngắm.'], ['lam', 'Mặt biển sáng rực luôn!'], ['seu', 'Một cú đó chúng xây cả năm.']],
-  cloud: [['seu', 'Đúng rồi, mây che cho mình.'], ['lam', 'Chúng mất dấu cậu rồi!']]
+  multi: [['lam', 'Liên tiếp luôn! Tôi ghi không kịp!'], ['seu', 'Giữ nhịp đó đi cháu.'], ['lam', 'Cả vịnh vừa reo lên kìa!'], ['seu', 'Tay lái này ta nhận ra. Giống ta hồi trẻ.'], ['lam', 'Khoan, bắn chậm thôi, tôi hết mực rồi!'], ['seu', 'Đừng đếm. Cứ bay.'], ['chua', 'Giờ thì ta hiểu sao mình thua.', 15], ['trang', 'Ngắm kìa. Đấy mới gọi là bay cặp với gió.', 16], ['ren', 'Hàn cả tháng, rơi trong ba giây.', 27]],
+  low: [['lam', 'Vỏ mỏng lắm rồi! Giãn ra lấy lại sức đi!'], ['seu', 'Đừng liều. Chui vào mây cắt đuôi đã.'], ['lam', 'Khói đang ra từ cánh cậu đấy!'], ['seu', 'Bay về được mới là thắng. Nhớ lấy.'], ['lam', 'Lộn vòng đi, đừng để chúng ngắm!'], ['chua', 'Cánh ấy còn chịu được. Ta từng bay về với ít hơn thế.', 15], ['ren', 'Vỏ nứt rồi. Đừng cua gắt quá, để ta vá sau.', 27]],
+  rock: [['seu', 'Nhìn khe trời, đừng nhìn vách.'], ['lam', 'Sát vách quá! Vào giữa hẻm đi!'], ['seu', 'Lái nhẹ thôi. Đá không tránh cháu đâu.'], ['lam', 'Vỏ mỏng lắm rồi! Nhìn xa hơn một chút!']],
+  ace: [['seu', 'Hạ được Quạ Đỏ à. Khá.'], ['lam', 'Quạ Đỏ rơi rồi! Chúng đang rối loạn!'], ['seu', 'Hắn vòng đẹp đấy. Nhưng cháu vòng đẹp hơn.'], ['lam', 'Thêm một chiếc sơn đỏ xuống biển!'], ['seu', 'Nó rẽ trái trước khi bắn. Con nào cũng vậy.'], ['lam', 'Tôi vẽ thêm một vạch lên thân máy bay cậu nhé?'], ['chua', 'Đứa ấy ta dạy đấy. Dạy chưa kỹ.', 15]],
+  big: [['lam', 'Trúng rồi! To thế mà cũng rơi!'], ['seu', 'Thấy chưa, càng to càng dễ ngắm.'], ['lam', 'Mặt biển sáng rực luôn!'], ['seu', 'Một cú đó chúng xây cả năm.'], ['lam', 'Trên bờ người ta đứng cả dậy xem kìa!'], ['ren', 'Chỗ ấy ta quên hàn. Mắt tinh đấy.', 27]],
+  cloud: [['seu', 'Đúng rồi, mây che cho mình.'], ['lam', 'Chúng mất dấu cậu rồi!'], ['seu', 'Đếm tới ba rồi hãy ló ra.'], ['lam', 'Tôi cũng không thấy cậu đâu luôn!']]
 };
 const BRK = { cd: 10, last: '' };
 function bark(k) {
   if (BRK.cd > 0 || G.free || G.over || G.mode != 'play' || RADIO.t > 0 || RADIO.q.length || MI && (MI.end || MI.rest > 0)) return;
-  const L = BARKS[k].filter(b => b[1] != BRK.last), b = L[Math.random() * L.length | 0]; BRK.last = b[1]; BRK.cd = 16; talk(...b);
+  if (k == 'low' && MI && (MI.gorge || MI.cs)) k = 'rock'; const L = BARKS[k].filter(b => b[1] != BRK.last && (!b[2] || PROG.all || PROG.stars[b[2] - 1])), b = L[Math.random() * L.length | 0]; BRK.last = b[1]; BRK.cd = 16; talk(b[0], b[1]);
 }
 
 /* ---------- Chỉ dẫn đúng lúc: mỗi thao tác nhắc tới khi người chơi làm được một lần ---------- */
