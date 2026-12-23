@@ -36,7 +36,7 @@ function dishGeo() {
   b.at(L, '#c9c2d2', 0, 6, 3, -1.15); b.at(l2, '#8b8398', 0, 6, 3, -1.15, 0, 0, 1.01); b.at(GEO.box, '#3a3346', 0, 4, 2, 0, 0, 0, 2.4, 9, 2.4); b.at(GEO.sph, '#ff5a3a', 0, 11, -8.5, 0, 0, 0, 1.6); b.at(GEO.box, '#3a3346', 0, 8.7, -3, -1.15, 0, 0, .7, 13, .7); return b.geo();
 }
 function spawnNest() { // chọn đảo đủ to, ưu tiên ở phía trước mặt, chưa có trạm nào
-  let b = null, bd = 9e9; for (const s of isl.list) { const x = s.x - PL.pos.x, z = s.z - PL.pos.z, d = Math.hypot(x, z); if (s.h < 150 || s.h > 430 || s.r < 95 || d < 1300 || d > 7000 || ents.some(e => e.isle && e.isle.x == s.x && e.isle.z == s.z)) continue; const c = d + 2600 * (1 - (x * PL.f.x + z * PL.f.z) / d); if (c < bd) { bd = c; b = s; } }
+  let b = null, bd = 9e9; for (const s of isl.list) { const x = s.x - PL.pos.x, z = s.z - PL.pos.z, d = Math.hypot(x, z); if (s.h < 150 || s.h > 430 || s.r < 95 || d < 1300 || d > 5200 || ents.some(e => e.isle && e.isle.x == s.x && e.isle.z == s.z)) continue; const c = d + 2600 * (1 - (x * PL.f.x + z * PL.f.z) / d); if (c < bd) { bd = c; b = s; } }
   if (!b) return spawn('ship', PL.pos.clone().addScaledVector(PL.f, 2300).setY(0), v3(1, 0, .3));
   const e = spawn('nest', v3(b.x, b.h * 1.03 + 18, b.z), v3(rnd(-1, 1), 0, 1)); e.isle = b; e.spd = 0; e.m.position.copy(e.pos); e.m.rotation.y = rnd(6.28); e.dish = new THREE.Mesh(GEO.dish, MAT.dull); e.dish.position.y = 9; e.m.add(e.dish);
   const T = PROG.tips = PROG.tips || {}; if (!T.nest) { T.nest = 1; G.dirty = true; talk('lam', 'Trạm ra đa nằm trên đỉnh đảo. Bay thấp dưới hai trăm mét là nó mù, tới gần hãy ngóc lên bắn!'); } return e;

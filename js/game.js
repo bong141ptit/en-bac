@@ -289,7 +289,7 @@ const MIX = [
   { n: 'Pháo trời', s: 'Hai Khí cầu pháo có tiêm kích hộ tống', l: { zep: 2, jet: 4 } }, { n: 'Thảm bom', s: 'Oanh tạc cơ bay dày đặc', l: { bomber: 5, ace: 2 } },
   { n: 'Biển lửa', s: 'Hạm đội và Quạ con cùng đánh tới', l: { ship: 3, drone: 7, jet: 2 } }, { n: 'Hỗn chiến', s: 'Mỗi loại một ít, cái nào cũng khó chịu', l: { jet: 3, ace: 2, bomber: 1, zep: 1, drone: 4 } },
   { n: 'Vòng vây', s: 'Chúng đông lắm. Bay nhanh mà thoát', l: { jet: 9 } },
-  { n: 'Tường khiên', s: 'Vòng ra sau lưng mới bắn thủng', l: { guard: 4, jet: 2, ace: 1 } }, { n: 'Đàn Quạ Đêm', s: 'Nhìn vệt khói cánh mà đoán chúng ở đâu', l: { night: 5, drone: 3 } }, { n: 'Đảo pháo', s: 'Bay thấp dưới 200 mét để ra đa mất dấu', l: { nest: 3, jet: 3, ace: 1 } }
+  { n: 'Tường khiên', s: 'Vòng ra sau lưng mới bắn thủng', l: { guard: 4, jet: 2, ace: 1 } }, { n: 'Đàn Quạ Đêm', s: 'Nhìn vệt khói cánh mà đoán chúng ở đâu', l: { night: 5, drone: 3 } }, { n: 'Đảo pháo', s: 'Bay thấp dưới 200 mét để ra đa mất dấu', l: { nest: 2, jet: 4 } }
 ];
 const KINGW = { n: 'Quạ Chúa', s: 'Hắn quay lại đòi món nợ cũ', boss: true, f() { const p = PL.pos.clone().addScaledVector(PL.f, 2300).setY(clamp(PL.pos.y + 200, 600, 1800)); spawn('king', p, PL.f.clone().negate()); formation({ jet: 1 + G.loop }, 2700); } };
 const DRAGW = { n: 'Rồng Thép', s: 'Bắn vỡ ngọc trên lưng nó trước', boss: true, f() { spawnDragon({ gem: 5, hp: .9 }); } };
