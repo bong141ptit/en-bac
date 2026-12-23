@@ -36,15 +36,16 @@ function startRace(id) {
   MI = { m: { n: r.n, ch: 0, par: 0, steps: [] }, i: null, race: r, k: 0, s: {}, t: 0, low: 1, ease: 1, rings: [], ally: null, det: 0, end: 0, win: false, why: '', on: false, n: 0, sp: [], rec: [], rt: 0, best: b, pen: 0, dt: null };
   const f = L[0].d; PL.pos.copy(L[0].p).addScaledVector(f, -900); TM.lookAt(T1.set(0, 0, 0), f, UP); PL.q.setFromRotationMatrix(TM); PL.f.copy(f); PL.r.set(1, 0, 0).applyQuaternion(PL.q); PL.u.set(0, 1, 0).applyQuaternion(PL.q); PL.sw = 0; isl.cx = 1e9; updateIslands(PL.pos);
   for (const o of L) { const m = new THREE.Mesh(GEO.ring, MAT.ring.clone()); m.position.copy(o.p); m.quaternion.setFromUnitVectors(v3(0, 0, 1), o.d); scene.add(m); MI.rings.push({ p: o.p.clone(), d: o.d, m }); }
-  if (r.gate) raceGates(L); setDay(r.day, r.th); SND.mood(1); say(r.n, DUEL.on ? 'Lời thách: về đích dưới ' + duelVal() : b ? 'Kỷ lục của bạn ' + secs(b.t) : 'Huy chương vàng: ' + secs(r.gold), 3); SND.play('wave'); $('app').classList.add('free');
+  if (r.gate) raceGates(L); startRivals(r, L); setDay(r.day, r.th); SND.mood(1); say(r.n, DUEL.on ? 'Lời thách: về đích dưới ' + duelVal() : b ? 'Kỷ lục của bạn ' + secs(b.t) : 'Huy chương vàng: ' + secs(r.gold), 3); SND.play('wave'); $('app').classList.add('free');
   const g = store.get(ghostKey(r)); if (b && g && Array.isArray(g.p) && g.p.length > 40) { const m = new THREE.Mesh(heroGeo(g.h < HEROES.length ? g.h : 0), RC.mat = RC.mat || ghostMat()); m.visible = false; m.renderOrder = 5; scene.add(m); MI.ghost = { m, p: g.p }; }
 }
-function clearRace() { dropGates(); if (MI && MI.ghost) scene.remove(MI.ghost.m); $('app').classList.toggle('free', !!G.free); }
+function clearRace() { dropGates(); clearRivals(); if (MI && MI.ghost) scene.remove(MI.ghost.m); $('app').classList.toggle('free', !!G.free); }
 function moveGhost() { // bản ghi: x, y, z, độ nghiêng; 8 lần mỗi giây
   const g = MI.ghost; if (!g) return; const n = g.p.length / 4 | 0, f = MI.t * 8, i = Math.min(n - 2, f | 0), k = Math.min(1, f - i); g.m.visible = MI.on && f < n - 1; if (!g.m.visible) return;
   const at = (j, o) => o.set(g.p[j * 4], g.p[j * 4 + 1], g.p[j * 4 + 2]); at(i, T1); at(i + 1, T2); T3.copy(T2).sub(T1); g.m.position.copy(T1).lerp(T2, k); if (T3.lengthSq() > 1) { TM.lookAt(T1.set(0, 0, 0), T3, UP); g.m.quaternion.slerp(TQ.setFromRotationMatrix(TM).multiply(TQ2.setFromAxisAngle(FWD, g.p[i * 4 + 3] || 0)), .35); }
 }
 function updateRace(dt) {
+  updateRivals(dt);
   if (MI.end) { if ((MI.end -= dt) <= 0) finishRace(); return; }
   if (MI.on) { MI.t += dt; if ((MI.rt += dt) >= .125) { MI.rt -= .125; if (MI.rec.length < 4000) MI.rec.push(Math.round(PL.pos.x), Math.round(PL.pos.y), Math.round(PL.pos.z), Math.round(PL.bank * 100) / 100); } } moveGhost(); if (MI.gates) updateRaceGates(dt);
   MI.rings.forEach((r, i) => { r.m.visible = i < 4; const u = r.m.material.color; i ? u.setRGB(.9, .7, .45) : u.setRGB(4, 2.4, .8); r.m.material.opacity = i ? .55 - i * .1 : 1; r.m.scale.setScalar(i ? 1 : 1 + .05 * Math.sin(G.t * 6)); });
@@ -52,9 +53,9 @@ function updateRace(dt) {
   if (hit) { puff(r.p.x, r.p.y, r.p.z, 0, 0, 0, .7, 30, 90, RING, 5, 3, 1, .9); SND.play('lantern'); PL.boost = Math.min(1, PL.boost + .3); buzz(20); } else { if (w.length() > 900) return; MI.t += 3; MI.pen++; SND.play('hurt'); pop(r.p.clone(), 'Trượt vòng +3 giây'); }
   scene.remove(r.m); r.m.material.dispose(); MI.rings.shift(); MI.n++; if (!MI.on) { MI.on = true; MI.t = hit ? 0 : 3; } else MI.sp.push(Math.round(MI.t * 100) / 100);
   const b = MI.best && MI.best.s, j = MI.sp.length - 1; if (j >= 0 && b && b[j]) { const d = MI.t - b[j]; G.chain = { t: 1.8, s: (d < 0 ? '−' : '+') + Math.abs(d).toFixed(2), c: d < 0 ? '#8fffc1' : '#ff9a7a' }; }
-  if (!MI.rings.length) { MI.end = 1.6; MI.win = true; PL.inv = 9; SND.mood(0); SND.play('win'); say(secs(MI.t), MI.best && MI.t < MI.best.t ? 'Kỷ lục mới' : 'Về đích', 3); }
+  const r0 = MI.race; if (!MI.rings.length) { MI.end = 1.6; MI.win = true; PL.inv = 9; SND.mood(0); SND.play('win'); say(secs(MI.t), MI.best && MI.t < MI.best.t ? 'Kỷ lục mới' : ['Về nhất, vượt cả Bác Sếu', 'Về nhì, chỉ sau Bác Sếu', 'Về thứ ba', 'Về đích cuối cùng'][RIVALS.filter(v => r0[v.k] < MI.t).length], 3); }
 }
-const raceGoal = () => 'Vòng ' + MI.n + '/' + MI.race.n0;
+const raceGoal = () => 'Vòng ' + MI.n + '/' + MI.race.n0 + (MI.rank ? '   Hạng ' + MI.rank : '');
 const medalOf = (r, t) => t <= r.gold ? 3 : t <= r.silver ? 2 : t <= r.bronze ? 1 : 0;
 function finishRace() {
   const r = MI.race, win = MI.win, t = Math.round(MI.t * 100) / 100, P = PROG.race = PROG.race || {}, old = P[r.id], best = win && (!old || t < old.t), m = win ? medalOf(r, t) : 0, om = old ? old.m : 0;
