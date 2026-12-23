@@ -20,7 +20,7 @@ const CODEX = [
   { id: 'isle', n: 'Đảo Sắt', mi: 23, d: 'Con tàu khổng lồ khoác vỏ đá, đi săn rồng.', tip: 'Mỗi mắt ra đa vỡ là một mảng đá rụng. Thấy tia quét ngang thì ngóc lên hoặc chúi xuống.' },
   { id: 'mine', n: 'Mìn hàn tay', mi: 25, d: 'Quạ thả lại sau lưng khi chạy trốn trong hẻm đá.', tip: 'Vòng đỏ nhấp nháy là nó. Một viên đạn là nổ, hoặc lách sang bên.' },
   { id: 'smith', n: 'Quạ Thợ Rèn', mi: 26, d: 'Người đóng Pháo đài bay và Đảo Sắt, nay sửa thuyền cho làng.', tip: 'Hàng mìn luôn chừa một khe. Vách đá nổ thì nhìn lên trước khi lách.' },
-  { id: 'ring', n: 'Vòng Bão', mi: 29, d: 'Máy gọi mưa Thợ Rèn đóng cho mùa hạn, tự thức dậy và giữ bão lại.', tip: 'Vệt xanh chỉ vào mình thì bẻ lái ngang. Bay xuyên lòng vành để nạp chiêu.' }
+  { id: 'ring', n: 'Vòng Bão', mi: 29, d: 'Máy gọi mưa của Thợ Rèn, tự thức dậy và giữ bão lại.', tip: 'Thấy vệt xanh thì bẻ lái ngang. Xuyên lòng vành để nạp chiêu.' }
 ];
 const foeKey = e => e.smith ? 'smith' : e.mine ? 'mine' : e.gold ? 'gold' : e.guard ? 'guard' : e.night ? 'night' : e.aid ? 'aid' : e.name == 'Quạ Trắng' || e.name == 'Quạ Xám' ? 'twin' : e.kind;
 const codexOk = c => !!(PROG.seen || {})[c.id] || c.mi !== undefined && !!PROG.stars[c.mi];

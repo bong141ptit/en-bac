@@ -46,13 +46,14 @@ const RADIO = { q: [], t: 0 };
 const talk = (who, text) => RADIO.q.push([who, text]);
 function clearRadio() { RADIO.q = []; RADIO.t = 0; $('radio').hidden = true; }
 function updateRadio(dt) { if (CINE.ch && CINE.in > 0) return;
+  const el = $('radio'), lo = ents.some(isBoss); if (lo != RADIO.lo) el.classList.toggle('low', RADIO.lo = lo); // thanh máu trùm vừa hiện thì thẻ bộ đàm nhích xuống ngay
   if (RADIO.t > 0 && (RADIO.t -= dt) > 0) return;
-  const el = $('radio'); if (RADIO.q.length && (G.msgT > .4 || !$('toast').hidden)) { el.hidden = true; return; } // chờ tiêu đề và thông báo tắt để khỏi chồng chữ
+  if (RADIO.q.length && (G.msgT > .4 || !$('toast').hidden)) { el.hidden = true; return; } // chờ tiêu đề và thông báo tắt để khỏi chồng chữ
   const m = RADIO.q.shift();
   if (!m) { el.hidden = true; return; }
   const c = CAST[m[0]]; el.style.setProperty('--c', c.c);
   $('rI').firstChild.setAttribute('d', c.i); $('rN').textContent = c.n; $('rT').textContent = m[1];
-  el.classList.toggle('low', ents.some(e => isBoss(e))); el.hidden = false; RADIO.t = Math.max(3.2, 1.6 + m[1].length * .055); SND.play('voice', { f: c.f, n: m[1].length });
+  el.hidden = false; RADIO.t = Math.max(3.2, 1.6 + m[1].length * .055); SND.play('voice', { f: c.f, n: m[1].length });
 }
 
 /* ---------- Lời bộ đàm ngắn theo diễn biến trận đánh, thưa thôi để khỏi ồn ---------- */

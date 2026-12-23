@@ -13,7 +13,7 @@ MIS.push(
     { foe: { zep: 1, night: 2 }, g: 'Chặn khí cầu tiếp điện', say: [['lam', 'Khí cầu chở pin sét! Đừng cho nó tới mắt bão!']] }] },
   { n: 'Vòng Bão', ch: 7, th: 2, day: .3, par: 190, fin: 1, b: 'Giữa mắt bão, một vành thép to bằng cả làng đang quay.', out: ['ren', 'Ta sẽ đóng lại nó, nhỏ thôi. Đủ tưới ruộng muối của làng. Lần này ta để én giữ chìa khóa.'], steps: [
     { foe: { ace: 2, drone: 6 }, g: 'Vào mắt bão', say: [['lam', 'Xuyên qua tường mây là tới. Tôi thấy nó rồi. To quá!']] },
-    { ring: 1, g: 'Phá Vòng Bão', say: [['ren', 'Sáu cột sét trên vành nuôi cái lõi. Phá cột trước!'], ['seu', 'Thấy vệt xanh mảnh chỉ vào mình thì bẻ lái ngay, cháu.'], ['lam', 'Lòng vành rộng lắm. Gan thì bay xuyên qua, chiêu sẽ nạp nửa thanh!']] }] }
+    { ring: 1, g: 'Phá Vòng Bão', say: [['ren', 'Sáu cột sét trên vành nuôi cái lõi. Phá cột trước!'], ['seu', 'Thấy vệt xanh mảnh chỉ vào mình thì bẻ lái ngay, cháu.'], ['lam', 'Bay xuyên lòng vành là nạp được nửa thanh chiêu đấy!']] }] }
 );
 Object.assign(CAUSE, { bolt: ['Trúng sét', 'Vệt xanh mảnh báo trước một giây. Bẻ lái ngang là sét đánh hụt.'] });
 const RG_R = 170, RG = { pass: 0, sd: 0, L: [] };
