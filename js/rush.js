@@ -35,5 +35,5 @@ function finishRush() {
 }
 function bindRush() {
   $('bModes').onclick = () => { SND.init(); SND.play('click'); openPage('modes'); };
-  $('modeL').onclick = e => { const b = e.target.closest('button'); if (!b) return; SND.init(); SND.play('click'); if (b.dataset.go == 'rush' && !rushOk()) return toast('Qua nhiệm vụ 8 để mở Đấu trùm'); if (b.dataset.go == 'patrol' && !patrolOk()) return toast('Qua nhiệm vụ 6 để mở Tuần tra'); b.dataset.go == 'codex' ? openCodex(Math.max(0, CODEX.findIndex(codexOk))) : openHangar({ mi: b.dataset.go }); };
+  $('modeL').onclick = e => { const b = e.target.closest('button'); if (!b) return; SND.init(); SND.play('click'); if (b.dataset.go == 'rush' && !rushOk()) return toast('Qua nhiệm vụ 8 để mở Đấu trùm'); if (b.dataset.go == 'patrol' && !patrolOk()) return toast('Qua nhiệm vụ 6 để mở Tuần tra'); if (b.dataset.go == 'village' && !vilOk()) return toast('Qua nhiệm vụ 4 để mở Giữ làng chài'); b.dataset.go == 'codex' ? openCodex(Math.max(0, CODEX.findIndex(codexOk))) : openHangar({ mi: b.dataset.go }); };
 }

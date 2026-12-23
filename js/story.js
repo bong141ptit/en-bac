@@ -11,7 +11,7 @@ const PROG = (() => {
   const p = Object.assign({ v: 1, coin: had ? 300 : 0, stars: {}, all: !!had, day: null, streak: 0, last: '', bestWave: 0 }, old);
   // Bản lưu hỏng hoặc bị sửa tay: mục nào sai kiểu thì bỏ riêng mục đó, phần còn lại giữ nguyên
   for (const k of ['coin', 'streak', 'bestWave']) p[k] = num(p[k], 0, 1e9, 0); if (!isObj(p.stars)) p.stars = {};
-  for (const k of ['tot', 'feat', 'hard', 'sight', 'race', 'seen', 'paint', 'fail', 'tips', 'patrol', 'rush', 'day', 'mas']) if (p[k] != null && !isObj(p[k])) delete p[k];
+  for (const k of ['tot', 'feat', 'hard', 'sight', 'race', 'seen', 'paint', 'fail', 'tips', 'patrol', 'rush', 'day', 'mas', 'vil']) if (p[k] != null && !isObj(p[k])) delete p[k];
   for (const k of ['paints', 'trails', 'top']) if (p[k] != null && !Array.isArray(p[k])) delete p[k]; if (p.top) p.top = p.top.filter(x => isObj(x) && isFinite(x.s)); if (p.race) for (const k in p.race) if (!isObj(p.race[k]) || !isFinite(p.race[k].t)) delete p.race[k];
   return p;
 })();
@@ -228,9 +228,9 @@ function updateAlly(dt) {
   if (a.hp < a.max * .5 && Math.random() < dt * 22) puff(a.pos.x, a.pos.y + 4, a.pos.z, 0, 6, 0, 2.2, 4, 16, Math.random() < .3 ? FIRE : SMOKE, .2, .17, .2, .7, .6, 3);
   if (a.hp <= 0) { a.gone = true; explode(a.pos, a.vel, 3.5); snd3('boom', a.pos, 1, 6000); scene.remove(a.m); endMission(false, MI.s.fail); }
 }
-function hitAlly(n) { const a = MI && MI.ally; if (!a || a.gone || MI.end) return; a.hp -= n * D().dmg; a.hitT = G.t; if (!a.warn && a.hp < a.max * .4) { a.warn = 1; talk('lam', a.jet ? 'Máy bay ' + a.name + ' đang cháy! Kéo địch ra chỗ khác!' : 'Khí cầu sắp không chịu nổi nữa! Quay lại ngay!'); } }
+function hitAlly(n) { const a = MI && MI.ally; if (!a || a.gone || MI.end) return; a.hp -= n * D().dmg; a.hitT = G.t; if (!a.warn && a.hp < a.max * .4) { a.warn = 1; talk('lam', a.fixed ? 'Làng đang cháy! Quay về ngay, hạ chiếc gần nhất trước!' : a.jet ? 'Máy bay ' + a.name + ' đang cháy! Kéo địch ra chỗ khác!' : 'Khí cầu sắp không chịu nổi nữa! Quay lại ngay!'); } }
 function updateMission(dt) {
-  if (MI.race) return updateRace(dt); if (MI.rush && updateRush(dt)) return;
+  if (MI.race) return updateRace(dt); if (MI.village) { if (!(CINE.in > 0)) MI.t += dt; if (updateVillage(dt) && MI.end && (MI.end -= dt) <= 0) finishMission(); return; } if (MI.rush && updateRush(dt)) return;
   if (CINE.ch && CINE.in > 0) return; MI.t += MI.end ? 0 : dt; MI.low = Math.min(MI.low, PL.hp / hero().hp); updateAlly(dt);
   if (MI.end) { if (MI.win) for (const m of missiles) if (m.foe) m.tgt = null; if ((MI.end -= dt) <= 0) finishMission(); return; }
   const s = MI.s; MI.c += dt;
@@ -260,7 +260,7 @@ function endMission(win, why = '') {
   if (MI.end || G.over) return; MI.end = win ? 4.2 : 3; MI.win = win; MI.why = why; clearRadio(); if (win) { SND.mood(0); SND.play('win'); say('Hoàn thành nhiệm vụ', '', 4); if (MI.m.fin) { setDay(1); G.white = .8; } PL.inv = 9; for (const m of missiles) if (m.foe) m.tgt = null; } else { say('Nhiệm vụ thất bại', why, 3); }
 }
 function missionGoal() {
-  if (MI.race) return raceGoal();
+  if (MI.race) return raceGoal(); if (MI.village) return MI.end ? 'Giữ làng chài' : MI.rest > 0 ? 'Đợt ' + MI.w + ' đã xong' : `Đợt ${MI.w}   Còn ${foes()}   Làng ${Math.ceil(100 * MI.ally.hp / MI.ally.max)}%`;
   const s = MI.s; if (MI.end || !s) return MI.m.n;
   if (s.rings) return s.g + ' ' + (s.rings - MI.rings.length) + '/' + s.rings + (s.limit ? '  ' + clock(s.limit - MI.c) : '');
   if (s.dur) return s.g + ' ' + clock(s.dur - MI.c);
@@ -269,7 +269,7 @@ function missionGoal() {
 }
 function clearMission() { if (!MI) return; clearRace(); dropRings(); if (MI.ally && !MI.ally.gone) scene.remove(MI.ally.m); MI = null; clearRadio(); }
 function finishMission() {
-  if (MI.race) return finishRace(); if (MI.rush) return finishRush(); if (MI.patrol) return finishPatrol();
+  if (MI.race) return finishRace(); if (MI.rush) return finishRush(); if (MI.patrol) return finishPatrol(); if (MI.village) return finishVillage();
   const { m, i, win, why } = MI, fast = MI.t <= m.par, safe = MI.low >= .5, st = win ? 1 + fast + safe : 0, old = PROG.stars[i] || 0, before = HEROES.map((_, h) => heroOk(h));
   let coin = win ? (old ? 45 : 110 + i * 15) + Math.max(0, st - old) * 50 : 0; coin = Math.round((coin + Math.min(120, G.score / 80)) * [.8, 1, 1.3][opt.diff]);
   // Thua nhiều lần cùng một nhiệm vụ thì địch bắn nhẹ dần, thắng thì trở lại như cũ
