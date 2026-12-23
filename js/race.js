@@ -29,6 +29,7 @@ function trackOf(r) { // danh sách tâm vòng, cùng một seed luôn ra cùng 
   }
   return RC.tr[r.id] = L;
 }
+const ghostMat = () => new THREE.MeshBasicMaterial({ color: new THREE.Color(.35, .9, 1.5), transparent: true, opacity: .32, depthWrite: false, blending: THREE.AdditiveBlending });
 const ghostKey = r => 'ghost-' + r.id;
 function startRace(id) {
   const r = RACES.find(x => x.id == id), L = trackOf(r), b = (PROG.race || {})[id]; clearRadio();
@@ -36,7 +37,7 @@ function startRace(id) {
   const f = L[0].d; PL.pos.copy(L[0].p).addScaledVector(f, -900); TM.lookAt(T1.set(0, 0, 0), f, UP); PL.q.setFromRotationMatrix(TM); PL.f.copy(f); PL.r.set(1, 0, 0).applyQuaternion(PL.q); PL.u.set(0, 1, 0).applyQuaternion(PL.q); PL.sw = 0; isl.cx = 1e9; updateIslands(PL.pos);
   for (const o of L) { const m = new THREE.Mesh(GEO.ring, MAT.ring.clone()); m.position.copy(o.p); m.quaternion.setFromUnitVectors(v3(0, 0, 1), o.d); scene.add(m); MI.rings.push({ p: o.p.clone(), d: o.d, m }); }
   if (r.gate) raceGates(L); setDay(r.day, r.th); SND.mood(1); say(r.n, DUEL.on ? 'Lời thách: về đích dưới ' + duelVal() : b ? 'Kỷ lục của bạn ' + secs(b.t) : 'Huy chương vàng: ' + secs(r.gold), 3); SND.play('wave'); $('app').classList.add('free');
-  const g = store.get(ghostKey(r)); if (b && g && Array.isArray(g.p) && g.p.length > 40) { const m = new THREE.Mesh(heroGeo(g.h < HEROES.length ? g.h : 0), RC.mat = RC.mat || new THREE.MeshBasicMaterial({ color: new THREE.Color(.35, .9, 1.5), transparent: true, opacity: .32, depthWrite: false, blending: THREE.AdditiveBlending })); m.visible = false; m.renderOrder = 5; scene.add(m); MI.ghost = { m, p: g.p }; }
+  const g = store.get(ghostKey(r)); if (b && g && Array.isArray(g.p) && g.p.length > 40) { const m = new THREE.Mesh(heroGeo(g.h < HEROES.length ? g.h : 0), RC.mat = RC.mat || ghostMat()); m.visible = false; m.renderOrder = 5; scene.add(m); MI.ghost = { m, p: g.p }; }
 }
 function clearRace() { dropGates(); if (MI && MI.ghost) scene.remove(MI.ghost.m); $('app').classList.toggle('free', !!G.free); }
 function moveGhost() { // bản ghi: x, y, z, độ nghiêng; 8 lần mỗi giây

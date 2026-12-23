@@ -170,7 +170,7 @@ function updateEnts(dt) {
       if (e.kind == 'drag') { dragDead(e, dt); continue; }
       if (e.kind == 'fort') { e.pos.addScaledVector(e.d, 50 * dt); e.pos.y -= dt * (10 + e.dt * 26); e.m.position.copy(e.pos); e.m.rotateX(-dt * .045); e.m.rotateZ(dt * .05); if ((e.e -= dt) < 0) { e.e = .16; const p = T1.set(rnd(-90, 90), rnd(-8, 14), rnd(-90, 100)).applyQuaternion(e.m.quaternion).add(e.pos).clone(); explode(p, e.vel, rnd(1.500, 3.600)); snd3('boom', p, 1, 4500); G.shake = Math.max(G.shake, .5); } if (e.pos.y < 0) { for (let i = 0; i < 9; i++) splash(e.pos.x + rnd(-110, 110), e.pos.z + rnd(-110, 110), 4); explode(T1.copy(e.pos).setY(20).clone(), v3(), 12); snd3('boom', e.pos, 1, 9000); rm(e); } continue; }
       e.d.y -= dt * .55; e.d.normalize(); e.pos.addScaledVector(e.d, (e.spd + e.dt * 25) * dt); e.bank += dt * e.spin; orient(e, e.m, e.bank); if ((e.e -= dt) < 0) { e.e = .022 / FX.scale; const s = e.r / 11; puff(e.pos.x, e.pos.y, e.pos.z, e.d.x * 30, e.d.y * 30, e.d.z * 30, rnd(.6, 1), 3.500 * s, 7 * s, FIRE, .14, .11, .13, 1, 1, 4); puff(e.pos.x, e.pos.y, e.pos.z, e.d.x * 12, e.d.y * 12, e.d.z * 12, rnd(2, 3.500), 3.500 * s, 14 * s, SMOKE, .16, .13, .16, .65, 1, 3); }
-      if (e.pos.y < 3 || e.dt > e.fuse || islandHit(e.pos)) { explode(e.pos, v3(), e.r / 12); if (e.pos.y < 8) { splash(e.pos.x, e.pos.z, e.r / 12); snd3('splash', e.pos, 1); } snd3('boom', e.pos, 1, 3500); rm(e); } continue;
+      if (e.pos.y < 3 || e.dt > e.fuse || islandHit(e.pos)) { explode(e.pos, v3(), e.r / 12 * farK(e.pos)); if (e.pos.y < 8) { splash(e.pos.x, e.pos.z, e.r / 12); snd3('splash', e.pos, 1); } snd3('boom', e.pos, 1, 3500); rm(e); } continue;
     }
     if (e.kind == 'king' || e.kind == 'fort' || e.kind == 'isle') updateBoss(e, dt);
     if (e.kind == 'drag') { dragFly(e, dt); continue; } if (e.par && e.par.kind == 'drag') continue;
@@ -204,6 +204,7 @@ function updateEnts(dt) {
 }
 function rm(e) { e.gone = true; (e.par ? e.par.m : scene).remove(e.m); if (e.rib) e.rib.dispose(); }
 function damage(e, n) { if (!(n > 0) || !alive(e) || e.dead) return; if (e.shield) { G.hitS = .15; return; } e.hp -= n; e.hitT = 2; G.hitM = .12; if (e.aim && Math.random() < .12) e.aim = null; if (e.hp <= 0) kill(e); }
+const farK = p => clamp(p.distanceTo(PL.pos) / 420, 1, 2); // vụ nổ ở xa phóng to lên để màn hình điện thoại vẫn thấy rõ
 function kill(e) {
   seeFoe(e); ev('kill'); if (e.sc && !e.par) addMas(isBoss(e) ? 12 : e.sc > 500 ? 4 : e.kind == 'drone' ? 1 : 2); if (e.kind == 'nest') ev('nest'); if (e.kind == 'ace' || e.kind == 'king') ev('ace'); perkKill(e); G.combo++; G.comboT = 9; if (e.gold) goldDown(e); else if (e.kind == 'ace') bark('ace'); else if (e.kind == 'bomber' || e.kind == 'ship' || e.kind == 'nest' || e.kind == 'zep') bark('big'); else if (G.combo == 4 || G.combo == 8) bark('multi');
   if (MI && !MI.end && !MI.s.king && !MI.s.twin && !MI.s.fort && !MI.m.steps[MI.k + 1] && !queue.length && MI.s.foe && (!MI.s.only || e.kind == MI.s.only) && foes(MI.s.only) <= 1 && !e.par && !e.gold) G.slow = Math.max(G.slow, 1.1); // phát bắn kết thúc nhiệm vụ: chậm lại cho đã mắt
@@ -212,7 +213,7 @@ function kill(e) {
   if (e.kind == 'drag') { e.dead = true; e.dt = 0; e.e = 0; G.slow = 2; G.white = .5; explode(e.pos, e.vel, 5); SND.play('roar'); for (const x of ents) if (alive(x) && !x.par && x !== e) { x.sc = 0; damage(x, 9999); } return; }
   if (e.kind == 'fort' || e.kind == 'isle') { e.dead = true; e.dt = 0; e.parts.forEach(p => { if (p.hp > 0) { p.hp = 0; p.gone = true; } }); G.slow = 2.200; G.white = .5; explode(e.pos, e.vel, 7); for (const x of ents) if (x.kind == 'jet' && alive(x)) { x.sc = 0; damage(x, 999); } return; }
   if (e.kind == 'king') { G.slow = 2; G.white = .5; explode(e.pos, e.vel, 4); snd3('boom', e.pos, 1, 9000); }
-  maybeDrop(e); explode(e.pos, e.vel, e.r / 12); e.dead = true; e.dt = 0; e.spin = rnd(2, 6) * (Math.random() < .5 ? -1 : 1); e.fuse = e.kind == 'ship' ? 99 : Math.random() < .4 ? .05 : rnd(1.500, 6); if (d < 260 && Math.random() < .5) G.slow = Math.max(G.slow, .5);
+  maybeDrop(e); explode(e.pos, e.vel, e.r / 12 * farK(e.pos)); e.dead = true; e.dt = 0; e.spin = rnd(2, 6) * (Math.random() < .5 ? -1 : 1); e.fuse = e.kind == 'ship' ? 99 : Math.random() < .4 ? .05 : rnd(1.500, 6); if (d < 260 && Math.random() < .5) G.slow = Math.max(G.slow, .5); else if (d < 550) G.slow = Math.max(G.slow, .1); // khựng một nhịp cho phát hạ có lực
 }
 // Nhớ hướng đạn tới để vẽ cung đỏ quanh tâm ngắm
 function hitFrom(v) { G.from = { v: v.clone().negate().normalize(), t: 1.1 }; }

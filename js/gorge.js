@@ -80,8 +80,9 @@ function clearGorge() { if (!GO.on) return; GO.on = isl.off = false; isl.cx = 1e
 /* ---------- Một lượt bay ---------- */
 function startGorge() {
   const du = DUEL.on && DUEL.mi == 'gorge', sd = du ? DUEL.seed : goToday(), R = goSeed(sd);
-  const A = { nodes: [{ x: PL.pos.x, z: PL.pos.z, h: 0, w: 150 }], sd, R, Q: goSeed(sd + 77), seed: R(40), bend: 0, want: 0, turnAt: 500, k: 3, d: 0, rocks: [], lamps: [], nextRock: 48, got: 0, wall: 0, km: 0, sky: 0, last: du ? DUEL.v : PROG.gorge | 0, du, wind: 0 };
-  MI = { m: { n: 'Hẻm Gió', ch: 0, par: 0, steps: [] }, i: null, race: { gorge: true }, gorge: A, k: 0, s: {}, t: 0, low: 1, ease: 1, rings: [], ally: null, det: 0, end: 0, win: false, why: '' };
+  const A = { nodes: [{ x: 0, z: 0, h: 0, w: 150 }], sd, R, Q: goSeed(sd + 77), seed: R(40), bend: 0, want: 0, turnAt: 500, k: 3, d: 0, rocks: [], lamps: [], nextRock: 48, got: 0, wall: 0, km: 0, sky: 0, last: du ? DUEL.v : PROG.gorge | 0, du, wind: 0 };
+  MI = { m: { n: 'Hẻm Gió', ch: 0, par: 0, steps: [] }, i: null, race: { gorge: true }, gorge: A, k: 0, s: {}, t: 0, low: 1, ease: 1, rings: [], ally: null, det: 0, end: 0, win: false, why: '', on: true, rec: [], rt: 0 };
+  const g = store.get('ghost-gorge'); if (isObj(g) && g.sd === sd && Array.isArray(g.p) && g.p.length > 40) { const m = new THREE.Mesh(heroGeo(HEROES[g.h] ? g.h : 0), RC.mat = RC.mat || ghostMat()); m.visible = false; m.renderOrder = 5; scene.add(m); MI.ghost = { m, p: g.p }; } // bóng ma lượt xa nhất của mình trong đúng hẻm này
   clearRadio(); GO.on = isl.off = true; isl.cx = 1e9; updateIslands(PL.pos); $('app').classList.add('free'); setDay(...GO_SKY[0]); SND.mood(1);
   for (let c = 0; c < 7; c++) goChunk(A, c); const n = A.nodes[4]; PL.pos.set(n.x, 85, n.z); goDir(n.h, T2); PL.q.setFromRotationMatrix(TM.lookAt(T1.set(0, 0, 0), T2, UP)); PL.f.copy(FWD).applyQuaternion(PL.q); PL.r.copy(RT).applyQuaternion(PL.q); PL.u.copy(UP).applyQuaternion(PL.q); PL.sw = 0; PL.spd = 150; PL.rib.forEach(r => r.clear()); camInit = false;
   if (A.last > 300) A.flagAt = A.last; say(du ? 'Lời thách' : 'Hẻm Gió', du ? 'Bay xa hơn ' + met(A.last) : A.last ? 'Kỷ lục ' + met(A.last) : 'Bay sát vách để nạp Tăng tốc', 3); SND.play('wave');
@@ -96,7 +97,7 @@ function goCrash(A, nx, nz, why) { // nx, nz: hướng đẩy ra khỏi đá
   const n = A.nodes[A.k + 1]; goDir(n.h, T2); T2.x += nx * .35; T2.z += nz * .35; T2.y = clamp(PL.f.y * .4, -.15, .2); TM.lookAt(T1.set(0, 0, 0), T2, UP); PL.q.slerp(TQ.setFromRotationMatrix(TM), .75); PL.f.copy(FWD).applyQuaternion(PL.q); PL.ax *= .2;
 }
 function updateGorge(dt) {
-  const A = MI.gorge; if (MI.end) { if ((MI.end -= dt) <= 0) finishGorge(); return; } if (G.over) return; MI.t += dt; const p = PL.pos, l = goLoc(A, p), n = A.nodes[A.k]; A.d = Math.max(A.d, (A.k - 4 + l.t) * GO_DS);
+  const A = MI.gorge; if (MI.end) { if ((MI.end -= dt) <= 0) finishGorge(); return; } if (G.over) return; MI.t += dt; if ((MI.rt += dt) >= .125) { MI.rt -= .125; if (MI.rec.length < 8000) MI.rec.push(Math.round(PL.pos.x), Math.round(PL.pos.y), Math.round(PL.pos.z), Math.round(PL.bank * 100) / 100); } moveGhost(); const p = PL.pos, l = goLoc(A, p), n = A.nodes[A.k]; A.d = Math.max(A.d, (A.k - 4 + l.t) * GO_DS);
   // Dựng khúc mới phía trước, cất khúc đã qua; mỗi khung hình nhiều nhất một khúc
   const c = A.k / GO_N | 0; for (const k of GO.pool) if (k.c >= 0 && k.c < c - 1) { k.c = -1; k.m.visible = false; } for (let j = c; j < c + 8; j++) if (!GO.pool.some(k => k.c == j)) { goChunk(A, j); break; }
   A.rocks = A.rocks.filter(o => o.i > A.k - 14 || goDrop(o));
@@ -136,9 +137,9 @@ function goGust(A, dt) {
 }
 const gorgeGoal = () => { const A = MI.gorge; return A.rec ? (A.du ? 'Thắng lời thách' : 'Kỷ lục mới') : A.last ? (A.du ? 'Lời thách ' : 'Kỷ lục ') + met(A.last) : 'Hẻm Gió'; };
 function finishGorge() {
-  const A = MI.gorge, d = Math.floor(A.d), old = PROG.gorge | 0, best = d > old, m = gorgeMedal(d), om = gorgeMedal(old); if (best) PROG.gorge = d; let coin = 5 + d / 80 + A.got | 0; for (let k = om + 1; k <= m; k++) coin += [0, 60, 100, 180][k]; pay(coin);
+  const A = MI.gorge, d = Math.floor(A.d), old = PROG.gorge | 0, best = d > old, m = gorgeMedal(d), om = gorgeMedal(old); if (best) PROG.gorge = d; const g = store.get('ghost-gorge'); if (!isObj(g) || g.sd !== A.sd || !(g.d >= d)) store.set('ghost-gorge', { sd: A.sd, d, h: opt.hero, p: MI.rec }); let coin = 5 + d / 80 + A.got | 0; for (let k = om + 1; k <= m; k++) coin += [0, 60, 100, 180][k]; pay(coin);
   $('oT').textContent = m > om ? 'Huy chương ' + MEDAL[m] : best && old ? 'Kỷ lục mới' : PL.pos.y < 14 && !A.why ? 'Chạm mặt nước' : A.why || 'Hết hẻm'; $('oS').hidden = false; $('oS').textContent = met(d);
-  const nx = !best && old - d < old * .15 ? 'Chỉ còn thiếu ' + met(old - d + 1) + ' là phá kỷ lục.' : m < 3 ? 'Cần ' + met(GMEDAL[2 - m]) + ' để được huy chương ' + MEDAL[m + 1] + '.' : 'Kỷ lục ' + met(Math.max(old, d)) + '.'; $('oD').textContent = `Bay ${secs(MI.t)}${MI.t < 60 ? ' giây' : ''}, nhặt ${A.got} lồng đèn. ` + (duelEnd(d > DUEL.v) || nx);
+  const nx = !best && old - d < old * .15 ? 'Chỉ còn thiếu ' + met(old - d + 1) + ' là phá kỷ lục.' : m < 3 ? 'Cần ' + met(GMEDAL[2 - m]) + ' để được huy chương ' + MEDAL[m + 1] + '.' : 'Kỷ lục ' + met(Math.max(old, d)) + '.'; $('oD').textContent = `Bay ${secs(MI.t)}${MI.t < 60 ? ' giây' : ''}, nhặt ${A.got} lồng đèn. ${isObj(g) && g.sd === A.sd && !best && g.d < d ? 'Xa nhất hôm nay. ' : ''}` + (duelEnd(d > DUEL.v) || nx);
   $('oC').textContent = '+' + vn(coin) + ' xu'; $('oQ').hidden = true; $('oL').textContent = (G.notes || []).slice(0, 2).join('. '); $('oL').hidden = !$('oL').textContent; G.notes = []; $('revive').hidden = true;
   $('again').textContent = 'Bay lại'; $('again').onclick = () => begin(false, null, 'gorge'); $('swap').onclick = () => openHangar({ mi: 'gorge' }); $('share').onclick = () => shareCard(met(d), 'Hẻm Gió', '#thach=gorge.' + A.sd + '.' + d); $('home').textContent = 'Về Thử sức'; $('home').onclick = () => { show('menu'); openPage('modes'); }; show('over'); SND.mood(0);
 }
