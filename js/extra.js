@@ -99,6 +99,13 @@ function loadSave() {
   for (const k of ['prog', 'bag', 'best', 'cp']) store.set(k, d[k]); opt.hero = d.hero; saveOpt(); G.dirty = false; location.reload();
 }
 
+/* ---------- Mở khóa chiến cơ: chiếc mới hiện ra sau khi đếm sao ---------- */
+function showGain(h, back) { // back: tham số mở buồng chứa, để bay luôn nhiệm vụ kế bằng chiếc mới
+  if (G.mode != 'over') return; const k = document.createElement('canvas'), p = HG.pics[h], x = HEROES[h]; k.width = p.width; k.height = p.height; k.getContext('2d').drawImage(p, 0, 0);
+  $('gPic').replaceChildren(k); $('gN').textContent = x.name; $('gI').textContent = `${x.info}. Chiêu: ${x.sp.n}`; $('gain').hidden = false; SND.play('win'); buzz(60);
+  const at = performance.now(); $('gNo').onclick = () => { if (performance.now() - at > 350) $('gain').hidden = true; }; $('gGo').onclick = () => { if (performance.now() - at < 350) return; opt.hero = h; saveOpt(); openHangar(back); };
+}
+
 /* ---------- Khoe kết quả: vẽ một tấm ảnh rồi mở bảng chia sẻ của máy ---------- */
 const HOME = 'https://bong141ptit.github.io/en-bac/';
 async function shareCard(big, small) {
