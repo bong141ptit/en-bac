@@ -60,6 +60,7 @@ const FEATS = [
   { id: 'w1', t: 'Bền bỉ', d: 'Tới đợt 7 vô tận', v: () => PROG.bestWave || 0, n: 7, c: 200 }, { id: 'w2', t: 'Không biết mệt', d: 'Tới đợt 15 vô tận', v: () => PROG.bestWave || 0, n: 15, c: 600 },
   { id: 'm1', t: 'Giải phóng vịnh', d: 'Hoàn thành 12 nhiệm vụ', v: () => Object.keys(PROG.stars).length, n: 12, c: 500 }, { id: 'h1', t: 'Cánh thép', d: 'Đủ 12 huy hiệu Khó', v: () => Object.keys(PROG.hard || {}).length, n: 12, c: 1000 }, { id: 'm2', t: 'Huyền thoại', d: 'Đủ 36 sao', v: starSum, n: 36, c: 1000 },
   { id: 'm3', t: 'Kẻ thù cũ, bạn mới', d: 'Hoàn thành chương Tàn quân Quạ', v: () => [12, 13, 14, 15].filter(i => PROG.stars[i]).length, n: 4, c: 600 },
+  { id: 'm7', t: 'Dẹp xưởng rèn', d: 'Hoàn thành chương Lối tắt trong đá', v: () => [24, 25, 26].filter(i => PROG.stars[i]).length, n: 3, c: 700 },
   { id: 'b1', t: 'Kẻ săn trùm', d: 'Hạ trọn năm trùm ở Đấu trùm', v: () => PROG.rush ? PROG.rush.n : 0, n: 5, c: 800 },
   { id: 'r1', t: 'Tay đua vịnh', d: 'Lấy ba huy chương vàng ở Đua vòng sáng', v: () => Object.values(PROG.race || {}).filter(r => r.m == 3).length, n: 3, c: 600 },
   { id: 'p1', t: 'Người gác vịnh', d: 'Bay xong 10 cấp Tuần tra', v: () => ((PROG.patrol || {}).lv || 1) - 1, n: 10, c: 600 }, { id: 'p2', t: 'Mắt thần của vịnh', d: 'Bay xong 25 cấp Tuần tra', v: () => ((PROG.patrol || {}).lv || 1) - 1, n: 25, c: 1500 },

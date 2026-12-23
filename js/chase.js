@@ -15,9 +15,9 @@ MIS.push(
     { chase: [['jet', 2, 'tail'], ['jet', 2, 'tail']], g: 'Cắt đuôi', say: [['lam', 'Hai chiếc sau lưng! Lượn qua lại cho chúng bắn trượt!'], ['seu', 'Chờ nó vượt lên rồi hẵng bắn, cháu.']] },
     { chase: [['ace', 1, 'mine'], ['drone', 6, 'face'], ['ace', 2, 'mine']], g: 'Hạ tốp thả mìn', say: [['lam', 'Mìn! Chúng thả mìn lại phía sau! Bắn nổ hoặc lách qua!']] },
     { chase: [['jet', 2, 'tail'], ['ace', 2, 'mine']], g: 'Mở đường ra', say: [['lam', 'Sắp ra khỏi vùng băng rồi. Phía trước có ánh lửa lò rèn!']] }] },
-  { n: 'Quạ Thợ Rèn', ch: 6, th: 1, day: .35, zone: 2, can: 703, par: 105, fin: 1, b: 'Người đã đóng Pháo đài bay, Rồng Thép và Đảo Sắt. Ông ta đang chạy, mang theo mọi bản vẽ.', out: ['chua', 'Thầy dạy ta hàn cánh máy bay đầu tiên. Còn ta dạy lại thầy một điều. Có thứ không nên đóng.'], steps: [
+  { n: 'Quạ Thợ Rèn', ch: 6, th: 1, day: .35, zone: 2, can: 703, par: 105, fin: 1, b: 'Người đã đóng Pháo đài bay và Đảo Sắt. Ông ta đang chạy, mang theo mọi bản vẽ.', out: ['chua', 'Thầy dạy ta hàn cánh máy bay đầu tiên. Còn ta dạy lại thầy một điều. Có thứ không nên đóng.'], steps: [
     { chase: [['drone', 6, 'face'], ['jet', 2, 'tail'], ['ace', 2]], g: 'Phá vòng gác', say: [['chua', 'Quạ Thợ Rèn. Mọi thứ to lớn từng rơi xuống vịnh này đều do ông ta đóng.'], ['lam', 'Vậy hôm nay mình đóng cửa xưởng.']] },
-    { smith: 1, g: 'Hạ Quạ Thợ Rèn', say: [['chua', 'Kia rồi. Cẩn thận, ông ta sẽ bắn vách đá cho sập xuống đầu ngươi.']] }] }
+    { smith: 1, g: 'Hạ Quạ Thợ Rèn', say: [['ren', 'Học trò cũ, lại thêm một con én. Hẻm này do ta đào đấy.'], ['chua', 'Cẩn thận, ông ta sẽ bắn vách đá cho sập xuống đầu ngươi.']] }] }
 );
 Object.assign(CAUSE, { wall: ['Quệt vào đá trong hẻm', 'Thấy cột hay vách thì lo lái trước, bắn sau.'], mine: ['Vướng mìn', 'Mìn có đèn đỏ, bắn từ xa là nổ, hoặc lách sang bên.'] });
 
@@ -56,10 +56,11 @@ function railFly(e, dt) {
   if (R.how == 'mine' && R.gap > 170 && (R.mine -= dt) < 0) { R.mine = rnd(2.4, 3.6) / D().aim; dropMine(R.s - 14, R.x, R.y); }
 }
 function mineMesh() { // quả cầu sắt có gai, ở giữa là đèn đỏ
-  const g = GEO.mine = GEO.mine || (() => { const b = new Build(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; box(b, '#3a3240', Math.cos(a) * 1.5, 0, Math.sin(a) * 1.5, .7, .7, .7); } for (const s of [-1, 1]) box(b, '#3a3240', 0, s * 1.5, 0, .7, .7, .7); return b.geo(); })(), m = new THREE.Mesh(g, MAT.dull), c = new THREE.Mesh(GEO.sph, MAT.red); c.scale.setScalar(1.25); m.add(c); m.scale.setScalar(3.6); return m;
+  const g = GEO.mine = GEO.mine || (() => { const b = new Build(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; box(b, '#3a3240', Math.cos(a) * 1.5, 0, Math.sin(a) * 1.5, .7, .7, .7); } for (const s of [-1, 1]) box(b, '#3a3240', 0, s * 1.5, 0, .7, .7, .7); return b.geo(); })(), m = new THREE.Mesh(g, MAT.dull), c = new THREE.Mesh(GEO.sph, MAT.red); c.scale.setScalar(1.05); m.add(c); m.scale.setScalar(3.6); return m;
 }
 function dropMine(s, x, y) { const e = spawn('drone', railAt(s, x, y, T1), PL.f); scene.remove(e.m); e.m = mineMesh(); e.m.position.copy(e.pos); scene.add(e.m); e.mine = true; e.name = 'Mìn'; e.sc = 40; e.hp = e.max = 8; e.r = 10; e.rail = { s, x, y, t: 0 }; snd3('missile', e.pos, .3, 900); }
 
+const smithGeo = () => GEO.smith = GEO.smith || jetGeo({ c: ['#4a3a34', '#241a18', '#ff8a2a', '#ffcf5a'], span: 9.4, sweep: 3.6, tail: 'II', w: 1.5, tipY: -.3, canard: true });
 /* ---------- Quạ Thợ Rèn: rải hàng mìn chừa một khe, bắn sập vách, phóng tên lửa ngược, gọi tốp bám đuôi ---------- */
 function smithDo(e, dt, d) {
   const A = MI.gorge, R = e.rail, C = MI.cs, k = e.hp / e.max; R.want = k < .34 ? 175 : 215; if ((C.t -= dt) > 0) { if (e.burst > 0 && (e.e -= dt) < 0) { e.e = .1; e.burst--; eshot(e.pos.clone().addScaledVector(e.d, -14), 620, 2.3, .05); } }
@@ -69,7 +70,7 @@ function smithDo(e, dt, d) {
     else if (n % 4 == 0 && incoming() < D().mis) { for (const s of [-1, 1]) launch(T1.copy(e.pos).addScaledVector(e.d, -8).clone(), T2.copy(e.d).multiplyScalar(.2).addScaledVector(UP, .9).addScaledVector(goRt(A.nodes[A.k].h, v3()), s * .5).clone(), PL, true, 150, { coast: .7, dmg: 13 }); snd3('missile', e.pos, 1, 3000); }
     else { e.burst = 9; e.e = .3; SND.play('charge'); } }
   if (C.again > 0 && (C.again -= dt) <= 0) A.nextFall = 1;
-  if (k < C.next) { const one = C.next > .5; C.next = one ? .33 : -1; for (let j = 0; j < 2; j++) railSpawn(one ? 'jet' : 'ace', 'tail', j, 2); talk(one ? 'chua' : 'lam', one ? 'Thợ học việc của ông ta kìa. Sau lưng ngươi!' : 'Ông ta cháy rồi! Dồn hết vào đi!'); }
+  if (k < C.next) { const one = C.next > .5; C.next = one ? .33 : -1; for (let j = 0; j < 2; j++) railSpawn(one ? 'jet' : 'ace', 'tail', j, 2); talk(one ? 'chua' : 'ren', one ? 'Thợ học việc của ông ta kìa. Sau lưng ngươi!' : 'Cái máy này ta đóng cho ta. Không rơi dễ thế đâu!'); }
   if (k < .66 && Math.random() < dt * 26 * (1.2 - k)) puff(e.pos.x, e.pos.y + 3, e.pos.z, e.vel.x * .5, 5, e.vel.z * .5, 1.4, 4, 15, Math.random() < .4 ? FIRE : SMOKE, .2, .16, .18, .8, .6, 3);
 }
 
@@ -79,7 +80,7 @@ function updateChase(dt) {
   const A = MI.gorge, C = MI.cs; goBody(A, dt); for (const e of ents) if (e.rail && e.dead && e.fuse > 1.3) e.fuse = rnd(.4, 1.3); // xác máy bay nổ sớm, khỏi xuyên vách
   if (A.nextFall < 1e8 && A.nextFall > A.d) A.nextFall = 1e9;
   if (CINE.ch && CINE.in > 0) return; MI.low = Math.min(MI.low, PL.hp / hero().hp); if (MI.end) { if ((MI.end -= dt) <= 0) finishMission(); return; } MI.t += dt; MI.c += dt; const s = MI.s;
-  if (C.step != MI.k) { C.step = MI.k; C.s0 = A.d; C.q = (s.chase || []).slice(); C.t = 3; C.next = .66; C.n = 0; if (s.smith) { SND.mood(2); GEO.smith = GEO.smith || jetGeo({ c: ['#4a3a34', '#241a18', '#ff8a2a', '#ffcf5a'], span: 9.4, sweep: 3.6, tail: 'II', w: 1.5, tipY: -.3, canard: true }); const e = C.boss = railSpawn('king', '', 0, 1, 'smith'); e.smith = true; e.name = 'Quạ Thợ Rèn'; e.max = e.hp *= s.smith * 1.5; say('Quạ Thợ Rèn', 'Bám theo, đừng để ông ta thoát', 3); } }
+  if (C.step != MI.k) { C.step = MI.k; C.s0 = A.d; C.q = (s.chase || []).slice(); C.t = 3; C.next = .66; C.n = 0; if (s.smith) { SND.mood(2); smithGeo(); const e = C.boss = railSpawn('king', '', 0, 1, 'smith'); e.smith = true; e.name = 'Quạ Thợ Rèn'; e.max = e.hp *= s.smith * 1.5; say('Quạ Thợ Rèn', 'Bám theo, đừng để ông ta thoát', 3); } }
   // Trợ ngắm cho cảm ứng và tay cầm: mũi đã gần đúng hướng thì kéo nhẹ theo địch, vì vừa né đá vừa ngắm bằng ngón cái là khó
   const g = PL.tgt; if (opt.aim && (isTouch || PAD.on) && g && g.rail && alive(g) && !g.dead) { const w = v3().copy(lead(g, 1250)).sub(PL.pos).normalize(), a = Math.acos(clamp(w.dot(PL.f), -1, 1)); if (a > .01 && a < .3) { const ax = T3.crossVectors(PL.f, w).normalize(); PL.q.premultiply(TQ.setFromAxisAngle(ax, Math.min(a, .3 * dt))); } }
   if (s.run) { if (A.d - C.s0 > s.run) nextStep(); return; }
