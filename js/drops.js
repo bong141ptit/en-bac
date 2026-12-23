@@ -23,7 +23,7 @@ function updateDrops(dt) {
   drops = drops.filter(d => {
     d.t += dt; const l = d.p.distanceTo(PL.pos), t = DROPS[d.k]; if (l < 330 || d.v) { d.v = Math.min(900, d.v + 700 * dt); d.p.addScaledVector(T1.copy(PL.pos).sub(d.p).normalize(), Math.min(l, (d.v + PL.spd) * dt)); } else d.p.y = Math.max(50, d.p.y - 9 * dt);
     d.m.position.copy(d.p); d.m.rotation.y += dt * 2.5; if (Math.random() < dt * 14 * FX.scale) puff(d.p.x, d.p.y, d.p.z, rnd(-5, 5), rnd(-2, 7), rnd(-5, 5), .7, 2.6, .4, GLOW, ...t.c, .8, 1);
-    if (l < 24 && !G.over) { t.on(); pop(T1.copy(PL.pos).addScaledVector(PL.f, 70), t.n); SND.play('drop'); buzz(20); puff(PL.pos.x, PL.pos.y, PL.pos.z, PL.vel.x, PL.vel.y, PL.vel.z, .5, 5, 34, RING, ...t.c, .7); scene.remove(d.m); return false; }
+    if (l < 24 && !G.over) { t.on(); if (!t.mesh) pop(T1.copy(PL.pos).addScaledVector(PL.f, 70), t.n); SND.play('drop'); buzz(20); puff(PL.pos.x, PL.pos.y, PL.pos.z, PL.vel.x, PL.vel.y, PL.vel.z, .5, 5, 34, RING, ...t.c, .7); scene.remove(d.m); return false; }
     if (d.t > 16) { scene.remove(d.m); return false; } return true;
   });
 }

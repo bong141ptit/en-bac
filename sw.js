@@ -1,6 +1,6 @@
 // Chơi được khi mất mạng: tệp của game lấy bản mới trên mạng trước, mất mạng mới dùng bản đã lưu.
 // Thư viện và phông chữ có số phiên bản cố định nên dùng bản đã lưu luôn.
-const C = 'enbac-91';
+const C = 'enbac-92';
 const FILES = ['./', 'style.css', 'icon.png', 'app.webmanifest', ...['audio', 'world', 'fx', 'models', 'gear', 'story', 'extra', 'sights', 'pad', 'photo', 'drops', 'season', 'foes', 'dragon', 'gold', 'boss', 'rush', 'race', 'rival', 'patrol', 'events', 'skill', 'gates', 'isle', 'mastery', 'legend', 'village', 'war', 'calm', 'mate', 'land', 'gorge', 'twist', 'cause', 'chase', 'hunt', 'codex', 'hangar', 'game'].map(f => `js/${f}.js`)];
 const LIB = /cdn\.jsdelivr\.net|unpkg\.com|fonts\.(googleapis|gstatic)\.com/;
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); });
