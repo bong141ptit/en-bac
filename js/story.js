@@ -161,10 +161,10 @@ const MIS = [
     { foe: { jet: 2, ace: 2 }, g: 'Hạ tốp tuần tiễu', say: [['trang', 'Máy bay kiểu Quạ, nhưng không có phù hiệu. Ai đã đóng chúng?']] }] },
   { n: 'Hạm đội không cờ', ch: 5, day: .22, par: 130, b: 'Tàu chiến không treo cờ, kéo theo những tấm lưới thép dài cả cây số.', out: ['lam', 'Tôi giải mã được rồi. Lưới thép, mồi ngọc, lồng dưới nước. Chúng tới bắt Cá Chình.'], steps: [
     { foe: { ship: 2, guard: 2 }, only: 'ship', g: 'Đánh chìm tàu', say: [['lam', 'Hai tàu chiến, không cờ, không trả lời điện đàm.'], ['chua', 'Kẻ giấu cờ là kẻ biết mình đang làm chuyện xấu. Ta rành mà.']] },
-    { foe: { bomber: 2, night: 2, ace: 1 }, g: 'Chặn tốp tiếp viện', say: [['lam', 'Oanh tạc cơ từ ngoài khơi! Chúng cất cánh từ đâu, ngoài đó làm gì có sân bay?']] }] },
+    { foe: { bomber: 2, night: 1, ace: 1, aid: 1 }, g: 'Chặn tốp tiếp viện', say: [['lam', 'Oanh tạc cơ từ ngoài khơi! Chúng cất cánh từ đâu, ngoài đó làm gì có sân bay?']] }] },
   { n: 'Lưới bắt rồng', ch: 5, day: .12, th: 2, par: 125, b: 'Cá Chình mắc lưới dưới đáy vịnh. Giữ bầu trời cho tới khi Lam cắt xong dây.', out: ['seu', 'Cá Chình thoát rồi. Còn hòn đảo kia vừa đổi hướng, và nó đang tiến về phía làng chài.'], steps: [
     { foe: { zep: 1, nest: 1, guard: 1 }, g: 'Cắt neo lưới', say: [['lam', 'Khí cầu và trạm trên đảo đang kéo hai đầu lưới. Hạ cả hai!']] },
-    { dur: 75, wave: [{ guard: 1, drone: 4 }, { ace: 3 }, { night: 2, jet: 2 }], g: 'Trụ vững', say: [['lam', 'Lưới chùng rồi! Cho tôi hơn một phút để cắt nốt dây!'], ['chua', 'Một con rồng, một cô gái và một cái kìm. Ta già thật rồi.']] }] },
+    { dur: 75, wave: [{ guard: 1, drone: 4 }, { ace: 2, aid: 1 }, { night: 2, jet: 2 }], g: 'Trụ vững', say: [['lam', 'Lưới chùng rồi! Cho tôi hơn một phút để cắt nốt dây!'], ['chua', 'Một con rồng, một cô gái và một cái kìm. Ta già thật rồi.']] }] },
   { n: 'Đảo Sắt', ch: 5, day: .42, par: 220, fin: 1, b: 'Vỏ đá, ruột thép, bốn mắt ra đa. Kẻ săn rồng đang ở ngay trước cửa vịnh.', out: ['lam', 'Nó chìm rồi! Cá Chình lượn quanh chỗ đó hai vòng rồi mới lặn. Chắc là cảm ơn cậu đấy.'], steps: [
     { foe: { ace: 1, jet: 3 }, g: 'Phá vòng gác', say: [['lam', 'Hòn đảo ở ngay trước mặt. Tốp gác đang bay ra!'], ['seu', 'Cả vịnh ở sau lưng cháu. Bay cho thẳng, bắn cho chắc.']] },
     { isle: 1, g: 'Đánh chìm Đảo Sắt', say: [['lam', 'Bốn mắt ra đa trên bốn đỉnh đá! Bắn vỡ mắt là đá rụng!'], ['chua', 'Cả một con tàu đội lốt đảo. Ta mà nghĩ ra thì ngày xưa đã thắng.']] }] }

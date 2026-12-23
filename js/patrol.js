@@ -9,9 +9,9 @@ function patrolState() {
 }
 function patrolGen(lv, seed) {
   let z = (seed + lv * 7919) >>> 0; const R = () => { z = (z + 0x6D2B79F5) >>> 0; let t = z; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }, one = L => L[R() * L.length | 0], n = (a, b) => a + (R() * (b - a + 1) | 0);
-  const [at, th] = one(PATROL_AT), power = Math.min(8.5, 2.8 + lv * .32), COST = { jet: 1, ace: 2, guard: 1.6, night: 1.6, drone: .35 };
+  const [at, th] = one(PATROL_AT), power = Math.min(8.5, 2.8 + lv * .32), COST = { jet: 1, ace: 2, guard: 1.6, night: 1.6, aid: 1.4, drone: .35 };
   // Tốp địch theo sức mạnh cho trước; kiểu khó chỉ xuất hiện khi cấp đủ cao
-  const group = p => { const f = {}; let k = 0; while (p > .3 && k < 9) { const c = one(['jet', 'jet', 'drone', 'drone', lv > 2 ? 'ace' : 'jet', lv > 4 ? 'guard' : 'jet', lv > 6 ? 'night' : 'drone']); if (COST[c] > p + .4) { p -= .4; continue; } const q = c == 'drone' ? 3 : 1; f[c] = (f[c] || 0) + q; k += q; p -= COST[c] * q; } return k ? f : { jet: 1 }; };
+  const group = p => { const f = {}; let k = 0; while (p > .3 && k < 9) { const c = one(['jet', 'jet', 'drone', 'drone', lv > 2 ? 'ace' : 'jet', lv > 4 ? 'guard' : 'jet', ...(lv > 9 ? ['aid'] : []), lv > 6 ? 'night' : 'drone']); if (COST[c] > p + .4) { p -= .4; continue; } const q = c == 'drone' ? 3 : 1; f[c] = (f[c] || 0) + q; k += q; p -= COST[c] * q; } return k ? f : { jet: 1 }; };
   const KIND = {
     rings: () => ({ rings: n(5, 7), g: 'Vòng tuần tra', say: [['lam', one(['Bay hết các vòng để quét khu vực này nhé.', 'Ra đa cần một đường bay chuẩn. Theo vòng sáng.'])]] }),
     dash: () => ({ rings: 7, limit: 46, g: 'Bám tín hiệu', fail: 'Tín hiệu đã tắt', say: [['lam', 'Có tín hiệu cầu cứu, yếu lắm! Bay nhanh lên!']] }),

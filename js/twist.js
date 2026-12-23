@@ -21,4 +21,4 @@ function twistKill(e) {
   if (e.lead) { TW.lead = null; let n = 0; for (const x of ents) if (x !== e && alive(x) && !x.dead && !isBoss(x) && !x.par && !x.gold) { x.gun = Math.max(x.gun, rnd(6, 9)); x.mis = Math.max(x.mis, rnd(8, 12)); x.burst = 0; if (x.st) { x.st = 'brk'; x.t = rnd(5, 8); x.side.set(rnd(-1, 1), rnd(-.1, .5), rnd(-1, 1)).normalize(); } x.hp = Math.min(x.hp, Math.max(1, x.hp - x.max * .35)); n++; } if (n) { say('Bầy quạ rối loạn', 'Chúng ngừng bắn, đánh ngay', 2.6); SND.play('win'); G.slow = Math.max(G.slow, .4); } }
   else if (TW.k == 'loot' && !e.par && !e.gold && !isBoss(e) && (e.kind != 'drone' || Math.random() < .3)) { const h = PL.hp / hero().hp; putDrop(h < .5 && Math.random() < .6 ? 'hp' : ['hp', 'mis', 'pow', 'sp'][Math.random() * 4 | 0], e.pos.clone()); }
 }
-function drawTwist() { const e = TW.lead; if (!e || !alive(e) || G.over || PL.tgt === e) return; mark(e.pos, '', '#ffd25e'); }
+function drawTwist() { drawAid(); const e = TW.lead; if (!e || !alive(e) || G.over || PL.tgt === e) return; mark(e.pos, '', '#ffd25e'); }

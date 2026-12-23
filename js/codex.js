@@ -11,6 +11,7 @@ const CODEX = [
   { id: 'zep', n: 'Khí cầu pháo', mi: 10, d: 'Pháo đài nhỏ trôi trên trời, phóng tên lửa từng cặp.', tip: 'Để dành bẫy nhiệt. Áp sát bên hông rồi xả súng.' },
   { id: 'guard', n: 'Quạ Khiên', mi: 10, d: 'Tấm khiên trước mũi chặn mọi viên đạn.', tip: 'Sau lưng nó không có gì che. Tuyệt chiêu thì xuyên được khiên.' },
   { id: 'night', n: 'Quạ Đêm', mi: 12, d: 'Tàng hình lúc rình mồi, hiện ra khi nổ súng.', tip: 'Nhìn vệt khói ở đầu cánh để đoán nó đang ở đâu.' },
+  { id: 'aid', n: 'Quạ Tiếp Sức', mi: 21, d: 'Không bắn ai, chỉ nối dây vá vỏ cho đồng đội.', tip: 'Con được nối khó hạ gấp đôi. Hạ kẻ nối dây trước, nó rơi sẽ nhả bộ sửa chữa.' },
   { id: 'gold', n: 'Quạ Vàng', d: 'Chở đầy của cải và chỉ biết bỏ chạy.', tip: 'Nó chuồn sau hơn nửa phút. Gặp là tăng tốc đuổi ngay.' },
   { id: 'king', n: 'Quạ Chúa', mi: 7, d: 'Kẻ từng bay cánh trái cho Bác Sếu, nay là bạn.', tip: 'Đường đỏ là Tia Hắc Nhật, rời khỏi nó trong một giây rưỡi.' },
   { id: 'twin', n: 'Song sinh Quạ Trắng', mi: 15, d: 'Một đứa bắn, một đứa vòng ra sau.', tip: 'Dồn hỏa lực vào một đứa. Còn một mình là nó rối.' },
@@ -20,7 +21,7 @@ const CODEX = [
   { id: 'mine', n: 'Mìn hàn tay', mi: 25, d: 'Quạ thả lại sau lưng khi chạy trốn trong hẻm đá.', tip: 'Vòng đỏ nhấp nháy là nó. Một viên đạn là nổ, hoặc lách sang bên.' },
   { id: 'smith', n: 'Quạ Thợ Rèn', mi: 26, d: 'Người đóng Pháo đài bay và Đảo Sắt, nay sửa thuyền cho làng.', tip: 'Hàng mìn luôn chừa một khe. Vách đá nổ thì nhìn lên trước khi lách.' }
 ];
-const foeKey = e => e.smith ? 'smith' : e.mine ? 'mine' : e.gold ? 'gold' : e.guard ? 'guard' : e.night ? 'night' : e.name == 'Quạ Trắng' || e.name == 'Quạ Xám' ? 'twin' : e.kind;
+const foeKey = e => e.smith ? 'smith' : e.mine ? 'mine' : e.gold ? 'gold' : e.guard ? 'guard' : e.night ? 'night' : e.aid ? 'aid' : e.name == 'Quạ Trắng' || e.name == 'Quạ Xám' ? 'twin' : e.kind;
 const codexOk = c => !!(PROG.seen || {})[c.id] || c.mi !== undefined && !!PROG.stars[c.mi];
 function seeFoe(e) { const k = foeKey(e); if (e.par || !e.sc) return; const s = PROG.seen = PROG.seen || {}, c = CODEX.find(c => c.id == k); if (!c) return; if (!codexOk(c)) { logNote('Sổ tay có thêm ' + c.n); } s[k] = (s[k] || 0) + 1; G.dirty = true; }
 function codexModel(c) {
@@ -35,7 +36,7 @@ function codexModel(c) {
   if (c.id == 'smith') smithGeo(); const jet = (k, x = 0, z = 0) => { const m = jetMesh(GEO[k], false); m.position.set(x, 0, z); m.flames.forEach(f => f.visible = false); if (dark) m.children.forEach(o => o.material = MAT.shade); m.children[0].castShadow = true; g.add(m); return m; };
   if (c.id == 'mine') { const m = mineMesh(); m.scale.setScalar(1.5); m.position.y = .6; if (dark) m.traverse(o => { if (o.isMesh) o.material = MAT.shade; }); g.add(m); g.anim = () => { m.rotation.y = HG.t * .8; }; return g; }
   if (c.id == 'twin') { jet('twinA', -3.4, -1.5).scale.setScalar(.72); jet('twinB', 3.4, 2).scale.setScalar(.72); return g; }
-  if (['jet', 'ace', 'guard', 'night', 'gold', 'king', 'smith'].includes(c.id)) { const m = jet(c.id == 'jet' ? 'fighter' : c.id); if (c.id == 'guard' && !dark) { const s = new THREE.Mesh(GEO.cap, MAT.cap); s.scale.setScalar(.78); m.add(s); g.anim = () => { MAT.cap.uniforms.t.value = HG.t; }; } return g; }
+  if (['jet', 'ace', 'guard', 'night', 'aid', 'gold', 'king', 'smith'].includes(c.id)) { const m = jet(c.id == 'jet' ? 'fighter' : c.id); if (c.id == 'guard' && !dark) { const s = new THREE.Mesh(GEO.cap, MAT.cap); s.scale.setScalar(.78); m.add(s); g.anim = () => { MAT.cap.uniforms.t.value = HG.t; }; } return g; }
   const geo = { drone: GEO.drone, bomber: GEO.bomber, ship: GEO.ship, zep: GEO.balloon, nest: GEO.nest, fort: GEO.fort, isle: GEO.isle }[c.id], b = (geo.computeBoundingBox(), geo.boundingBox), w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z), k = (c.id == 'drone' ? 7 : c.id == 'zep' ? 10 : 15) / w;
   if (c.id == 'nest') { if (!GEO.nestB) { GEO.nestB = GEO.nest.clone(); GEO.nestB.setDrawRange(96, 1e9); } add(GEO.nestB, MAT.dull, .15, [0, .7, 0]); const o = add(GEO.dish, MAT.dull, .15, [0, 2.05, 0]); g.anim = () => { o.rotation.y = HG.t * .7; }; return g; }
   add(geo, c.id == 'zep' && MAT.zep || MAT.dull, k, [-(b.max.x + b.min.x) / 2 * k, Math.max(-(b.max.y + b.min.y) / 2 * k, -b.min.y * k - 2.2), -(b.max.z + b.min.z) / 2 * k]); return g;

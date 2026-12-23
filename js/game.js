@@ -193,7 +193,7 @@ function updateEnts(dt) {
       const king = e.kind == 'king', ace = king || e.kind == 'ace', want = to.clone(); if (e.st == 'in' && (d < 1800 || e.t < -6)) e.st = 'atk';
       if (e.st == 'atk') { want.copy(tg.pos).addScaledVector(tg.vel, clamp(d / 500, 0, 1.500)).sub(e.pos).normalize(); if (d < 230 || e.t < -13) { e.st = 'brk'; e.t = rnd(3, 5.500); e.side.set(rnd(-1, 1), rnd(-.25, .4), rnd(-1, 1)).addScaledVector(PL.f, 1.100).normalize(); } }
       if (d < 130 && tg === PL && (e.fb || 0) < G.t) { e.fb = G.t + 3; snd3('fly', e.pos, 1, 600); G.shake = Math.max(G.shake, .3); } if (e.st == 'brk') { want.copy(e.side); if (e.t < 0) { e.st = 'atk'; e.t = 0; } } if (e.hitT > 0) { e.hitT -= dt; want.addScaledVector(T1.set(Math.sin(G.t * 1.700 + e.r), Math.cos(G.t * 1.300) * .5, Math.cos(G.t * 1.700)), .9).normalize(); }
-      if (e.night) nightFly(e, d, dt); const ov = passFly(e, want, d, dt);
+      if (e.night) nightFly(e, d, dt); const ov = e.aid && aidFly(e, want, d, dt) ? false : passFly(e, want, d, dt);
       if (e.gold) { goldFly(e, want, d, dt); if (e.gone) continue; }
       if (e.pos.y < 160) want.y += 1.200 * (1 - e.pos.y / 160) + .2; if (e.pos.y > 3000) want.y -= .8; for (const s of isl.list) if (e.pos.y < s.h + 90 && (e.pos.x - s.x) ** 2 + (e.pos.z - s.z) ** 2 < (s.r + 280) ** 2) { want.y += 1.600; break; } want.normalize(); turn(e, want, ov ? 1.7 : king ? .92 : ace ? .82 : .6, dt); e.spd = lerp(e.spd, ov ? PL.spd + 190 : e.gold ? (d < 700 ? 235 : 165) : d > 2600 ? 330 : king ? 225 : ace ? 205 : 172, dt * (ov ? 2.2 : .7)); e.pos.addScaledVector(e.d, e.spd * dt); e.vel.copy(e.d).multiplyScalar(e.spd); orient(e, e.m, e.bank);
       const c = e.d.dot(to); if (e.st == 'atk' && c > .985 && d < 1000 && e.gun < 0) { e.burst = king ? 14 : ace ? 10 : 6; e.gun = rnd(1.800, 3.600) / D().aim; } if (e.burst > 0 && (e.e -= dt) < 0) { e.e = .085; e.burst--; eshot(e.pos.clone().addScaledVector(e.d, 12), 700, 3, .022, tg); }
@@ -201,13 +201,13 @@ function updateEnts(dt) {
     }
     if (e.hp < e.max * .5 && (e.sm = (e.sm || 0) - dt) < 0) { e.sm = .05 / FX.scale; puff(e.pos.x, e.pos.y, e.pos.z, e.vel.x * .3, e.vel.y * .3, e.vel.z * .3, rnd(1, 2), 2, 9, SMOKE, .2, .17, .2, .5, 1, 2); } if (e.pos.distanceTo(PL.pos) < e.r + 5 && PL.inv <= 0) { hurt(30, 'touch'); damage(e, 80); PL.inv = 1; }
   }
-  ents = ents.filter(e => !e.gone);
+  ents = ents.filter(e => !e.gone); for (const e of ents) if (e.aid && !e.dead) aidDraw(e);
 }
 function rm(e) { e.gone = true; (e.par ? e.par.m : scene).remove(e.m); if (e.rib) e.rib.dispose(); }
-function damage(e, n) { if (!(n > 0) || !alive(e) || e.dead) return; if (e.shield) { G.hitS = .15; return; } e.hp -= n; e.hitT = 2; G.hitM = .12; if (e.aim && Math.random() < .12) e.aim = null; if (e.hp <= 0) kill(e); }
+function damage(e, n) { if (!(n > 0) || !alive(e) || e.dead) return; if (e.shield) { G.hitS = .15; return; } if (e.aidT > G.t) n = aidHit(e, n); e.hp -= n; e.hitT = 2; G.hitM = .12; if (e.aim && Math.random() < .12) e.aim = null; if (e.hp <= 0) kill(e); }
 const farK = p => clamp(p.distanceTo(PL.pos) / 420, 1, 2); // vụ nổ ở xa phóng to lên để màn hình điện thoại vẫn thấy rõ
 function kill(e) {
-  twistKill(e);  seeFoe(e); ev('kill'); if (e.sc && !e.par) addMas(isBoss(e) ? 12 : e.sc > 500 ? 4 : e.kind == 'drone' ? 1 : 2); if (e.kind == 'nest') ev('nest'); if (e.kind == 'ace' || e.kind == 'king') ev('ace'); perkKill(e); G.combo++; G.comboT = 9; if (e.gold) goldDown(e); else if (e.kind == 'ace') bark('ace'); else if (e.kind == 'bomber' || e.kind == 'ship' || e.kind == 'nest' || e.kind == 'zep') bark('big'); else if (G.combo == 4 || G.combo == 8) bark('multi');
+  twistKill(e); if (e.aid) aidDown(e); seeFoe(e); ev('kill'); if (e.sc && !e.par) addMas(isBoss(e) ? 12 : e.sc > 500 ? 4 : e.kind == 'drone' ? 1 : 2); if (e.kind == 'nest') ev('nest'); if (e.kind == 'ace' || e.kind == 'king') ev('ace'); perkKill(e); G.combo++; G.comboT = 9; if (e.gold) goldDown(e); else if (e.kind == 'ace') bark('ace'); else if (e.kind == 'bomber' || e.kind == 'ship' || e.kind == 'nest' || e.kind == 'zep') bark('big'); else if (G.combo == 4 || G.combo == 8) bark('multi');
   if (MI && !MI.end && !MI.s.king && !MI.s.twin && !MI.s.fort && !MI.m.steps[MI.k + 1] && !queue.length && MI.s.foe && (!MI.s.only || e.kind == MI.s.only) && foes(MI.s.only) <= 1 && !e.par && !e.gold) G.slow = Math.max(G.slow, 1.1); // phát bắn kết thúc nhiệm vụ: chậm lại cho đã mắt
   const pts = e.sc * Math.min(5, 1 + (G.combo - 1) * .25) | 0; G.score += pts; G.kills++; G.killM = .45; SND.play('kill', { n: G.combo }); buzz(35); if (G.combo > 1 && !e.par) G.chain = { t: 1.6, s: G.combo == 2 ? 'Hạ đôi' : G.combo == 3 ? 'Hạ ba' : 'Liên hoàn ' + G.combo }; PL.sw = Math.min(1, PL.sw + (e.sc > 500 ? .34 : .22) * hero().chg); pop(e.pos, '+' + pts); snd3('boom', e.pos, 1, 4200); const d = e.pos.distanceTo(PL.pos), two = G.lk && G.t - G.lk < .35; G.lk = G.t; if (!e.par && e.kind != 'drone' && e.sc) { const b = Math.round(e.sc * .3 / 10) * 10; if (two) praise('Một mũi hai Quạ', b, .1); else if (PL.hp < hero().hp * .25) praise('Lội ngược dòng', b, .1); else if (d < 170) praise('Áp sát', b); else if (d > 1100) praise('Bắn xa', b); } G.shake = Math.max(G.shake, clamp(1 - d / 700, 0, 1) * .8);
   if (e.par) { explode(e.pos, e.par.vel, 3); e.par.m.remove(e.m); if (e.g) e.par.m.remove(e.g); e.gone = true; const left = e.par.parts.filter(p => p.kind == 'engine' && p.hp > 0).length; if (e.par.kind == 'drag') return gemDown(e, left); if (e.par.kind == 'isle') return isleDown(e, left); if (e.kind == 'engine') { PL.hp = Math.min(hero().hp, PL.hp + 25); PL.mis = Math.max(PL.mis, 2); if (left) say('Còn ' + left + ' động cơ', 'Thu được bộ sửa chữa'); else { e.par.shield = false; say('Lõi pháo đài đã lộ', 'Dồn toàn bộ hỏa lực vào thân chính', 4); SND.play('wave'); } } return; }
@@ -295,10 +295,10 @@ const WAVES = [
 // Từ vòng thứ hai của chế độ vô tận, mỗi đợt rút một đội hình khác nhau; trùm luân phiên Quạ Chúa và pháo đài
 const MIX = [
   { n: 'Bầy Quạ con', s: 'Bắn từ xa, đừng để chúng chạm vào mình', l: { drone: 12, jet: 2 } }, { n: 'Song kiếm đỏ', s: 'Hai tốp Quạ Đỏ kẹp hai bên', l: { ace: 5, drone: 3 } },
-  { n: 'Pháo trời', s: 'Hai Khí cầu pháo có tiêm kích hộ tống', l: { zep: 2, jet: 4 } }, { n: 'Thảm bom', s: 'Oanh tạc cơ bay dày đặc', l: { bomber: 5, ace: 2 } },
+  { n: 'Pháo trời', s: 'Hai Khí cầu pháo có tiêm kích hộ tống', l: { zep: 2, jet: 4 } }, { n: 'Thảm bom', s: 'Oanh tạc cơ bay dày đặc', l: { bomber: 4, ace: 2, aid: 1 } },
   { n: 'Biển lửa', s: 'Hạm đội và Quạ con cùng đánh tới', l: { ship: 3, drone: 7, jet: 2 } }, { n: 'Hỗn chiến', s: 'Mỗi loại một ít, cái nào cũng khó chịu', l: { jet: 3, ace: 2, bomber: 1, zep: 1, drone: 4 } },
   { n: 'Vòng vây', s: 'Chúng đông lắm. Bay nhanh mà thoát', l: { jet: 9 } },
-  { n: 'Tường khiên', s: 'Vòng ra sau lưng mới bắn thủng', l: { guard: 4, jet: 2, ace: 1 } }, { n: 'Đàn Quạ Đêm', s: 'Nhìn vệt khói cánh mà đoán chúng ở đâu', l: { night: 5, drone: 3 } }, { n: 'Đảo pháo', s: 'Bay thấp dưới 200 mét để ra đa mất dấu', l: { nest: 2, jet: 4 } }
+  { n: 'Tường khiên', s: 'Vòng ra sau lưng mới bắn thủng', l: { guard: 4, jet: 2, ace: 1 } }, { n: 'Đàn Quạ Đêm', s: 'Nhìn vệt khói cánh mà đoán chúng ở đâu', l: { night: 5, drone: 3 } }, { n: 'Đảo pháo', s: 'Bay thấp dưới 200 mét để ra đa mất dấu', l: { nest: 2, jet: 4 } }, { n: 'Dây tiếp sức', s: 'Cắt dây xanh trước rồi hãy đánh con được nối', l: { aid: 2, ace: 2, jet: 2 } }
 ];
 const KINGW = { n: 'Quạ Chúa', s: 'Hắn quay lại đòi món nợ cũ', boss: true, f() { const p = PL.pos.clone().addScaledVector(PL.f, 2300).setY(clamp(PL.pos.y + 200, 600, 1800)); spawn('king', p, PL.f.clone().negate()); formation({ jet: 1 + G.loop }, 2700); } };
 const DRAGW = { n: 'Rồng Thép', s: 'Bắn vỡ ngọc trên lưng nó trước', boss: true, f() { spawnDragon({ gem: 5, hp: .9 }); } };
@@ -308,7 +308,7 @@ function waveOf(i) { if (!G.loop) return WAVES[i]; if (i == 5) return [WAVES[5],
 const saveRun = () => store.set('cp', { wave: G.wave, score: G.score, loop: G.loop, hero: opt.hero, diff: opt.diff, perks: G.perks, revived: G.revived });
 function startWave(i) {
   G.wave = i; G.next = 0; heatUp(G.loop * 6 + i); const w = waveOf(i), tw = pickTwist(w), dir = U.uSun.value.clone().setY(0).normalize(); setDay(clamp(.08 + i * .16, 0, 1), [[0, 0, 1, 1, 2, 2], [0, 3, 3, 1, 2, 3], [4, 4, 1, 2, 3, 3], [4, 0, 2, 3, 4, 4]][G.loop % 4][i]); say(w.boss ? 'Cảnh báo: ' + w.n : 'Đợt ' + (G.loop * 6 + i + 1) + ': ' + w.n, tw ? tw.n + ': ' + tw.s : w.s, 5); SND.play('wave'); SND.mood(w.boss ? 2 : 1); saveRun();
-  PROG.bestWave = Math.max(PROG.bestWave || 0, G.loop * 6 + i + 1); saveProg(); const l = {}; w.f((k, n) => l[k] = n + (G.loop > 1 && k != 'ship' && k != 'nest' && k != 'zep' ? Math.min(3, G.loop - 1) : G.loop == 1 && !w.boss ? { jet: 2, ace: 1, drone: 3, guard: 1, night: 1 }[k] || 0 : 0)); formation(l); runTwist(); if (!w.boss && G.loop * 6 + i > 0) { maybeGold(.3); if (G.loop * 6 + i > 1) maybeEvent(.4); }
+  PROG.bestWave = Math.max(PROG.bestWave || 0, G.loop * 6 + i + 1); saveProg(); const l = {}; w.f((k, n) => l[k] = n + (G.loop > 1 && k != 'ship' && k != 'nest' && k != 'zep' && k != 'aid' ? Math.min(3, G.loop - 1) : G.loop == 1 && !w.boss ? { jet: 2, ace: 1, drone: 3, guard: 1, night: 1 }[k] || 0 : 0)); formation(l); runTwist(); if (!w.boss && G.loop * 6 + i > 0) { maybeGold(.3); if (G.loop * 6 + i > 1) maybeEvent(.4); }
 }
 // Thả một đội hình địch; near: đồng minh mà một phần địch sẽ nhắm vào
 function formation(list, dist = 2500, near) {
@@ -425,7 +425,7 @@ const draw = () => post.render(G.hangar ? HG.sc : scene, cam);
 // Vẽ thử mọi loại vật thể một lần lúc tải, để lần xuất hiện đầu tiên giữa trận không bị khựng
 function warm() {
   const p = cam.position.clone().addScaledVector(cam.getWorldDirection(v3()), 60), L = []; const put = (g, m) => { const o = new THREE.Mesh(g, m); o.position.copy(p); o.scale.setScalar(.2); o.castShadow = o.receiveShadow = true; scene.add(o); L.push(o); };
-  for (const g of ['fighter', 'ace', 'king', 'gold', 'guard', 'night', 'twinA', 'twinB', 'seu', 'drone', 'bomber', 'ship', 'nest', 'dish', 'fort', 'isle', 'dHead', 'dSeg', 'dLeg', 'missile', 'balloon']) put(GEO[g], MAT.dull); for (const m of ['red', 'hot', 'cold', 'flame', 'flameE', 'ring']) put(GEO.sph, MAT[m]);
+  for (const g of ['fighter', 'ace', 'king', 'gold', 'guard', 'night', 'aid', 'twinA', 'twinB', 'seu', 'drone', 'bomber', 'ship', 'nest', 'dish', 'fort', 'isle', 'dHead', 'dSeg', 'dLeg', 'missile', 'balloon']) put(GEO[g], MAT.dull); for (const m of ['red', 'hot', 'cold', 'flame', 'flameE', 'ring']) put(GEO.sph, MAT[m]);
   gateMesh(); GT.m.position.copy(p).setY(0); GT.m.visible = true; L.push(spoutMesh()); L[L.length - 1].position.copy(p).setY(0); explode(p, v3(), 1); streak(p, T1.copy(p).setY(p.y + 5), 1, 1, 1, 1); updateFx(.016, cam); flushStreaks(); draw(); setCloak(true); draw(); setCloak(false); clearGate(); for (const o of L) scene.remove(o); FX.n = 0; FX.sparks = []; FX.debris = []; FX.lp = 0; updateFx(.016, cam); flushStreaks();
 }
 let last = 0, acc = 0, cnt = 0, bad = 0, good = 0, floor = 1, slowAt = null, locked = 0;
