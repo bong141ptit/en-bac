@@ -62,6 +62,7 @@ function ringDown(q, left) {
   e.shield = false; RG.L = []; e.bt = 4; say('Khiên lõi đã tắt', 'Bắn thẳng vào tâm vành', 4); SND.play('wave'); G.white = Math.max(G.white, .3); talk('ren', 'Lõi hở rồi! Bắn đi, đừng thương tiếc gì nó!');
 }
 function ringFall(e, dt) { // vành nứt, nghiêng rồi rơi xuống biển
+  if (!e.fall) { e.fall = 1; RG.L = []; clearRadio(); for (const m of missiles) if (m.foe) m.tgt = null; }
   e.vel.y = Math.max(-150, (e.vel.y || 0) - dt * (e.dt > 1.2 ? 26 : 3)); e.pos.addScaledVector(e.vel, dt); e.spin += dt * .5; e.m.position.copy(e.pos); e.m.rotateX(dt * .12 * Math.min(3, e.dt)); e.m.rotateZ(dt * .3); e.glow.visible = false; if (e.dt > 1.1) e.core.visible = false;
   if ((e.e -= dt) < 0) { e.e = .13; const a = rnd(6.283), p = T1.set(Math.cos(a) * RG_R, Math.sin(a) * RG_R, 0).applyQuaternion(e.m.quaternion).add(e.pos).clone(); explode(p, e.vel, rnd(1.4, 3)); snd3('boom', p, 1, 5000); G.shake = Math.max(G.shake, .35); }
   if (e.pos.y < -30) { for (let i = 0; i < 12; i++) splash(e.pos.x + rnd(-170, 170), e.pos.z + rnd(-170, 170), 4); snd3('boom', e.pos, 1, 9000); rm(e); setDay(.85, 0); G.white = calm ? .2 : .6; }
