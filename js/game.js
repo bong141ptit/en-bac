@@ -211,7 +211,9 @@ function updateEnts(dt) {
   ents = ents.filter(e => !e.gone); for (const e of ents) if (e.aid && !e.dead) aidDraw(e);
 }
 function rm(e) { e.gone = true; (e.par ? e.par.m : scene).remove(e.m); if (e.rib) e.rib.dispose(); }
-function damage(e, n) { if (!(n > 0) || !alive(e) || e.dead) return; if (e.shield) { G.hitS = .15; return; } if (e.aidT > G.t) n = aidHit(e, n); e.hp -= n; e.hitT = 2; G.hitM = .12; if (e.aim && Math.random() < .12) e.aim = null; if (e.hp <= 0) kill(e); }
+// Trận trùm trong chiến dịch kéo quá 100 giây thì trùm đuối dần, để người bay yếu không phải đánh mãi một chặng
+const tire = e => MI && MI.i != null && MI.c > 100 && (e.par || isBoss(e)) ? 1 + Math.min(1, (MI.c - 100) / 80) : 1;
+function damage(e, n) { if (!(n > 0) || !alive(e) || e.dead) return; if (e.shield) { G.hitS = .15; return; } if (e.aidT > G.t) n = aidHit(e, n); n *= tire(e); e.hp -= n; e.hitT = 2; G.hitM = .12; if (e.aim && Math.random() < .12) e.aim = null; if (e.hp <= 0) kill(e); }
 const farK = p => clamp(p.distanceTo(PL.pos) / 420, 1, 2); // vụ nổ ở xa phóng to lên để màn hình điện thoại vẫn thấy rõ
 function kill(e) {
   replayKill(e); rankKill(e);
