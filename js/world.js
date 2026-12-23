@@ -161,7 +161,7 @@ function cullIslands(cam) {
   for (const s of isl.list) { const x = s.x - c.x, y = -c.y, z = s.z - c.z, r = s.r * 1.9 + s.h, t = x * d.x + y * d.y + z * d.z; if (t < -r || t + r * 1.6 < Math.hypot(x, y, z) * k) continue; isl.meshes[s.v].setMatrixAt(n[s.v]++, s.m); isl.shore.setMatrixAt(sh++, s.s); }
   isl.meshes.forEach((m, i) => { m.count = n[i]; m.instanceMatrix.needsUpdate = true; }); isl.shore.count = sh; isl.shore.instanceMatrix.needsUpdate = true;
 }
-function islandHit(p, pad = 0) { for (const s of isl.list) { if (p.y > s.h + pad) continue; const r = s.r * Math.pow(Math.max(0, 1 - Math.pow(clamp((p.y - pad) / s.h, 0, 1), 2.200)), .72) + pad; if ((p.x - s.x) ** 2 + (p.z - s.z) ** 2 < r * r) return s; } return null; }
+function islandHit(p, pad = 0) { for (const s of isl.list) { if (p.y > s.h + pad) continue; const r = s.r * Math.pow(Math.max(0, 1 - Math.pow(clamp((p.y - pad) / s.h, 0, 1), 2.200)), .72) + pad; if ((p.x - s.x) ** 2 + (p.z - s.z) ** 2 < r * r) return s; } return G.free ? wonderHit(p, pad) : null; }
 
 /* Sắp xếp xa trước gần sau theo giỏ, nhanh hơn sort */
 const BK = 512, bkN = new Int32Array(BK + 1);
