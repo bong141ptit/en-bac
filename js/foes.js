@@ -50,7 +50,7 @@ function spawnNest() { // chọn đảo đủ to, ưu tiên ở phía trước m
   let b = null, bd = 9e9; for (const s of isl.list) { const x = s.x - PL.pos.x, z = s.z - PL.pos.z, d = Math.hypot(x, z); if (s.h < 150 || s.h > 430 || s.r < 95 || d < 1300 || d > 5200 || ents.some(e => e.isle && e.isle.x == s.x && e.isle.z == s.z)) continue; const c = d + 2600 * (1 - (x * PL.f.x + z * PL.f.z) / d); if (c < bd) { bd = c; b = s; } }
   if (!b) return spawn('ship', PL.pos.clone().addScaledVector(PL.f, 2300).setY(0), v3(1, 0, .3));
   const e = spawn('nest', v3(b.x, b.h * 1.03 + 18, b.z), v3(rnd(-1, 1), 0, 1)); e.isle = b; e.spd = 0; e.m.position.copy(e.pos); e.m.rotation.y = rnd(6.28); e.dish = new THREE.Mesh(GEO.dish, MAT.dull); e.dish.position.y = 9; e.m.add(e.dish);
-  const T = PROG.tips = PROG.tips || {}; if (!T.nest) { T.nest = 1; G.dirty = true; talk('lam', 'Trạm ra đa nằm trên đỉnh đảo. Bay thấp dưới hai trăm mét là nó mù, tới gần hãy ngóc lên bắn!'); } return e;
+  const T = PROG.tips = PROG.tips || {}; if (!T.nest) { T.nest = 1; G.dirty = true; if (!(MI && MI.s && MI.s.only == 'nest')) talk('lam', 'Trạm ra đa nằm trên đỉnh đảo. Bay thấp dưới hai trăm mét là nó mù, tới gần hãy ngóc lên bắn!'); } return e;
 }
 // Đạn cao xạ nổ quanh đường bay, dùng chung cho tàu chiến và trạm ra đa
 function flak(p0) {

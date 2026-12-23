@@ -74,7 +74,7 @@ const TIPS = [
   { k: 'mis', b: 'tMis', t: tipT('Đã khóa mục tiêu, bấm Tên lửa', 'Đã khóa mục tiêu, bấm chuột phải'), on: () => PL.lock >= 1 && PL.mis >= 1 },
   { k: 'sp', b: 'tSw', t: tipT('Đầy năng lượng, bấm Chiêu', 'Đầy năng lượng, bấm R tung tuyệt chiêu'), on: () => PL.sw >= 1 && !!PL.tgt },
   { k: 'hg', b: '', t: tipT('Địch ở sau lưng, đẩy cần hết cỡ để cua gắt', 'Địch ở sau lưng, rê chuột hết cỡ để cua gắt'), on: () => foes() > 0 && !ents.some(e => alive(e) && !e.dead && inFront(e, .3)) },
-  { k: 'flip', b: 'tRoll', t: tipT('Đẩy cần lên hết rồi bấm Lộn để quay đầu', 'Ngóc mũi hết cỡ rồi bấm Q để quay đầu'), on: () => PROG.tips.hg && PL.boost > .4 && PL.pos.y < 3000 && foes() > 0 && !ents.some(e => alive(e) && !e.dead && inFront(e, .2)) },
+  { k: 'flip', b: 'tRoll', t: tipT('Đẩy cần lên hết rồi bấm Lộn để quay đầu', 'Ngóc mũi hết cỡ rồi bấm Q để quay đầu'), max: 3, on: () => PROG.tips.hg && starSum() > 2 && PL.boost > .4 && PL.pos.y < 3000 && foes() > 0 && !ents.some(e => alive(e) && !e.dead && inFront(e, .2)) },
   { k: 'risk', b: '', t: () => 'Bay sát mặt biển để nạp nhanh Tăng tốc và Chiêu', on: () => PL.boost < .45 && PL.pos.y < 900 && foes() > 0 && starSum() > 2 },
   { k: 'bst', b: 'tBoost', t: tipT('Giữ Tăng tốc để bay nhanh', 'Giữ Shift để bay nhanh'), on: () => MI && MI.rings.length > 0 && MI.t > 5 && PL.boost > .5 }
 ];
@@ -85,7 +85,7 @@ function coach(dt) {
   if (G.free || G.over) return coachOff(); const d = PROG.tips = PROG.tips || {}, p = COACH.p, did = { fl: PL.fl < p.fl, mis: PL.mis < p.mis, sp: PL.sw < p.sp - .5, bst: PL.bk > .6, hg: PL.hg > .9 }; COACH.p = { fl: PL.fl, mis: PL.mis, sp: PL.sw };
   for (const k in did) if (did[k] && !d[k]) { d[k] = 1; G.dirty = true; if (COACH.on && COACH.on.k == k) coachOff(); }
   if (COACH.on) { if ((COACH.t -= dt) < 0) { coachOff(); COACH.cd = 12; } return; } if ((COACH.cd -= dt) > 0) return;
-  const s = TIPS.find(s => !d[s.k] && (s.slow || !(RADIO.t > 0)) && s.on()); if (s) { COACH.on = s; COACH.t = 6; $(s.b)?.classList.add('hint'); if (s.slow) G.slow = Math.max(G.slow, s.slow); }
+  const s = TIPS.find(s => !d[s.k] && (s.slow || !(RADIO.t > 0)) && s.on()); if (s) { if (s.max && (d[s.k + 'N'] = (d[s.k + 'N'] || 0) + 1) >= s.max) d[s.k] = 1; COACH.on = s; COACH.t = 6; $(s.b)?.classList.add('hint'); if (s.slow) G.slow = Math.max(G.slow, s.slow); }
 }
 
 /* ---------- Chiến dịch ---------- */
@@ -171,7 +171,7 @@ let again = null; // thua giữa chừng: { k: chặng, t: giờ đã bay }, dù
 function startMission(i, mod) {
   const m = MIS[i]; clearRadio(); MI = { m, i, k: -1, s: null, t: 0, low: 1, ease: 1 - Math.min(.45, .15 * ((PROG.fail || {})[i] || 0)), rings: [], ally: null, det: 0, end: 0, win: false, why: '' };
   G.wave = i ? 1 + m.ch : 0; setDay(m.day, m.th ?? m.ch); SND.mood(1); heatMission(i); say(m.n, mod ? 'Thử thách: ' + MODS[mod].n : 'Nhiệm vụ ' + (i + 1), 3.5); SND.play('wave');
-  if (!again && !mod && !PROG.stars[i] && (!i || MIS[i - 1].ch != m.ch)) { CINE.ch = m.ch + 1; CINE.len = CINE.in = 3.8; PL.inv = 4.5; G.msgT += 3.4; }
+  if (!again && !mod && !PROG.stars[i] && (!i || MIS[i - 1].ch != m.ch)) { CINE.ch = m.ch + 1; CINE.len = CINE.in = 3.8; PL.inv = 4.5; G.msgT = 1.6; }
   if (again) { const a = again; again = null; MI.k = a.k - 1; MI.t = a.t; MI.low = .45; const s = m.steps.slice(0, a.k).find(s => s.ally); if (s) MI.ally = makeAlly(s.ally, s.tough); G.sub = 'Bay tiếp từ chặng ' + (a.k + 1) + '/' + m.steps.length; }
   nextStep();
 }
