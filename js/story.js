@@ -145,7 +145,7 @@ const MIS = [
     { foe: { night: 3, guard: 1, drone: 4 }, g: 'Hạ Quạ hoang', say: [['lam', 'Quạ, nhưng không có ai trong buồng lái! Có thứ gì đang điều khiển chúng!']] }] },
   { n: 'Đàn Quạ hoang', ch: 4, day: .95, par: 140, b: 'Những chiếc Quạ rơi năm xưa tự cất cánh, bay về làng chài.', out: ['chua', 'Máy bay của ta mà không nghe lời ta. Kẻ nào đang cầm lái, ta muốn gặp mặt.'], steps: [
     { foe: { guard: 3, drone: 5 }, g: 'Phá tường khiên', say: [['chua', 'Quạ Khiên do ta thiết kế. Lưng chúng mỏng như giấy, cứ vòng ra sau.']] },
-    { foe: { zep: 1, jet: 3, drone: 3 }, g: 'Hạ khí cầu pháo', say: [['lam', 'Khí cầu pháo cũng tự bay à! Để dành bẫy nhiệt, nó phóng tên lửa từng cặp đấy.']] },
+    { foe: { zep: 1, jet: 2, drone: 3 }, g: 'Hạ khí cầu pháo', say: [['lam', 'Khí cầu pháo cũng tự bay à! Để dành bẫy nhiệt, nó phóng tên lửa từng cặp đấy.']] },
     { foe: { bomber: 2, night: 2, ace: 1 }, g: 'Chặn tốp ném bom', say: [['trang', 'Để bọn ta chỉ cho: Quạ Đêm giấu được thân, không giấu được khói cánh.'], ['lam', 'Tôi vẫn chưa quen được việc các người ở cùng phe đâu nhé.']] }] },
   { n: 'Bóng dài trong mây', ch: 4, day: .55, th: 2, par: 95, b: 'Nó trồi lên giữa cơn dông. Bắn vỡ ngọc, buộc nó lộ mặt.', out: ['seu', 'Rồng Thép. Người xưa rèn nó để giữ vịnh. Ngủ lâu quá, nó quên mất ai là bạn rồi.'], steps: [
     { foe: { jet: 3, night: 1 }, g: 'Dọn đường', say: [['lam', 'Mây dày quá, ra đa chỉ thấy một vệt dài. Rất dài.']] },
