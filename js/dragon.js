@@ -74,10 +74,13 @@ function gemDown(e, left) { // gọi từ kill() khi một viên ngọc vỡ
   if (b.flee) { b.out = true; b.br = 0; b.sc = 0; say('Rồng Thép bỏ chạy', 'Nó lặn xuống biển rồi', 4); return; }
   b.shield = false; b.st = 'ring'; b.t = 3; say('Khiên rồng đã vỡ', 'Dồn hỏa lực vào đầu nó', 4); SND.play('wave');
 }
-// Máy quay ngoái theo rồng lúc nó thoát xác; trả về độ ngoái 0 tới 1
-function dragCam() {
-  const e = calm || G.over ? null : ents.find(x => x.kind == 'drag' && x.dead && !x.gone); CINE.dr = e ? clamp(Math.min(e.dt / .8, (7.4 - e.dt) / .7), 0, 1) : 0; if (!CINE.dr) return 0;
-  PL.inv = Math.max(PL.inv, 1); const S = e.segs[7].p, k = CINE.dr * CINE.dr * (3 - 2 * CINE.dr); TM.lookAt(cam.position, S, UP); cam.quaternion.slerp(TQ.setFromRotationMatrix(TM), k); cam.fov = lerp(cam.fov, clamp(Math.atan(330 / S.distanceTo(cam.position)) * 114.6, 24, 70), k * .06); return k;
+// Máy quay ngoái nhìn trùm lúc nó bị hạ, rồi tự quay lại sau lưng máy bay; CINE.dr là độ ngoái 0 tới 1
+const BC_LEN = { drag: 6.8, fort: 3.4, isle: 4.2, king: 9 }, BC_R = { drag: 330, fort: 260, isle: 420, king: 70 };
+function bossCam(dt) {
+  const off = calm || G.over || G.mode != 'play' || MI && MI.gorge, e = off ? null : ents.find(x => BC_LEN[x.kind] && x.dead && !x.gone && x.dt < BC_LEN[x.kind] && !ents.some(o => isBoss(o) && alive(o)));
+  if (off) return CINE.dr = 0; if (e) { CINE.at.copy(e.kind == 'drag' ? e.segs[7].p : e.pos); CINE.rr = BC_R[e.kind]; }
+  CINE.dr = clamp(CINE.dr + (e ? dt / .4 : -dt / .7), 0, 1); if (!CINE.dr) return 0;
+  PL.inv = Math.max(PL.inv, 1); const k = CINE.dr * CINE.dr * (3 - 2 * CINE.dr); TM.lookAt(cam.position, CINE.at, UP); cam.quaternion.slerp(TQ.setFromRotationMatrix(TM), k); const f = clamp(Math.atan(CINE.rr / CINE.at.distanceTo(cam.position)) * 114.6, 24, 70); cam.fov = lerp(cam.fov, f, k * .06); return k;
 }
 // Hạ xong: vỏ thép nổ bong dần từ đuôi lên đầu, để lộ thân ngọc sáng, rồi rồng vút lên trời và tan vào nắng
 function dragDead(e, dt) {
