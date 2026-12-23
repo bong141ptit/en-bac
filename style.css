@@ -166,3 +166,9 @@ ol.hiscore{list-style:none;margin:0;padding:0;display:grid;gap:4px}.hiscore li{d
 @media (prefers-reduced-motion:no-preference){#gain:not([hidden]) #gPic canvas{animation:gainIn .55s cubic-bezier(.2,1.2,.4,1)}@keyframes gainIn{from{transform:scale(.4) rotate(-8deg);opacity:0}}}
 @container (max-height:330px) and (orientation:landscape){#diffs button{flex:1 1 auto;padding:4px 6px}}
 .cine #touch,.cine #radio,.cine #bPause,.cine #bFull{visibility:hidden}
+@container (max-height:330px) and (orientation:landscape) and (max-width:760px){#menu{gap:12px}#menu h1{font-size:32px}.panel #bModes,.panel #bDay{font-size:13px;padding-inline:2px}#pickHero{gap:6px}}
+@container (max-height:330px) and (orientation:landscape) and (max-width:600px){#menu header{display:none}.panel .main{font-size:21px}}
+@container (max-height:330px) and (orientation:landscape) and (max-width:520px){#pickHero canvas{display:none}}
+@container (orientation:portrait) and (max-width:350px){.chips{gap:6px}#bModes,#bDay{font-size:14px;padding-inline:8px;white-space:nowrap}}
+@container (max-height:330px) and (orientation:landscape) and (max-width:760px){#pickHero span{white-space:nowrap;font-size:13px}#pickHero b{font-size:16px}#pickHero em{font-size:14px;padding:0}#pickHero canvas{width:52px;height:35px}}
+@container (max-height:330px) and (orientation:landscape) and (max-width:640px){#app:has(#pause:not([hidden])) #bFull{display:none}#stats{gap:2px 10px}#stats div{grid-template-columns:auto 1fr;gap:4px;font-size:12px;white-space:nowrap}.tabs button{font-size:14px;white-space:nowrap;padding-inline:2px}.tabs button *{font-size:12px}}
