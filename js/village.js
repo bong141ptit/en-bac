@@ -7,6 +7,7 @@ const VIL = {
 };
 const VB = []; // bom đang rơi
 const vilOk = () => PROG.all || !!PROG.stars[3];
+const vilGlow = () => MAT.vil = MAT.vil || new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3, 1.1) });
 function villageGeo() {
   const b = new Build(), roof = new THREE.ConeGeometry(1, 1, 4), W = ['#e9d7b4', '#d9bf95', '#c9ad86', '#efe3c8'], R = ['#b5482f', '#9c3b2c', '#c65b35', '#7f4a35'], T = '#6e5140', G2 = new Build(); roof.rotateY(Math.PI / 4); let q = 7; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, B = (c, x, y, z, w, h, l, a = 0) => b.at(GEO.box, c, x, y, z, 0, a, 0, w, h, l);
   const H = []; for (let i = 0; i < 17; i++) { const ring = i < 6 ? 46 : 88, k = i < 6 ? i / 6 : (i - 6) / 11, a = k * 6.283 + (i < 6 ? .3 : 0), x = Math.cos(a) * ring, z = Math.sin(a) * ring; H.push([x, z]); const w = 17 + r() * 8, l = 14 + r() * 7, h = 9 + r() * 5, y = 9 + r() * 2, t = -a + Math.PI / 2;
@@ -20,7 +21,7 @@ function villageGeo() {
 function startVillage() {
   clearRadio(); VB.length = 0; updateIslands(PL.pos); let s = null, bd = 9e9; for (const i of isl.list) { const d = Math.hypot(i.x - PL.pos.x, i.z - PL.pos.z), near = isl.list.some(o => o !== i && Math.hypot(o.x - i.x, o.z - i.z) < o.r + i.r + 330); if (d + (near ? 4000 : 0) + (i.r < 100 ? 3000 : 0) < bd) { bd = d + (near ? 4000 : 0) + (i.r < 100 ? 3000 : 0); s = i; } }
   const o = s ? T1.set(PL.pos.x - s.x, 0, PL.pos.z - s.z).normalize().clone() : PL.f.clone().setY(0).normalize(), p = s ? v3(s.x, 0, s.z).addScaledVector(o, s.r * 1.35 + 150) : PL.pos.clone().setY(0); p.y = 0;
-  const g = GEO.vil = GEO.vil || villageGeo(), m = new THREE.Group(); m.add(new THREE.Mesh(g[0], MAT.dull), new THREE.Mesh(g[1], MAT.vil = MAT.vil || new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3, 1.1) }))); m.position.copy(p); scene.add(m);
+  const g = GEO.vil = GEO.vil || villageGeo(), m = new THREE.Group(); m.add(new THREE.Mesh(g[0], MAT.dull), new THREE.Mesh(g[1], vilGlow())); m.position.copy(p); scene.add(m);
   MI = { m: { n: 'Giữ làng chài', ch: 0, par: 0, steps: [] }, i: null, village: true, w: 0, rest: 0, k: 0, s: {}, t: 0, low: 1, ease: 1, rings: [], det: 0, end: 0, win: false, why: '', out: o, up: {}, guns: [], sam: 4, seen: 0,
     ally: { fixed: true, kind: 'lang', name: 'Làng chài', pos: p.clone().setY(24), vel: v3(), d: o.clone(), hp: 620, max: 620, r: 74, m, smoke: 0 } };
   PL.pos.copy(p).addScaledVector(o, 260).setY(430); TM.lookAt(T1.set(0, 0, 0), o, UP); PL.q.setFromRotationMatrix(TM); PL.f.copy(o); PL.r.set(1, 0, 0).applyQuaternion(PL.q); PL.u.copy(UP); for (let i = 0; i < 1; i++) addGun(); vilWave();

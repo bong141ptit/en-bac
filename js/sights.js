@@ -7,7 +7,9 @@ const SIGHTS = [
   { id: 'wreck', n: 'Xác tàu Quạ', r: 260, w: 'chua', t: 'Con tàu đầu tiên của ta. Cứ để nó nằm đó. Có những thứ nên nằm yên.' },
   { id: 'lamp', n: 'Đèn trời tổ', y: 1050, r: 230, w: 'lam', t: 'Chiếc đèn trời đầu tiên của vịnh. Người ta thắp lại nó mỗi khi có người trở về.' },
   { id: 'gate', n: 'Cổng Đá', y: 0, r: 120, w: 'seu', t: 'Chui lọt Cổng Đá! Ngày xưa ta phải thử ba lần mới dám.' },
-  { id: 'old', n: 'Bác Sếu tập bay', y: 850, r: 170, w: 'seu', t: 'À, bị bắt gặp rồi. Đừng nói với Lam là ta lại trốn đi bay nhé.' }
+  { id: 'old', n: 'Bác Sếu tập bay', y: 850, r: 170, w: 'seu', t: 'À, bị bắt gặp rồi. Đừng nói với Lam là ta lại trốn đi bay nhé.' },
+  { id: 'vil', n: 'Làng chài của Lam', r: 330, w: 'lam', t: 'Làng tôi đấy! Mẹ tôi chắc đang phơi cá, bay thấp là bà mắng cho.' },
+  { id: 'kite', n: 'Cánh diều sáo', y: 460, r: 200, w: 'seu', t: 'Diều sáo. Đứa trẻ nào ở vịnh cũng từng tập nghe gió bằng thứ này.' }
 ];
 const HOURS = [[.85, 0], [.25, 1], [.6, 0], [.45, 3], [1, 0], [.7, 3]];
 const SG = { cur: null, left: [], n: 0, geo: {} };
@@ -42,21 +44,23 @@ const gateMat = () => SG.rock = SG.rock || M({ vertexColors: true, roughness: .9
 function sightMesh(s) {
   if (s.id == 'old') { const m = jetMesh(GEO.seu, true); m.scale.setScalar(1.6); return m; }
   if (s.id == 'lamp') { const m = new THREE.Mesh(deco.lm.geometry, deco.lm.material); m.scale.setScalar(17); return m; }
+  if (s.id == 'kite') return kiteMesh();
+  if (s.id == 'vil') { const v = GEO.vil = GEO.vil || villageGeo(), g = new THREE.Group(); g.add(new THREE.Mesh(v[0], MAT.dull), new THREE.Mesh(v[1], vilGlow())); return g; }
   if (s.id == 'wreck') { const m = new THREE.Mesh(GEO.ship, MAT.dull); m.rotation.set(-.3, 1, .55); m.scale.setScalar(1.7); return m; }
   const g = new THREE.Group(), m = new THREE.Mesh(sightGeo(s.id), s.id == 'gate' ? gateMat() : SG.mat = SG.mat || M({ vertexColors: true, roughness: .8 })); g.add(m); g.body = m;
   if (s.id == 'light') { const l = new THREE.Mesh(GEO.sph, SG.glow = SG.glow || new THREE.MeshBasicMaterial({ color: new THREE.Color(7, 4.6, 1.8) })); l.scale.setScalar(4.6); l.position.y = 100; g.add(l); }
   if (s.id == 'whale') m.scale.setScalar(1.5); return g;
 }
 function clearSight() { if (SG.cur) scene.remove(SG.cur.m); SG.cur = null; }
-function startSights() { const seen = PROG.sight || {}, mix = a => a.sort(() => Math.random() - .5); SG.left = [...mix(SIGHTS.filter(s => !seen[s.id])), ...mix(SIGHTS.filter(s => seen[s.id]))]; SG.n = 0; nextSight(); }
+function startSights() { const seen = PROG.sight || {}, mix = a => a.sort(() => Math.random() - .5); SG.left = [...mix(SIGHTS.filter(s => !seen[s.id])), ...mix(SIGHTS.filter(s => seen[s.id]))]; SG.n = 0; nextSight(); startCalm(); }
 function nextSight() {
   clearSight(); const s = SG.left.shift(); if (!s) return; const p = v3(), a = v3(); // chọn chỗ thoáng phía trước, tránh đảo
   for (let q = 0; q < 24; q++) { a.copy(PL.f).setY(0).normalize().applyAxisAngle(UP, rnd(-.5, .5) * (1 + q * .15)); p.copy(PL.pos).addScaledVector(a, 1900 + rnd(500)).setY(s.y > 200 ? s.y : 2); if (!islandHit(p, s.y > 200 ? 60 : 190)) break; }
-  const m = sightMesh(s); m.position.copy(p); if (s.id == 'gate') m.rotation.y = Math.atan2(a.x, a.z); if (s.id == 'light' || s.id == 'lamp') m.rotation.y = 1; scene.add(m); SG.cur = { s, m, p, at: p.clone(), t: 0 }; if (s.id == 'gate') SG.cur.at.y = 75;
+  const m = sightMesh(s); m.position.copy(p); if (s.id == 'gate') m.rotation.y = Math.atan2(a.x, a.z); if (s.id == 'light' || s.id == 'lamp') m.rotation.y = 1; if (s.id == 'kite') m.ry = Math.atan2(-a.x, -a.z); scene.add(m); SG.cur = { s, m, p, at: p.clone(), t: 0 }; if (s.id == 'gate') SG.cur.at.y = 75;
 }
 function updateSights(dt) {
   const c = SG.cur; if (!c) return; const { s, m, p } = c; c.t += dt;
-  if (s.id == 'whale') { // lướt đi rồi phóng mình khỏi mặt nước
+  if (s.id == 'kite') kiteFly(m, c.t); else if (s.id == 'whale') { // lướt đi rồi phóng mình khỏi mặt nước
     const k = c.t % 9 / 9 * 6.283, y = Math.sin(k) * 34 - 8, up = Math.cos(k); p.x += dt * 16; m.position.set(p.x, y, p.z); m.rotation.set(0, -Math.PI / 2, 0); m.body.rotation.x = up * .5; c.at.set(p.x, 20, p.z);
     if (Math.abs(y) < 9 && Math.random() < dt * 60 * FX.scale) puff(p.x + rnd(-40, 40), 3, p.z + rnd(-18, 18), rnd(-10, 10), rnd(12, 34), rnd(-10, 10), rnd(.8, 1.6), 5, 20, SMOKE, .85, .8, .82, .5, 1, 1);
   } else if (s.id == 'old') { const a = c.t * .32; m.position.set(p.x + Math.cos(a) * 230, p.y + Math.sin(a * 2) * 30, p.z + Math.sin(a) * 230); m.rotation.set(0, -a + Math.PI, 0); m.rotateZ(.45); m.flames.forEach(f => f.scale.set(.6, .6, 6)); c.at.copy(m.position); }
