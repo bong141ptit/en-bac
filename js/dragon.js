@@ -22,14 +22,14 @@ function dragArt() {
     fragmentShader: 'varying vec3 n,e;void main(){float f=1.-abs(dot(normalize(n),normalize(e)));gl_FragColor=vec4(vec3(.25,1.5,.85)*(.2+f*f*2.)*smoothstep(8.,170.,length(e)),1.);}' });
   MAT.jade = new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, 5, 2.4) }); MAT.eye = new THREE.MeshBasicMaterial({ color: new THREE.Color(8, 2.2, .4) });
 }
-function spawnDragon({ hp = 1, gem = 6, flee = false } = {}) {
-  const d0 = T1.copy(PL.f).setY(0).normalize().clone(), pos = PL.pos.clone().addScaledVector(d0, 1900).setY(30), g = new THREE.Group(); scene.add(g);
+function spawnDragon({ hp = 1, gem = 6, flee = false, at = null } = {}) {
+  const d0 = T1.copy(PL.f).setY(0).normalize().clone(), pos = at || PL.pos.clone().addScaledVector(d0, 1900).setY(30), g = new THREE.Group(); scene.add(g);
   const e = { kind: 'drag', name: 'Rồng Thép', pos, d: v3(-d0.z, 1.1, d0.x).normalize(), vel: v3(), q: new Q4(), hp: 950 * D().hp * hp * (1 + G.loop * .25), r: 25, nx: .66, sc: 7000, m: g, spd: 230, t: 6, st: 'in', shield: true, parts: [], gun: 9, mis: 10, bank: 0, e: 0, flee, tr: [], segs: [], big: true, drone: 20 }; e.max = e.hp;
   const add = (geo, mat, s) => { const m = new THREE.Mesh(geo, mat); m.scale.setScalar(s); g.add(m); return m; }; e.head = add(GEO.dHead, MAT.dull, 1.25); for (const s of [-1, 1]) { const o = new THREE.Mesh(GEO.sph, MAT.eye); o.scale.set(1.5, 1.3, 2.2); o.position.set(6.9 * s, 4.6, -10); e.head.add(o); }
   for (let i = 0; i < DRG.n; i++) { const s = i < 2 ? .95 : 1.12 * (1 - (i / DRG.n) ** 2.2 * .72); e.segs.push({ m: add(i == 3 || i == 12 ? GEO.dLeg : GEO.dSeg, MAT.dull, s), s, p: pos.clone(), off: 0 }); }
   for (let k = 0; k < gem; k++) { const i = Math.round(2 + k * 17 / Math.max(1, gem - 1)), S = e.segs[i], m = add(GEO.sph, MAT.jade, 6.5), h = 250 * D().hp * hp; e.parts.push({ kind: 'engine', name: 'Ngọc rồng', shield: true, par: e, seg: S, pos: pos.clone(), vel: v3(), hp: h, max: h, r: 17, sc: 600, gun: 9, burst: 0, e: 0, m }); }
   for (let i = 0; i < 130; i++) e.tr.push(pos.clone().addScaledVector(e.d, -i * DRG.step)); ents.push(e, ...e.parts);
-  splash(pos.x, pos.z, 6); snd3('boom', pos, 1, 6000); SND.play('roar'); G.shake = Math.max(G.shake, .7); return e;
+  if (!at) splash(pos.x, pos.z, 6); snd3('boom', pos, 1, 6000); SND.play('roar'); G.shake = Math.max(G.shake, .7); return e;
 }
 const note1 = s => { G.note = { s, t: 3.5 }; };
 const dragAt = (e, s, o) => { const f = s / DRG.step, i = Math.min(e.tr.length - 2, f | 0); return o.copy(e.tr[i]).lerp(e.tr[i + 1], clamp(f - i, 0, 1)); };
@@ -97,4 +97,20 @@ function updatePet(dt) {
   const e = PET.e, w = v3().copy(PL.pos).addScaledVector(PL.f, 430).addScaledVector(PL.r, Math.sin(PET.t * .33) * 210); w.y += 45 + Math.sin(PET.t * .9) * 75; w.y = Math.max(w.y, 60); w.sub(e.pos); const d = w.length(), ah = w.dot(PL.f); w.normalize(); if (d < 260) w.lerp(PL.f, 1 - d / 260); w.y += Math.sin(G.t * 1.9) * .3; w.normalize();
   turn(e, w, 1.3, dt); e.spd = lerp(e.spd, clamp(PL.spd + ah * .45, 110, 620), dt * 1.6); e.pos.addScaledVector(e.d, e.spd * dt); e.vel.copy(e.d).multiplyScalar(e.spd); dragPose(e, dt);
   if (Math.random() < dt * 26 * FX.scale) { const S = e.segs[Math.random() * DRG.n | 0]; puff(S.p.x + rnd(-8, 8), S.p.y + rnd(-8, 8), S.p.z + rnd(-8, 8), rnd(-5, 5), rnd(-9, 2), rnd(-5, 5), rnd(1, 2.4), 1.5, .2, GLOW, .8, 5, 2.6, .9, .6, -4); }
+}
+/* Tuyệt chiêu của Hải Âu: gọi Cá Chình lên săn địch cùng một lúc. Rồng ngọc không bị bắn trúng, nuốt luôn tên lửa địch ở gần. */
+const SOUL = { e: null, t: 0, b: 0 };
+function clearSoul() { if (SOUL.e) scene.remove(SOUL.e.m); SOUL.e = null; }
+function callSoul() {
+  clearSoul(); const e = SOUL.e = spawnDragon({ gem: 0, at: PL.pos.clone().addScaledVector(PL.f, 330).addScaledVector(PL.r, -90).addScaledVector(UP, -Math.min(190, PL.pos.y - 25)) }); ents = ents.filter(x => x !== e); e.m.traverse(o => { if (o.isMesh) o.material = MAT.soul; }); SOUL.t = hero().sl ? 12 : 9; SOUL.b = 0; e.d.copy(PL.f).addScaledVector(UP, .8).addScaledVector(PL.r, .5).normalize(); e.spd = PL.spd + 120; SOUL.i = 1.5;
+  e.tr.forEach((p, i) => p.copy(e.pos).addScaledVector(e.d, -i * DRG.step)); PL.inv = Math.max(PL.inv, 1); dropLocks(); for (let i = 0; i < 24 * FX.scale; i++) { const r = rdir(); puff(e.pos.x, e.pos.y, e.pos.z, e.d.x * 200 + r[0] * 90, e.d.y * 200 + r[1] * 90, e.d.z * 200 + r[2] * 90, rnd(.6, 1.3), 4, .4, GLOW, .7, 5, 2.4, 1, 1.4, 0); }
+}
+function updateSoul(dt) {
+  const e = SOUL.e; SOUL.t -= dt; SOUL.b -= dt; let t = null, bd = 1e9;
+  SOUL.i -= dt; if (SOUL.t > 0 && SOUL.i < 0) for (const x of ents) if (alive(x) && !x.dead && !x.shield && !x.veil) { const d = x.pos.distanceTo(e.pos) + (x === PL.tgt ? -500 : 0); if (d < bd && x.pos.distanceTo(PL.pos) < 2600) { bd = d; t = x; } }
+  const w = v3(); if (SOUL.t <= 0) w.set(e.d.x, .8, e.d.z); else if (t) w.copy(t.pos).addScaledVector(t.vel, Math.min(1, e.pos.distanceTo(t.pos) / 700)).sub(e.pos); else w.copy(PL.pos).addScaledVector(PL.f, 420).addScaledVector(PL.r, Math.cos(G.t * 1.3) * 90).addScaledVector(UP, 50 + Math.sin(G.t * 2) * 60).sub(e.pos); if (e.pos.y < 60) w.y = Math.max(w.y, w.length() * .4);
+  const L = w.length(); turn(e, w.normalize(), 3.4, dt); e.spd = lerp(e.spd, t ? clamp(L * 1.1, 330, 720) : clamp(PL.spd + L * .3, 200, 620), dt * 3); e.pos.addScaledVector(e.d, e.spd * dt); e.vel.copy(e.d).multiplyScalar(e.spd); dragPose(e, dt);
+  const k = hero().sl > 1 ? 1.5 : 1; if (SOUL.b < 0 && SOUL.t > 0) for (const x of ents) if (alive(x) && !x.dead && !x.shield && x.pos.distanceTo(e.pos) < 46 + x.r) { SOUL.b = .3; damage(x, (x.big || isBoss(x) || x.par ? 46 : 130) * k); snd3('boom', x.pos, .8, 3000); for (let i = 0; i < 9; i++) { const r = rdir(); puff(x.pos.x, x.pos.y, x.pos.z, x.vel.x + r[0] * 80, x.vel.y + r[1] * 80, x.vel.z + r[2] * 80, .6, 5, .5, GLOW, .8, 5, 2.6, 1, 1.5, 0); } break; }
+  for (const m of missiles) if (m.foe && m.p.distanceTo(e.pos) < 90) m.t = m.l; if (Math.random() < dt * 40 * FX.scale) { const S = e.segs[Math.random() * DRG.n | 0]; puff(S.p.x + rnd(-8, 8), S.p.y + rnd(-8, 8), S.p.z + rnd(-8, 8), rnd(-5, 5), rnd(-9, 2), rnd(-5, 5), rnd(.8, 1.8), 1.6, .2, GLOW, .8, 5, 2.6, .9, .6, -4); }
+  if (SOUL.t < -1.6) { for (const S of e.segs) for (let i = 0; i < 4 * FX.scale; i++) { const r = rdir(); puff(S.p.x, S.p.y, S.p.z, r[0] * 40, r[1] * 40, r[2] * 40, rnd(.8, 1.8), 3, .3, GLOW, 1, 5, 2.6, 1, 1, -5); } SND.play('lantern'); clearSoul(); }
 }

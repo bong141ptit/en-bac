@@ -8,7 +8,8 @@ const MAS = [ // up: hai lần nâng chiêu (lời báo, lời mô tả mới), 
   { up: [['sóng chấn động +40%', 'Nổ một vòng 1,5 km quanh mình thật mạnh, phá luôn tên lửa địch'], ['sóng nổ hai nhịp', 'Nổ hai nhịp liền nhau trong vòng 1,5 km, phá luôn tên lửa địch']], m: ['vỏ giáp +10%', h => { h.hp = Math.round(h.hp * 1.1); h.st[2] *= 1.1; }] },
   { up: [['tia sáng dài 4 giây', 'Tia laser 4 giây, xuyên qua mọi mục tiêu trước mũi'], ['tia sáng to và mạnh hơn', 'Tia laser to bản 4 giây, xuyên qua mọi mục tiêu trước mũi']], m: ['sức pháo +8%', h => { h.gun.dmg *= 1.08; h.st[3] *= 1.05; }] },
   { up: [['tàng hình 9 giây', 'Địch mất dấu 9 giây, đòn của bạn gây gấp đôi sát thương'], ['đánh lén mạnh gấp ba', 'Địch mất dấu 9 giây, đòn của bạn gây gấp ba sát thương']], m: ['xoay trở +6%', h => { h.turn *= 1.06; h.st[1] *= 1.06; }] },
-  { up: [['chiêu hồi 90 vỏ', 'Hồi 90 vỏ và tung 10 quả cầu lửa đuổi địch'], ['tung 16 quả cầu lửa', 'Hồi 90 vỏ và tung 16 quả cầu lửa đuổi địch']], m: ['hồi 1 vỏ mỗi giây', h => { h.reg += 1; }] }
+  { up: [['chiêu hồi 90 vỏ', 'Hồi 90 vỏ và tung 10 quả cầu lửa đuổi địch'], ['tung 16 quả cầu lửa', 'Hồi 90 vỏ và tung 16 quả cầu lửa đuổi địch']], m: ['hồi 1 vỏ mỗi giây', h => { h.reg += 1; }] },
+  { up: [['Cá Chình ở lại 12 giây', 'Rồng ngọc trồi lên, săn địch cùng bạn 12 giây'], ['rồng cắn mạnh gấp rưỡi', 'Rồng ngọc săn địch 12 giây, cắn mạnh gấp rưỡi']], m: ['thêm 1 tên lửa', h => { h.mis += 1; }] }
 ];
 // Người đã chơi từ trước được tính công cho chiếc đang lái
 if (!PROG.mas) PROG.mas = starSum() ? { [opt.hero]: Math.min(300, starSum() * 4) } : {};

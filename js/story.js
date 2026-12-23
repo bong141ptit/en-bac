@@ -17,7 +17,8 @@ const PROG = (() => {
 })();
 const saveProg = () => store.set('prog', PROG);
 const starSum = () => Object.values(PROG.stars).reduce((a, b) => a + b, 0);
-const heroOk = i => PROG.all || starSum() >= HERO_AT[i];
+const HERO_MI = { 6: 23 }; // chiến cơ mở bằng nhiệm vụ thay vì bằng sao
+const heroOk = i => HERO_MI[i] !== undefined ? !!PROG.stars[HERO_MI[i]] : PROG.all || starSum() >= HERO_AT[i];
 const nextMission = () => { const i = MIS.findIndex((_, i) => !PROG.stars[i]); return i < 0 ? MIS.length - 1 : i; };
 const missionOk = i => i == 0 || !!PROG.stars[i - 1] || !!PROG.stars[i];
 function pay(n) { PROG.coin += Math.round(n); saveProg(); }
@@ -99,7 +100,7 @@ const byTouch = (a, b) => isTouch ? a : b;
 const MIS = [
   { n: 'Chuyến bay đầu tiên', ch: 0, day: .3, par: 50, b: 'Buổi bay tập trên vịnh. Nhưng sáng nay ra đa có vài chấm lạ.', out: ['lam', 'Hạ cánh thôi, Én Bạc. Mấy chiếc đó mang phù hiệu Quạ. Chúng chưa từng tới gần thế này.'], steps: [
     { rings: 5, g: 'Vòng sáng', say: [['lam', 'Én Bạc, đài chỉ huy đây. Làm nóng máy bằng năm vòng sáng nhé.'], ['lam', () => byTouch('Kéo cần bên trái để lái. Giữ Tăng tốc để bay nhanh hơn.', 'Rê chuột để lái. Giữ Shift để tăng tốc.')]] },
-    { foe: { jet: 3 }, far: 1700, g: 'Hạ Quạ', say: [['lam', 'Khoan, ba máy bay lạ đang lao tới! Chúng nổ súng rồi!'], ['lam', () => byTouch('Đưa tâm ngắm vào địch, súng sẽ tự bắn. Bấm Tên lửa khi khung chuyển đỏ.', 'Chuột trái để bắn. Khi khung chuyển đỏ, bấm chuột phải phóng tên lửa.')]] }] },
+    { foe: { jet: 3 }, far: 1700, g: 'Hạ Quạ', say: [['lam', 'Khoan, ba máy bay lạ đang lao tới! Chúng nổ súng rồi!'], ['lam', () => byTouch('Đưa tâm ngắm vào địch, súng tự bắn. Khung chuyển đỏ thì bấm Tên lửa.', 'Chuột trái để bắn. Khi khung chuyển đỏ, bấm chuột phải phóng tên lửa.')]] }] },
   { n: 'Bóng đen từ mặt trời', ch: 0, day: .2, par: 58, b: 'Một phi đội Quạ bay ngược nắng để giấu mình. Chặn chúng trước khi tới làng chài.', out: ['seu', 'Bay ngược nắng là trò của Quạ Chúa. Ta biết hắn. Ngày xưa hắn bay cánh trái cho ta.'], steps: [
     { foe: { jet: 4 }, g: 'Hạ Quạ', say: [['lam', 'Bốn chiếc Quạ, hướng mặt trời. Đừng để chói mắt.'], ['seu', () => byTouch('Có tên lửa bám đuôi thì bấm Bẫy nhiệt, hoặc chui vào mây.', 'Có tên lửa bám đuôi thì bấm F thả bẫy nhiệt, hoặc chui vào mây.')]] },
     { foe: { jet: 2, ace: 1, drone: 5 }, g: 'Hạ tốp thứ hai', say: [['lam', 'Tốp thứ hai có Quạ con, chúng lao thẳng vào cậu! Bắn từ xa!'], ['lam', 'Còn chiếc sơn đỏ kia bay rất khác.']] }] },
@@ -269,14 +270,14 @@ function missionGoal() {
 function clearMission() { if (!MI) return; clearRace(); dropRings(); if (MI.ally && !MI.ally.gone) scene.remove(MI.ally.m); MI = null; clearRadio(); }
 function finishMission() {
   if (MI.race) return finishRace(); if (MI.rush) return finishRush(); if (MI.patrol) return finishPatrol();
-  const { m, i, win, why } = MI, fast = MI.t <= m.par, safe = MI.low >= .5, st = win ? 1 + fast + safe : 0, old = PROG.stars[i] || 0, before = HERO_AT.filter((_, h) => heroOk(h)).length;
+  const { m, i, win, why } = MI, fast = MI.t <= m.par, safe = MI.low >= .5, st = win ? 1 + fast + safe : 0, old = PROG.stars[i] || 0, before = HEROES.map((_, h) => heroOk(h));
   let coin = win ? (old ? 45 : 110 + i * 15) + Math.max(0, st - old) * 50 : 0; coin = Math.round((coin + Math.min(120, G.score / 80)) * [.8, 1, 1.3][opt.diff]);
   // Thua nhiều lần cùng một nhiệm vụ thì địch bắn nhẹ dần, thắng thì trở lại như cũ
   PROG.fail = PROG.fail || {}; PROG.fail[i] = win ? 0 : Math.min(3, (PROG.fail[i] || 0) + 1);
   const dare = G.mod, first = dare && win && !rollDay().dare; if (dare) { coin = first ? 200 : 30; if (first) PROG.day.dare = true; } else if (st > old) PROG.stars[i] = st; pay(coin); if (win) addMas(20); if (win && !dare) { ev('mis'); if (st == 3) ev('star'); }
   // Qua nhiệm vụ ở mức Khó thì nhận huy hiệu, mỗi nhiệm vụ một lần
   const med = win && !dare && opt.diff == 2 && !(PROG.hard || {})[i]; if (med) { (PROG.hard = PROG.hard || {})[i] = 1; coin += 100; pay(100); }
-  const got = win && (!old || Math.random() < .3) ? loot(m.steps.some(s => s.king || s.fort || s.twin || s.drag || s.isle)) : ''; const un = HEROES.filter((_, h) => h >= before && heroOk(h)).map(h => h.name), next = win && !dare && !m.fin, chap = m.fin && win && !old && MIS[i + 1];
+  const got = win && (!old || Math.random() < .3) ? loot(m.steps.some(s => s.king || s.fort || s.twin || s.drag || s.isle)) : ''; const un = HEROES.filter((_, h) => !before[h] && heroOk(h)).map(h => h.name), next = win && !dare && !m.fin, chap = m.fin && win && !old && MIS[i + 1];
   $('oT').textContent = win ? 'Hoàn thành' : 'Thất bại'; $('oS').innerHTML = win ? starRow(st) : ''; $('oS').hidden = !win; $('oD').textContent = win ? `${clock(MI.t)} so với mốc ${clock(m.par)}, vỏ thấp nhất ${Math.round(MI.low * 100)}%` : why ? why + '.' : 'Máy bay đã rơi. Thử đổi chiến cơ hoặc nâng cấp linh kiện.'; if (!win) $('oD').textContent += ' Lượt sau địch bắn nhẹ hơn một chút.';
   $('oC').textContent = '+' + vn(coin) + ' xu'; $('oL').textContent = [chap && 'Mở chương mới: ' + CHAP[chap.ch], win && !old && !dare && { 5: 'Mở chế độ Tuần tra trong Thử sức', 7: 'Mở chế độ Đấu trùm trong Thử sức' }[i], med && 'Nhận huy hiệu Khó', un.length && 'Mở khóa ' + un.join(', '), got, ...(G.notes || [])].filter(Boolean).slice(0, 3).join('. '); G.notes = []; $('oL').hidden = !$('oL').textContent;
   $('oQ').hidden = !win; if (win) $('oQ').innerHTML = `<b style="color:${CAST[m.out[0]].c}">${CAST[m.out[0]].n}</b> ${m.out[1]}`;
