@@ -6,7 +6,7 @@ const SEA_Y = 38;
 function clearRisk() { FLIP.t = 0; Object.assign(RISK, { on: 0, k: 0, sea: 0, lap: 0, wall: 0, cdW: 0, cdP: 0 }); }
 function risky(s, n, e) { praise(s, n, e); ev('risk'); if (PROG.tips) PROG.tips.risk = 1; }
 function updateRisk(dt) {
-  const R = RISK; R.cdW -= dt; R.cdP -= dt; if (G.free || G.over || MI && (MI.race || MI.end)) { R.on = 0; R.k = 0; return; }
+  const R = RISK; R.cdW -= dt; R.cdP -= dt; if (G.free || G.over || MI && (MI.race || MI.gorge || MI.end)) { R.on = 0; R.k = 0; return; }
   const p = PL.pos, sea = p.y < SEA_Y && p.y > 7.5 && PL.f.y > -.25; let on = 0;
   if (sea) {
     on = 1; if ((R.sea + dt | 0) > (R.sea | 0)) ev('skim'); R.sea += dt; // cứ hai giây lướt liền mạch được khen một lần, lần sau thưởng hơn lần trước

@@ -24,7 +24,7 @@ function nightFly(e, d, dt) {
 /* Vượt mặt: khi trước mũi đã trống một lúc mà địch còn ít, chiếc Quạ gần nhất đang ở phía sau sẽ lướt vượt lên trước để có cái mà đuổi. */
 const PASS = { dry: 0 };
 function passTick(dt) {
-  if (G.over || G.free || MI && (MI.end || MI.race || MI.rings.length)) { PASS.dry = 0; return; } let n = 0, front = false, b = null, bd = 2800;
+  if (G.over || G.free || MI && (MI.end || MI.race || MI.gorge || MI.rings.length)) { PASS.dry = 0; return; } let n = 0, front = false, b = null, bd = 2800;
   for (const e of ents) { if (!alive(e) || e.dead || e.par || e.gold) continue; n++; const d = e.pos.distanceTo(PL.pos); if (e.ov > 0 || d < 3200 && inFront(e, .72)) front = true; if ((e.kind == 'jet' || e.kind == 'ace') && !(e.aim && e.aim.hp > 0) && d > 120 && d < bd) { bd = d; b = e; } }
   if (front || !n || n > 5) { PASS.dry = 0; return; } if ((PASS.dry += dt) > 6.5 && b) { PASS.dry = 0; b.ov = 6; b.oz = Math.random() < .5 ? -1 : 1; }
 }
