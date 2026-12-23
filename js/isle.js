@@ -15,7 +15,7 @@ function isleGeo() {
   for (const [x, z] of [[-30, 70], [30, 70], [0, 100]]) { B(x, -36, z, 22, 13, 24, L); B(x, -29, z, 17, 2, 19, D); } return b.geo();
 }
 function spawnIsle(o = {}) {
-  const f0 = T1.copy(PL.f).setY(0).normalize().clone(), p = v3(), hp = (o.hp || 1) * D().hp * (1 + G.loop * .25); let bd = -1; // chọn khoảng biển trống nhất ở phía trước
+  updateIslands(PL.pos); const f0 = T1.copy(PL.f).setY(0).normalize().clone(), p = v3(), hp = (o.hp || 1) * D().hp * (1 + G.loop * .25); let bd = -1; // chọn khoảng biển trống nhất ở phía trước
   for (let i = 0; i < 26; i++) { const q = PL.pos.clone().addScaledVector(f0.clone().applyAxisAngle(UP, rnd(-.7, .7)), 2300 + rnd(900)); let r = 9e9; for (const s of isl.list) r = Math.min(r, Math.hypot(q.x - s.x, q.z - s.z) - s.r); if (Math.min(r, 700) > bd) { bd = Math.min(r, 700); p.copy(q); } } p.y = ISLE_Y;
   const g = new THREE.Group(), body = new THREE.Mesh(GEO.isle, MAT.dull); g.add(body); scene.add(g);
   const e = { kind: 'isle', name: 'Đảo Sắt', pos: p, d: f0.clone().applyAxisAngle(UP, Math.random() < .5 ? 1.3 : -1.3), vel: v3(), q: new Q4(), hp: 1150 * hp, r: 34, sc: 8000, m: g, spd: 12, t: 0, shield: true, parts: [], rocks: [], gun: 9, mis: 9, e: 0, drone: 18, bank: 0, story: o.story }; e.max = e.hp; ents.push(e);

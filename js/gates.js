@@ -39,5 +39,6 @@ function updateGate(dt) {
 }
 function drawGate() { // chỉ dấu nhỏ khi cổng ở trước mặt và còn dùng được
   if (!GT.on || GT.cd > 0 || G.over) return; const d = GT.p.distanceTo(PL.pos); if (d > 2600 || d < 260) return; const s = scr(T3.copy(GT.p).setY(110)); if (!s || s.b || s.x < 60 || s.x > W - 60) return;
+  if (PL.tgt && PL.tgt.pos.distanceTo(PL.pos) < 1500) return; // đang ngắm địch thì không chen thêm chữ
   hx.globalAlpha = .75; txt('Cổng đá', s.x, s.y - 16, 13, '#ffe08a', 'center'); hx.globalAlpha = 1;
 }
