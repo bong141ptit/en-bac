@@ -70,9 +70,9 @@ function offerVil(then) {
   $('perkT').textContent = 'Giữ được đợt ' + MI.w; show('perk'); const at = performance.now();
   $('perks').onclick = e => { const b = e.target.closest('button'); if (!b || performance.now() - at < 350) return; const k = b.dataset.k; if (VIL[k]) { MI.up[k] = (MI.up[k] || 0) + 1; if (k == 'vgun') addGun(); if (k == 'vwall') { MI.ally.max += 220; MI.ally.hp += 220; } SND.play('weld'); } else takePerk(k); ev('perk'); $('perks').onclick = null; show('play'); then(); }; if (!isTouch) $('perk0').focus({ preventScroll: true });
 }
-const vilText = () => PROG.vil && PROG.vil.w ? 'Kỷ lục: giữ ' + PROG.vil.w + ' đợt' : 'Chặn từng đợt oanh tạc, gia cố làng giữa hai đợt';
+const vilText = () => PROG.vil && PROG.vil.w > 0 ? 'Kỷ lục: giữ ' + (PROG.vil.w | 0) + ' đợt' : 'Chặn từng đợt oanh tạc, gia cố làng giữa hai đợt';
 function finishVillage() {
-  const n = MI.w - (MI.rest > 0 ? 0 : 1), old = PROG.vil, best = n > 0 && (!old || n > old.w || n == old.w && G.score > old.s); if (best) PROG.vil = { w: n, s: G.score }; addMas(Math.min(40, n * 4));
+  const n = MI.w - (MI.rest > 0 ? 0 : 1), old = PROG.vil, best = n > 0 && (!old || !(old.w > 0) || n > old.w || n == old.w && G.score > old.s); if (best) PROG.vil = { w: n, s: G.score }; addMas(Math.min(40, n * 4));
   const coin = Math.round(Math.min(900, n * 45 + G.score / 220) * [.8, 1, 1.3][opt.diff]); pay(coin); const got = n >= 5 ? loot(n >= 10) : '';
   $('oT').textContent = best && old ? 'Kỷ lục mới' : MI.why || 'Rơi máy bay'; $('oS').hidden = false; $('oS').textContent = n + ' đợt'; $('oD').textContent = (MI.why ? '' : 'Máy bay đã rơi. ') + 'Kỷ lục: ' + (PROG.vil ? 'giữ ' + PROG.vil.w + ' đợt' : 'chưa có') + '.'; $('oC').textContent = '+' + vn(coin) + ' xu'; $('oQ').hidden = true;
   $('oL').textContent = [got, ...(G.notes || [])].filter(Boolean).slice(0, 3).join('. '); G.notes = []; $('oL').hidden = !$('oL').textContent; $('revive').hidden = true;
