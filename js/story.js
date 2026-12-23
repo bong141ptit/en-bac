@@ -11,7 +11,7 @@ const PROG = (() => {
   const p = Object.assign({ v: 1, coin: had ? 300 : 0, stars: {}, all: !!had, day: null, streak: 0, last: '', bestWave: 0 }, old);
   // Bản lưu hỏng hoặc bị sửa tay: mục nào sai kiểu thì bỏ riêng mục đó, phần còn lại giữ nguyên
   for (const k of ['coin', 'streak', 'bestWave']) p[k] = num(p[k], 0, 1e9, 0); for (const k of ['land', 'gorge']) if (p[k] != null) p[k] = num(p[k], 0, 1e6, 0); if (!isObj(p.stars)) p.stars = {};
-  for (const k of ['tot', 'feat', 'hard', 'sight', 'race', 'seen', 'paint', 'fail', 'tips', 'patrol', 'rush', 'day', 'mas', 'vil', 'hunt', 'season']) if (p[k] != null && !isObj(p[k])) delete p[k];
+  for (const k of ['tot', 'feat', 'hard', 'sight', 'race', 'seen', 'paint', 'fail', 'tips', 'patrol', 'rush', 'day', 'mas', 'vil', 'hunt', 'season', 'war']) if (p[k] != null && !isObj(p[k])) delete p[k];
   for (const k of ['paints', 'trails', 'top']) if (p[k] != null && !Array.isArray(p[k])) delete p[k]; if (p.top) p.top = p.top.filter(x => isObj(x) && isFinite(x.s)); if (p.race) for (const k in p.race) if (!isObj(p.race[k]) || !isFinite(p.race[k].t)) delete p.race[k];
   return p;
 })();
@@ -231,7 +231,7 @@ function updateAlly(dt) {
 }
 function hitAlly(n) { const a = MI && MI.ally; if (!a || a.gone || MI.end) return; a.hp -= n * D().dmg; a.hitT = G.t; if (!a.warn && a.hp < a.max * .4) { a.warn = 1; talk('lam', a.fixed ? 'Làng đang cháy! Quay về ngay, hạ chiếc gần nhất trước!' : a.jet ? 'Máy bay ' + a.name + ' đang cháy! Kéo địch ra chỗ khác!' : 'Khí cầu sắp không chịu nổi nữa! Quay lại ngay!'); } }
 function updateMission(dt) {
-  if (MI.cs) return updateChase(dt); if (MI.gorge) return updateGorge(dt); if (MI.land) return updateLand(dt); if (MI.race) return updateRace(dt); if (MI.village) { if (!(CINE.in > 0)) MI.t += dt; if (updateVillage(dt) && MI.end && (MI.end -= dt) <= 0) finishMission(); return; } if (MI.rush && updateRush(dt)) return;
+  if (MI.war) return updateWar(dt); if (MI.cs) return updateChase(dt); if (MI.gorge) return updateGorge(dt); if (MI.land) return updateLand(dt); if (MI.race) return updateRace(dt); if (MI.village) { if (!(CINE.in > 0)) MI.t += dt; if (updateVillage(dt) && MI.end && (MI.end -= dt) <= 0) finishMission(); return; } if (MI.rush && updateRush(dt)) return;
   if (CINE.ch && CINE.in > 0) return; MI.t += MI.end ? 0 : dt; MI.low = Math.min(MI.low, PL.hp / hero().hp); updateAlly(dt);
   if (MI.end) { if (MI.win) for (const m of missiles) if (m.foe) m.tgt = null; if ((MI.end -= dt) <= 0) finishMission(); return; }
   const s = MI.s; MI.c += dt;
@@ -261,15 +261,16 @@ function endMission(win, why = '') {
   if (MI.end || G.over) return; MI.end = win ? 4.2 : 3; MI.win = win; MI.why = why; clearRadio(); if (win) { SND.mood(0); SND.play('win'); say('Hoàn thành nhiệm vụ', '', 4); if (MI.m.fin) { setDay(1); G.white = .8; } PL.inv = 9; for (const m of missiles) if (m.foe) m.tgt = null; } else { say('Nhiệm vụ thất bại', why, 3); }
 }
 function missionGoal() {
-  if (MI.cs) return csGoal(); if (MI.gorge) return gorgeGoal(); if (MI.land) return landGoal(); if (MI.race) return raceGoal(); if (MI.village) return MI.end ? 'Giữ làng chài' : MI.rest > 0 ? 'Đợt ' + MI.w + ' đã xong' : `Đợt ${MI.w}   Còn ${foes()}   Làng ${Math.ceil(100 * MI.ally.hp / MI.ally.max)}%`;
+  if (MI.war) return warGoal(); if (MI.cs) return csGoal(); if (MI.gorge) return gorgeGoal(); if (MI.land) return landGoal(); if (MI.race) return raceGoal(); if (MI.village) return MI.end ? 'Giữ làng chài' : MI.rest > 0 ? 'Đợt ' + MI.w + ' đã xong' : `Đợt ${MI.w}   Còn ${foes()}   Làng ${Math.ceil(100 * MI.ally.hp / MI.ally.max)}%`;
   const s = MI.s; if (MI.end || !s) return MI.m.n;
   if (s.rings) return s.g + ' ' + (s.rings - MI.rings.length) + '/' + s.rings + (s.limit ? '  ' + clock(s.limit - MI.c) : '');
   if (s.dur) return s.g + ' ' + clock(s.dur - MI.c);
   if (s.king || s.fort || s.drag || s.isle) return s.g; if (s.twin) return s.g + ': còn ' + foes('king');
   return s.g + ': còn ' + foes(s.only) + (s.limit ? '  ' + clock(s.limit - MI.c) : '');
 }
-function clearMission() { if (!MI) return; clearGorge(); clearLand(); clearRace(); dropRings(); if (MI.ally && !MI.ally.gone) scene.remove(MI.ally.m); MI = null; clearRadio(); }
+function clearMission() { if (!MI) return; clearGorge(); clearLand(); clearWar(); clearRace(); dropRings(); if (MI.ally && !MI.ally.gone) scene.remove(MI.ally.m); MI = null; clearRadio(); }
 function finishMission() {
+  if (MI.war) return finishWar();
   if (MI.gorge && !MI.cs) return finishGorge(); if (MI.land) return finishLand(); if (MI.race) return finishRace(); if (MI.rush) return finishRush(); if (MI.patrol) return finishPatrol(); if (MI.village) return finishVillage(); if (MI.hunt) return finishHunt();
   const { m, i, win, why } = MI, fast = MI.t <= m.par, safe = MI.low >= .5, st = win ? 1 + fast + safe : 0, old = PROG.stars[i] || 0, before = HEROES.map((_, h) => heroOk(h));
   let coin = win ? (old ? 45 : 110 + i * 15) + Math.max(0, st - old) * 50 : 0; coin = Math.round((coin + Math.min(120, G.score / 80)) * [.8, 1, 1.3][opt.diff]);
@@ -324,14 +325,14 @@ const TASKS = [
   { k: 'lamp', n: 5, t: 'Tìm 5 đèn trời', c: 100 }, { k: 'spec', n: 5, t: 'Tung tuyệt chiêu 5 lần', c: 100 }, { k: 'ace', n: 4, t: 'Hạ 4 Quạ Đỏ', c: 140 }, { k: 'perk', n: 4, t: 'Chọn 4 thẻ sức mạnh', c: 100 },
   { k: 'risk', n: 6, t: 'Bay liều 6 lần', c: 120 }, { k: 'skim', n: 40, t: 'Lướt sát sóng 40 giây', c: 120 },
   { k: 'hold', n: 4, t: 'Giữ làng chài 4 đợt', c: 140, ok: () => vilOk() }, { k: 'crane', n: 1, t: 'Bay cùng đàn sếu khi ngắm cảnh', c: 100 },
-  { k: 'canyon', n: 5, t: 'Bay 5 km trong Hẻm Gió', c: 130, ok: () => gorgeOk() }
+  { k: 'canyon', n: 5, t: 'Bay 5 km trong Hẻm Gió', c: 130, ok: () => gorgeOk() }, { k: 'war', n: 1, t: 'Thắng một trận Đại không chiến', c: 150, ok: () => warOk() }
 ];
 function rollDay() {
   const d = today(); if (PROG.day && PROG.day.d == d) return PROG.day; const y = new Date(); y.setDate(y.getDate() - 1); const yd = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
   let s = 0; for (const c of d) s = (s * 31 + c.charCodeAt(0)) >>> 0; const pool = TASKS.map((_, i) => i).filter(i => !TASKS[i].ok || TASKS[i].ok()), t = []; while (t.length < 3) { s = (s * 1103515245 + 12345) >>> 0; t.push(pool.splice((s >>> 8) % pool.length, 1)[0]); }
   PROG.streak = PROG.last == yd ? Math.min(7, PROG.streak + 1) : 1; PROG.last = d; PROG.day = { d, t, p: {}, got: {}, gift: false }; saveProg(); return PROG.day;
 }
-function ev(k, n = 1) { countFeat(k, n); const d = rollDay(); for (const i of d.t) { const t = TASKS[i]; if (t.k == k && (d.p[k] || 0) < t.n) { d.p[k] = (d.p[k] || 0) + n; if (d.p[k] >= t.n) { note('Xong nhiệm vụ ngày: ' + t.t); } G.dirty = true; } } }
+function ev(k, n = 1) { if (WR.by) return; countFeat(k, n); const d = rollDay(); for (const i of d.t) { const t = TASKS[i]; if (t.k == k && (d.p[k] || 0) < t.n) { d.p[k] = (d.p[k] || 0) + n; if (d.p[k] >= t.n) { note('Xong nhiệm vụ ngày: ' + t.t); } G.dirty = true; } } }
 const giftOf = () => 40 + 20 * PROG.streak, dayReady = () => { const d = rollDay(); return !d.gift || d.t.some(i => (d.p[TASKS[i].k] || 0) >= TASKS[i].n && !d.got[i]); };
 function dareRow() { const x = dayDare(); if (!x) return ''; const m = MODS[x.mod], g = PROG.day.dare; return `<button type="button" class="task" id="dare"><span><b>Thử thách: ${m.n}</b><small>${MIS[x.mi].n}. ${m.d}</small></span><em>${g ? 'Chơi lại' : 'Chơi, thưởng 200 xu'}</em></button>`; }
 function drawDay() {
