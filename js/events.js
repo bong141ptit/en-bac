@@ -41,7 +41,7 @@ function updateEvent(dt) {
       m.t += dt; m.p.addScaledVector(m.v, dt); const { x, y, z } = m.p, s = m.s; streak(m.p, T1.copy(m.p).addScaledVector(m.v, -.16), 5 * s, 7, 3.4, 1.1); puff(x, y, z, 0, 0, 0, .09, 26 * s, 20 * s, GLOW, 6, 2.6, .8, .9);
       if (Math.random() < dt * 55 * FX.scale) puff(x + rnd(-3, 3), y + rnd(4), z + rnd(-3, 3), m.v.x * .1, m.v.y * .08, m.v.z * .1, rnd(1, 2.2), 4 * s, 15 * s, Math.random() < .4 ? FIRE : SMOKE, .3, .22, .24, .7, 1, 3);
       const d = m.p.distanceTo(PL.pos); if (d < 60 && !m.wh) { m.wh = 1; SND.play('fly'); G.shake = Math.max(G.shake, .3); } let hit = null; for (const e of ents) if (alive(e) && !e.dead && !e.par && e.pos.distanceTo(m.p) < e.r + 26 * s) { hit = e; break; }
-      if (hit) { damage(hit, isBoss(hit) ? 40 : 120); if (hit.dead) praise('Sao băng rơi trúng', 80); } else if (d < 17 + 6 * s && !G.over) hurt(16); else if (y > 4 && !islandHit(m.p, 2)) return true;
+      if (hit) { damage(hit, isBoss(hit) ? 40 : 120); if (hit.dead) praise('Sao băng rơi trúng', 80); } else if (d < 17 + 6 * s && !G.over) hurt(16, 'star'); else if (y > 4 && !islandHit(m.p, 2)) return true;
       explode(m.p, m.v.clone().multiplyScalar(-.05), 1.1 * s, { clean: !hit }); if (y < 12) splash(x, z, 1.4 * s); snd3('boom', m.p, .7, 2600); return false;
     });
   } else if (EV.k == 'spout') {

@@ -62,7 +62,7 @@ function nestFly(e, d, dt) {
   if (see && e.mis < 0 && d < 3000 && incoming() < D().mis) { e.mis = 13 / D().aim; launch(T1.copy(e.pos).addScaledVector(UP, 20).clone(), v3(0, 1, 0), PL, true, 110, { coast: .7, dmg: 18 }); snd3('missile', e.pos, 1, 3500); }
   if (d < 1700 && e.gun < 0 && !(PL.cloak > 0)) { e.gun = 1.2 / D().aim * (foes('nest') > 2 ? 1.45 : 1); flak(PL.pos); }
   if (e.hp < e.max * .5 && Math.random() < dt * 14) puff(e.pos.x + rnd(-12, 12), e.pos.y, e.pos.z + rnd(-12, 12), 6, 14, 0, rnd(2, 3.5), 5, 24, SMOKE, .16, .13, .16, .7, .5, 6);
-  if (!G.over && PL.inv <= 0 && Math.hypot(PL.pos.x - e.pos.x, PL.pos.z - e.pos.z) < 40 && Math.abs(PL.pos.y - e.pos.y) < 26) { hurt(20); PL.inv = 1.2; PL.pos.y = e.pos.y + 34; damage(e, 60); }
+  if (!G.over && PL.inv <= 0 && Math.hypot(PL.pos.x - e.pos.x, PL.pos.z - e.pos.z) < 40 && Math.abs(PL.pos.y - e.pos.y) < 26) { hurt(20, 'touch'); PL.inv = 1.2; PL.pos.y = e.pos.y + 34; damage(e, 60); }
 }
 function nestFall(e, dt) { // cháy một lúc rồi lún xuống trong khói
   if (e.dt < 1) { e.dish.rotation.z = lerp(0, 1.2, e.dt); e.dish.position.y = 9 - e.dt * 5; } else if (e.dt > 6) e.m.position.y = e.pos.y - (e.dt - 6) * 24;

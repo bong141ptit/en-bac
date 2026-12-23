@@ -40,7 +40,7 @@ function startPatrol() {
 function finishPatrol() {
   const { win, why, patrol: lv, t, low } = MI, p = patrolState(); let coin = Math.round((win ? patrolPay(lv) : 10) * [.8, 1, 1.3][opt.diff]);
   if (win) { p.lv = lv + 1; p.s = 1 + (Math.random() * 1e9 | 0); p.f = 0; ev('mis'); addMas(20); } else p.f = Math.min(3, p.f + 1); pay(coin); const got = win && (lv % 5 == 0 || Math.random() < .35) ? loot(lv % 5 == 0) : '';
-  $('oT').textContent = win ? 'Tuần tra xong' : 'Thất bại'; $('oS').hidden = false; $('oS').textContent = 'Cấp ' + lv; $('oD').textContent = win ? `${clock(t)}, vỏ thấp nhất ${Math.round(low * 100)}%. Chuyến sau: ${patrolText()}.` : (why || 'Máy bay đã rơi') + '. Chuyến này vẫn chờ, lượt sau địch bắn nhẹ hơn một chút.';
+  $('oT').textContent = win ? 'Tuần tra xong' : 'Thất bại'; $('oS').hidden = false; $('oS').textContent = 'Cấp ' + lv; $('oD').textContent = win ? `${clock(t)}, vỏ thấp nhất ${Math.round(low * 100)}%. Chuyến sau: ${patrolText()}.` : (why ? why + '.' : deathWhy() || 'Máy bay đã rơi.') + ' Chuyến này vẫn chờ, lượt sau địch bắn nhẹ hơn một chút.';
   $('oC').textContent = '+' + vn(coin) + ' xu'; $('oQ').hidden = true; $('oL').textContent = [got, ...(G.notes || [])].filter(Boolean).slice(0, 3).join('. '); G.notes = []; $('oL').hidden = !$('oL').textContent; $('revive').hidden = true;
   $('again').textContent = win ? 'Bay cấp ' + (lv + 1) : 'Bay lại'; $('again').onclick = () => begin(false, null, 'patrol'); $('swap').onclick = () => openHangar({ mi: 'patrol' }); $('share').onclick = () => shareCard('Cấp ' + lv, win ? 'Vừa xong một chuyến Tuần tra' : 'Đang bay Tuần tra'); $('home').textContent = 'Về Thử sức'; $('home').onclick = () => { show('menu'); openPage('modes'); };
   show('over'); SND.mood(0);

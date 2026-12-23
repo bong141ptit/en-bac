@@ -75,7 +75,7 @@ const vilText = () => PROG.vil && PROG.vil.w > 0 ? 'Kỷ lục: giữ ' + (PROG.
 function finishVillage() {
   const n = MI.w - (MI.rest > 0 ? 0 : 1), old = PROG.vil, best = n > 0 && (!old || !(old.w > 0) || n > old.w || n == old.w && G.score > old.s); if (best) PROG.vil = { w: n, s: G.score }; addMas(Math.min(40, n * 4));
   const coin = Math.round(Math.min(900, n * 45 + G.score / 220) * [.8, 1, 1.3][opt.diff]); pay(coin); const got = n >= 5 ? loot(n >= 10) : '';
-  $('oT').textContent = best && old ? 'Kỷ lục mới' : MI.why || 'Rơi máy bay'; $('oS').hidden = false; $('oS').textContent = n + ' đợt'; $('oD').textContent = (MI.why ? '' : 'Máy bay đã rơi. ') + 'Kỷ lục: ' + (PROG.vil ? 'giữ ' + PROG.vil.w + ' đợt' : 'chưa có') + '.'; $('oC').textContent = '+' + vn(coin) + ' xu'; $('oQ').hidden = true;
+  $('oT').textContent = best && old ? 'Kỷ lục mới' : MI.why || 'Rơi máy bay'; $('oS').hidden = false; $('oS').textContent = n + ' đợt'; $('oD').textContent = (MI.why ? '' : (deathWhy() || 'Máy bay đã rơi.') + ' ') + 'Kỷ lục: ' + (PROG.vil ? 'giữ ' + PROG.vil.w + ' đợt' : 'chưa có') + '.'; $('oC').textContent = '+' + vn(coin) + ' xu'; $('oQ').hidden = true;
   $('oL').textContent = [got, ...(G.notes || [])].filter(Boolean).slice(0, 3).join('. '); G.notes = []; $('oL').hidden = !$('oL').textContent; $('revive').hidden = true;
   $('again').textContent = 'Giữ lại lần nữa'; $('again').onclick = () => begin(false, null, 'village'); $('swap').onclick = () => openHangar({ mi: 'village' }); $('share').onclick = () => shareCard(n + ' đợt', 'Giữ làng chài'); $('home').textContent = 'Về Thử sức'; $('home').onclick = () => { show('menu'); openPage('modes'); };
   show('over'); SND.mood(0);

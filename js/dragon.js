@@ -66,7 +66,7 @@ function dragFly(e, dt) {
   if (e.hp / e.max < e.nx) { // mất một phần ba máu thì bong một mảng vỏ, người chơi nhặt được bộ sửa chữa
     e.nx -= .33; PL.hp = Math.min(hero().hp, PL.hp + 25); PL.mis = Math.max(PL.mis, 2); note1('Mảng vỏ rồng bong ra, +25 vỏ cho bạn'); explode(e.pos, e.vel, 2.4); snd3('boom', e.pos, 1, 5000); SND.play('roar'); e.st = 'ring'; e.t = 6; e.br = 0; }
   if (!e.shield && Math.random() < dt * 22) { const S = e.segs[Math.random() * DRG.n | 0]; puff(S.p.x, S.p.y, S.p.z, 0, 8, 0, 1.8, 6, 24, Math.random() < .4 ? FIRE : SMOKE, .16, .13, .16, .8, .5, 4); }
-  if (PL.inv <= 0) for (const [p, r] of [[e.pos, 22], ...e.segs.map(s => [s.p, 11 * s.s])]) if (p.distanceTo(PL.pos) < r + 4) { hurt(10); PL.inv = 1.5; PL.pos.addScaledVector(T2.copy(PL.pos).sub(p).normalize(), 30); break; }
+  if (PL.inv <= 0) for (const [p, r] of [[e.pos, 22], ...e.segs.map(s => [s.p, 11 * s.s])]) if (p.distanceTo(PL.pos) < r + 4) { hurt(10, 'touch'); PL.inv = 1.5; PL.pos.addScaledVector(T2.copy(PL.pos).sub(p).normalize(), 30); break; }
 }
 function gemDown(e, left) { // gọi từ kill() khi một viên ngọc vỡ
   const b = e.par, S = e.seg; PL.hp = Math.min(hero().hp, PL.hp + 18); PL.mis = Math.max(PL.mis, 2); for (let i = 0; i < 26 * FX.scale; i++) { const r = rdir(), k = rnd(30, 120); puff(e.pos.x, e.pos.y, e.pos.z, S.v.x + r[0] * k, S.v.y + r[1] * k, S.v.z + r[2] * k, rnd(.7, 1.5), 3, .4, GLOW, .6, 5, 2.4, 1, 1.4, -10); } SND.play('roar');
