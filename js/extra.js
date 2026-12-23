@@ -60,7 +60,7 @@ const FEATS = [
   { id: 'm1', t: 'Giải phóng vịnh', d: 'Hoàn thành 12 nhiệm vụ', v: () => Object.keys(PROG.stars).length, n: 12, c: 500 }, { id: 'h1', t: 'Cánh thép', d: 'Đủ 12 huy hiệu Khó', v: () => Object.keys(PROG.hard || {}).length, n: 12, c: 1000 }, { id: 'm2', t: 'Huyền thoại', d: 'Đủ 36 sao', v: starSum, n: 36, c: 1000 },
   { id: 'm3', t: 'Kẻ thù cũ, bạn mới', d: 'Hoàn thành chương Tàn quân Quạ', v: () => [12, 13, 14, 15].filter(i => PROG.stars[i]).length, n: 4, c: 600 },
   { id: 'b1', t: 'Kẻ săn trùm', d: 'Hạ trọn năm trùm ở Đấu trùm', v: () => PROG.rush ? PROG.rush.n : 0, n: 5, c: 800 },
-  { id: 'r1', t: 'Tay đua vịnh', d: 'Lấy huy chương vàng cả ba đường Đua vòng sáng', v: () => Object.values(PROG.race || {}).filter(r => r.m == 3).length, n: 3, c: 600 },
+  { id: 'r1', t: 'Tay đua vịnh', d: 'Lấy ba huy chương vàng ở Đua vòng sáng', v: () => Object.values(PROG.race || {}).filter(r => r.m == 3).length, n: 3, c: 600 },
   { id: 'p1', t: 'Người gác vịnh', d: 'Bay xong 10 cấp Tuần tra', v: () => ((PROG.patrol || {}).lv || 1) - 1, n: 10, c: 600 }, { id: 'p2', t: 'Mắt thần của vịnh', d: 'Bay xong 25 cấp Tuần tra', v: () => ((PROG.patrol || {}).lv || 1) - 1, n: 25, c: 1500 },
   { id: 'z1', t: 'Cánh chạm sóng', d: 'Lướt sát mặt biển tổng cộng 5 phút', k: 'skim', n: 300, c: 400 }, { id: 'z2', t: 'Tim thép', d: 'Bay liều 60 lần: lướt sóng, lách vách đá, sượt qua địch', k: 'risk', n: 60, c: 500 },
   { id: 'z3', t: 'Xỏ kim giữa vịnh', d: 'Bay xuyên cổng đá 15 lần trong trận', k: 'gate', n: 15, c: 500 },

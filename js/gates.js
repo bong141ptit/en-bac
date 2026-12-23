@@ -16,6 +16,13 @@ function placeGate() { // chỗ thoáng phía trước, không đè lên đảo;
     GT.m.position.copy(p); GT.m.rotation.y = Math.atan2(a.x, a.z) + rnd(-.4, .4); GT.m.updateMatrixWorld(true); GT.m.visible = GT.on = true; GT.z = 0; GT.cd = 0; return;
   }
 }
+function gateBump(m, l, o) { // l: vị trí trong hệ của cổng. Đụng đá thì trượt về phía gần hơn, trong hoặc ngoài
+  const h = l.y - 34, r = h > 0 ? Math.hypot(l.x, h) : Math.abs(l.x); if (Math.abs(l.z) > 26 || r < GT_IN + 4 || r > 114 || l.y > 160 || o.hit > 0) return;
+  o.hit = 1; if (PL.inv <= 0) { hurt(22); PL.inv = 1; PL.spd *= .7; } else G.shake = .4; explode(PL.pos, v3(), .35, { clean: true }); const k = (r < GT_MID ? GT_IN - 6 : 122) / r; l.x *= k; if (h > 0) l.y = 34 + h * k; PL.pos.copy(m.localToWorld(l));
+}
+// Cổng của đường đua: đặt sẵn quanh các vòng lẻ, chỉ vẽ mấy cổng sắp tới
+function raceGates(L) { MI.gates = L.filter((_, i) => i % 2).map(o => { const m = new THREE.Mesh(sightGeo('gate'), gateMat()); m.position.copy(o.p).setY(0); m.rotation.y = Math.atan2(o.d.x, o.d.z); m.scale.setScalar(GT_S); scene.add(m); m.updateMatrixWorld(true); return m; }); MI.gb = { hit: 0 }; }
+function updateRaceGates(dt) { MI.gb.hit -= dt; for (const m of MI.gates) { const d = m.position.distanceTo(PL.pos); m.visible = d < 3200; if (d < 400) gateBump(m, m.worldToLocal(T1.copy(PL.pos)), MI.gb); } }
 function updateGate(dt) {
   if (G.free || G.over || MI && (MI.race || MI.end || MI.rings.length)) { if (GT.on) clearGate(); return; }
   gateMesh(); GT.cd -= dt; GT.hit -= dt; const p = PL.pos;
@@ -27,9 +34,7 @@ function updateGate(dt) {
     GT.cd = 20; risky('Xuyên cổng đá', 300, .4); ev('gate'); PL.boost = 1; PL.hp = Math.min(hero().hp, PL.hp + 12); let n = 0; for (const m of missiles) if (m.foe && m.tgt === PL) { m.tgt = null; n++; }
     SND.play('win'); buzz(50); G.slow = Math.max(G.slow, .35); puff(p.x, p.y, p.z, PL.vel.x * .7, PL.vel.y * .7, PL.vel.z * .7, .8, 20, 190, RING, 5, 3, 1.2, .9); if (n) pop(p, 'Cắt đuôi tên lửa'); if (Math.random() < .5) talk('lam', 'Chui lọt qua cổng đá luôn! Cậu điên thật rồi!'); return;
   }
-  if (Math.abs(l.z) < 26 && r > GT_IN + 4 && r < 114 && GT.hit <= 0) { // đụng đá: trượt về phía gần hơn, trong hoặc ngoài
-    GT.hit = 1; if (PL.inv <= 0) { hurt(22); PL.inv = 1; } else G.shake = .4; explode(p, v3(), .35, { clean: true }); const k = (r < GT_MID ? GT_IN - 6 : 122) / r; if (h > 0) { l.x *= k; l.y = 34 + h * k; } else l.x *= k; p.copy(GT.m.localToWorld(l));
-  }
+  gateBump(GT.m, l, GT);
 }
 function drawGate() { // chỉ dấu nhỏ khi cổng ở trước mặt và còn dùng được
   if (!GT.on || GT.cd > 0 || G.over) return; const d = GT.p.distanceTo(PL.pos); if (d > 2600 || d < 260) return; const s = scr(T3.copy(GT.p).setY(110)); if (!s || s.b || s.x < 60 || s.x > W - 60) return;
