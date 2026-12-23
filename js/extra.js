@@ -64,6 +64,8 @@ const FEATS = [
   { id: 'p1', t: 'Người gác vịnh', d: 'Bay xong 10 cấp Tuần tra', v: () => ((PROG.patrol || {}).lv || 1) - 1, n: 10, c: 600 }, { id: 'p2', t: 'Mắt thần của vịnh', d: 'Bay xong 25 cấp Tuần tra', v: () => ((PROG.patrol || {}).lv || 1) - 1, n: 25, c: 1500 },
   { id: 'z1', t: 'Cánh chạm sóng', d: 'Lướt sát mặt biển tổng cộng 5 phút', k: 'skim', n: 300, c: 400 }, { id: 'z2', t: 'Tim thép', d: 'Bay liều 60 lần: lướt sóng, lách vách đá, sượt qua địch', k: 'risk', n: 60, c: 500 },
   { id: 'z3', t: 'Xỏ kim giữa vịnh', d: 'Bay xuyên cổng đá 15 lần trong trận', k: 'gate', n: 15, c: 500 },
+  { id: 'z4', t: 'Lật kèo', d: 'Quay đầu 20 lần khi có địch bám sau', k: 'flip', n: 20, c: 250 },
+  { id: 'z5', t: 'Bịt mắt ra đa', d: 'Phá 12 trạm ra đa', k: 'nest', n: 12, c: 400 },
   { id: 'g1', t: 'Săn vàng', d: 'Hạ 10 Quạ Vàng', k: 'gold', n: 10, c: 400 },
   { id: 'x1', t: 'Nhà thám hiểm', d: 'Tìm đủ 6 kỳ quan khi bay ngắm cảnh', v: () => Object.keys(PROG.sight || {}).length, n: 6, c: 300 }
 ];
