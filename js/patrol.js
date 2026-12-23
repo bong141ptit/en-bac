@@ -20,16 +20,17 @@ function patrolGen(lv, seed) {
     hunt: () => ({ foe: group(power), g: 'Hạ tốp địch', say: [[one(['lam', 'seu', 'chua'].slice(0, PROG.stars[15] ? 3 : 2)), one(['Có khách không mời. Tiễn họ về nhé.', 'Tốp này đi lẻ, đánh nhanh rồi rút.', 'Chúng đang vòng ra sau. Coi chừng lưng.'])]] }),
     bomb: () => ({ foe: { bomber: n(1, lv > 7 ? 3 : 2), ...group(power * .4) }, limit: 170, only: 'bomber', g: 'Hạ oanh tạc cơ', fail: 'Oanh tạc cơ đã tới bờ', say: [['lam', 'Oanh tạc cơ đang hướng vào bờ! Đánh chiếc lớn trước!']] }),
     fleet: () => ({ foe: { ship: n(1, lv > 7 ? 3 : 2), ...group(power * .4) }, only: 'ship', g: 'Đánh chìm tàu', say: [['seu', 'Tàu chiến. Bổ từ cao xuống, thả tên lửa rồi thoát.']] }),
+    nest: () => ({ foe: { nest: n(1, lv > 7 ? 3 : 2), ...group(power * .35) }, only: 'nest', g: 'Phá trạm ra đa', say: [['lam', one(['Trạm ra đa trên đỉnh đảo. Bay thấp dưới hai trăm mét là nó mù.', 'Phá mấy cái chảo kia đi, cho chúng khỏi nhìn trộm.'])]] }),
     zep: () => ({ foe: { zep: 1, ...group(power * .5) }, only: 'zep', g: 'Hạ khí cầu pháo', say: [['seu', 'Khí cầu pháo. Chậm nhưng vỏ dày, đánh từ dưới bụng lên.']] }),
     hold: () => ({ dur: 60, wave: [group(power * .6), group(power * .6), group(power * .7)], g: 'Trụ vững', say: [['lam', 'Giữ vùng trời này một phút, tôi quét nốt dữ liệu!']] }),
     guard: () => ({ ally: 'ship', dur: 65, wave: [group(power * .6), group(power * .6), group(power * .7)], g: 'Giữ khí cầu', fail: 'Khinh khí cầu đã rơi', say: [['lam', 'Khinh khí cầu dân đi lạc vào đây. Đừng để ai chạm tới nó.']] })
   };
   const BOSS = [{ king: Math.min(1.3, .5 + lv * .03), g: 'Hạ Quạ Chúa giả', say: [['lam', 'Máy bay của Quạ Chúa? Không, không ai trong buồng lái cả!']] }, { twin: Math.min(.9, .34 + lv * .02), g: 'Hạ cặp song sinh giả', say: [['trang', 'Hai chiếc đó sao y máy bay bọn ta. Đánh dồn một chiếc trước.']] }, { drag: { gem: 4, hp: .8, flee: true }, g: 'Bắn vỡ ngọc rồng', say: [['lam', 'Cá Chình lại mộng du rồi! Bắn vỡ ngọc cho nó tỉnh!']] }];
-  const boss = lv % 5 == 0, open = ['rings', 'low', 'dash', 'arch', 'hunt'], mid = ['hunt', 'bomb', 'fleet', 'zep', 'hold', 'guard'], ks = [one(open)]; if (lv > 3 && !boss) ks.push(one(mid)); let last = one(mid); while (ks.includes(last)) last = one(mid); if (!boss) ks.push(last);
+  const boss = lv % 5 == 0, open = ['rings', 'low', 'dash', 'arch', 'hunt'], mid = ['hunt', 'bomb', 'fleet', 'zep', 'hold', 'guard', 'nest'], ks = [one(open)]; if (lv > 3 && !boss) ks.push(one(mid)); let last = one(mid); while (ks.includes(last)) last = one(mid); if (!boss) ks.push(last);
   const steps = ks.map(k => KIND[k]()); if (boss) steps.push(BOSS[(lv / 5 - 1) % (PROG.stars[19] || PROG.all ? 3 : 2)]);
   return { n: at, th, day: .05 + R() * .85, ch: Math.min(3, 1 + lv / 6 | 0), fin: 0, boss, steps, par: 0, ks };
 }
-const PATROL_D = { rings: 'quét vòng sáng', dash: 'bám tín hiệu', low: 'bay thấp', arch: 'luồn cổng đá', hunt: 'săn tốp địch', bomb: 'chặn oanh tạc', fleet: 'đánh tàu', zep: 'hạ khí cầu pháo', hold: 'trụ vững', guard: 'hộ tống' };
+const PATROL_D = { rings: 'quét vòng sáng', dash: 'bám tín hiệu', low: 'bay thấp', arch: 'luồn cổng đá', hunt: 'săn tốp địch', bomb: 'chặn oanh tạc', fleet: 'đánh tàu', nest: 'phá trạm ra đa', zep: 'hạ khí cầu pháo', hold: 'trụ vững', guard: 'hộ tống' };
 const patrolText = () => { const p = patrolState(), m = patrolGen(p.lv, p.s); return m.n + ': ' + [...m.ks.map(k => PATROL_D[k]), m.boss && 'đánh trùm'].filter(Boolean).join(', rồi '); };
 const patrolPay = lv => Math.min(400, 60 + lv * 10) + (lv % 5 ? 0 : 150);
 function startPatrol() {

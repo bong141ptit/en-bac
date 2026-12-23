@@ -6,7 +6,8 @@ const CODEX = [
   { id: 'drone', n: 'Quạ con', mi: 1, d: 'Không người lái, lao vào mục tiêu rồi nổ.', tip: 'Vỏ rất mỏng. Bắn từ xa, đừng để nó chạm vào mình.' },
   { id: 'ace', n: 'Quạ Đỏ', mi: 1, d: 'Phi công giỏi, lượn gắt và biết thả bẫy nhiệt.', tip: 'Tên lửa hay trượt. Cua gắt để vào sau lưng rồi dùng súng.' },
   { id: 'bomber', n: 'Oanh tạc cơ', mi: 2, d: 'Chậm, vỏ dày, có tháp súng trên lưng.', tip: 'Đánh từ dưới bụng lên, tháp súng khó với tới.' },
-  { id: 'ship', n: 'Tàu chiến', mi: 4, d: 'Pháo phòng không và tên lửa phóng thẳng đứng.', tip: 'Bổ nhào từ trên cao, đổi hướng liên tục, đừng bay thẳng.' },
+  { id: 'nest', n: 'Trạm ra đa', mi: 4, d: 'Đóng trên đỉnh đảo đá, bốn khẩu cao xạ và một chảo ra đa.', tip: 'Dưới 200 mét nó không thấy mình. Men theo mặt nước rồi ngóc lên bắn.' },
+  { id: 'ship', n: 'Tàu chiến', mi: 5, d: 'Pháo phòng không và tên lửa phóng thẳng đứng.', tip: 'Bổ nhào từ trên cao, đổi hướng liên tục, đừng bay thẳng.' },
   { id: 'zep', n: 'Khí cầu pháo', mi: 10, d: 'Pháo đài nhỏ trôi trên trời, phóng tên lửa từng cặp.', tip: 'Để dành bẫy nhiệt. Áp sát bên hông rồi xả súng.' },
   { id: 'guard', n: 'Quạ Khiên', mi: 10, d: 'Tấm khiên trước mũi chặn mọi viên đạn.', tip: 'Sau lưng nó không có gì che. Tuyệt chiêu thì xuyên được khiên.' },
   { id: 'night', n: 'Quạ Đêm', mi: 12, d: 'Tàng hình lúc rình mồi, hiện ra khi nổ súng.', tip: 'Nhìn vệt khói ở đầu cánh để đoán nó đang ở đâu.' },
@@ -31,7 +32,8 @@ function codexModel(c) {
   const jet = (k, x = 0, z = 0) => { const m = jetMesh(GEO[k], false); m.position.set(x, 0, z); m.flames.forEach(f => f.visible = false); if (dark) m.children.forEach(o => o.material = MAT.shade); m.children[0].castShadow = true; g.add(m); return m; };
   if (c.id == 'twin') { jet('twinA', -3.4, -1.5).scale.setScalar(.72); jet('twinB', 3.4, 2).scale.setScalar(.72); return g; }
   if (['jet', 'ace', 'guard', 'night', 'gold', 'king'].includes(c.id)) { const m = jet(c.id == 'jet' ? 'fighter' : c.id); if (c.id == 'guard' && !dark) { const s = new THREE.Mesh(GEO.cap, MAT.cap); s.scale.setScalar(.78); m.add(s); g.anim = () => { MAT.cap.uniforms.t.value = HG.t; }; } return g; }
-  const geo = { drone: GEO.drone, bomber: GEO.bomber, ship: GEO.ship, zep: GEO.balloon, fort: GEO.fort }[c.id], b = (geo.computeBoundingBox(), geo.boundingBox), w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z), k = (c.id == 'drone' ? 7 : c.id == 'zep' ? 10 : 15) / w;
+  const geo = { drone: GEO.drone, bomber: GEO.bomber, ship: GEO.ship, zep: GEO.balloon, nest: GEO.nest, fort: GEO.fort }[c.id], b = (geo.computeBoundingBox(), geo.boundingBox), w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z), k = (c.id == 'drone' ? 7 : c.id == 'zep' ? 10 : 15) / w;
+  if (c.id == 'nest') { if (!GEO.nestB) { GEO.nestB = GEO.nest.clone(); GEO.nestB.setDrawRange(96, 1e9); } add(GEO.nestB, MAT.dull, .15, [0, .7, 0]); const o = add(GEO.dish, MAT.dull, .15, [0, 2.05, 0]); g.anim = () => { o.rotation.y = HG.t * .7; }; return g; }
   add(geo, c.id == 'zep' && MAT.zep || MAT.dull, k, [-(b.max.x + b.min.x) / 2 * k, Math.max(-(b.max.y + b.min.y) / 2 * k, -b.min.y * k - 2.2), -(b.max.z + b.min.z) / 2 * k]); return g;
 }
 function openCodex(i = 0) { openHangar({ codex: true }); HG.cx = i; $('hangar').classList.add('codex'); hangarPlane(); updHangar(); HG.pi = .24; HG.zm = W < 560 ? 1.25 : 1; }

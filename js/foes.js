@@ -21,7 +21,44 @@ function nightFly(e, d, dt) {
   const v = e.show <= 0; if (v == !!e.veil) return; e.veil = v; const [b, ...r] = e.m.children; b.material = v ? MAT.veil : MAT.dull; b.renderOrder = v ? 6 : 0; for (const x of r) x.visible = !v; if (v && PL.tgt === e) { PL.tgt = null; PL.lock = 0; }
   puff(e.pos.x, e.pos.y, e.pos.z, e.vel.x, e.vel.y, e.vel.z, .4, v ? 34 : 6, v ? 4 : 40, RING, 2.4, 1.4, 5, .7);
 }
+/* Trạm ra đa: mục tiêu trên đỉnh đảo đá. Pháo phòng không bắn khi ở gần; tên lửa chỉ phóng khi ra đa thấy mình, tức là bay trên 200 m. */
+const RADAR_Y = 200;
+function nestGeo() {
+  const b = new Build(), A = '#b3abbd', D = '#5a5068', X = '#e8502f', Y = '#ffcf7a', C = new THREE.CylinderGeometry(33, 37, 5, 8), K = new THREE.CylinderGeometry(24, 36, 120, 8);
+  b.at(K, '#6f6674', 0, -78, 0); b.at(C, A, 0, -16, 0); b.at(new THREE.CylinderGeometry(33.6, 33.6, 1.4, 8), X, 0, -14.6, 0);
+  const B = (x, y, z, w, h, l, c = A, ry = 0) => b.at(GEO.box, c, x, y, z, 0, ry, 0, w, h, l);
+  B(0, -7, 0, 17, 13, 17, D); B(0, .4, 0, 14, 2, 14, A); B(0, -5, -8.8, 11, 3, .5, Y); B(0, -5, 8.8, 11, 3, .5, Y); B(0, 5, 0, 4, 9, 4, D);
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, x = Math.sin(a) * 23, z = Math.cos(a) * 23; b.at(GEO.sph, D, x, -11, z, 0, 0, 0, 5.4, 4.6, 5.4); for (const s of [-1, 1]) b.at(GEO.cyl, '#2a2433', x + Math.sin(a) * 7 + Math.cos(a) * s * 1.5, -5.5, z + Math.cos(a) * 7 - Math.sin(a) * s * 1.5, 1.05, a, 0, .6, .6, 13); }
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; B(Math.sin(a) * 31, -12, Math.cos(a) * 31, 1.6, 3, 1.6, i % 2 ? '#ff5a3a' : Y); } return b.geo();
+}
+function dishGeo() {
+  const b = new Build(), P = []; for (let i = 0; i <= 7; i++) P.push(new THREE.Vector2(i / 7 * 17, (i / 7) ** 2 * 6)); const L = new THREE.LatheGeometry(P, 20), l2 = L.clone(); l2.index.array.reverse(); l2.computeVertexNormals();
+  b.at(L, '#c9c2d2', 0, 6, 3, -1.15); b.at(l2, '#8b8398', 0, 6, 3, -1.15, 0, 0, 1.01); b.at(GEO.box, '#3a3346', 0, 4, 2, 0, 0, 0, 2.4, 9, 2.4); b.at(GEO.sph, '#ff5a3a', 0, 11, -8.5, 0, 0, 0, 1.6); b.at(GEO.box, '#3a3346', 0, 8.7, -3, -1.15, 0, 0, .7, 13, .7); return b.geo();
+}
+function spawnNest() { // chọn đảo đủ to, ưu tiên ở phía trước mặt, chưa có trạm nào
+  let b = null, bd = 9e9; for (const s of isl.list) { const x = s.x - PL.pos.x, z = s.z - PL.pos.z, d = Math.hypot(x, z); if (s.h < 150 || s.h > 430 || s.r < 95 || d < 1300 || d > 7000 || ents.some(e => e.isle && e.isle.x == s.x && e.isle.z == s.z)) continue; const c = d + 2600 * (1 - (x * PL.f.x + z * PL.f.z) / d); if (c < bd) { bd = c; b = s; } }
+  if (!b) return spawn('ship', PL.pos.clone().addScaledVector(PL.f, 2300).setY(0), v3(1, 0, .3));
+  const e = spawn('nest', v3(b.x, b.h * 1.03 + 18, b.z), v3(rnd(-1, 1), 0, 1)); e.isle = b; e.spd = 0; e.m.position.copy(e.pos); e.m.rotation.y = rnd(6.28); e.dish = new THREE.Mesh(GEO.dish, MAT.dull); e.dish.position.y = 9; e.m.add(e.dish);
+  const T = PROG.tips = PROG.tips || {}; if (!T.nest) { T.nest = 1; G.dirty = true; talk('lam', 'Trạm ra đa nằm trên đỉnh đảo. Bay thấp dưới hai trăm mét là nó mù, tới gần hãy ngóc lên bắn!'); } return e;
+}
+// Đạn cao xạ nổ quanh đường bay, dùng chung cho tàu chiến và trạm ra đa
+function flak(p0) {
+  const p = p0.clone().addScaledVector(PL.vel, .5).add(v3(rnd(-75, 75), rnd(-60, 60), rnd(-75, 75))); queue.push({ t: .5, f() { puff(p.x, p.y, p.z, 0, 0, 0, .14, 16, 22, GLOW, 7, 3.500, 1.200, 1); for (let i = 0; i < 6; i++) { const q = rdir(); puff(p.x, p.y, p.z, q[0] * 26, q[1] * 26, q[2] * 26, rnd(1.500, 3), 5, 15, SMOKE, .13, .11, .13, .85, 2, 1); } snd3('boom', p, .5, 1500); if (p.distanceTo(PL.pos) < 28) hurt(4); } });
+}
+function nestFly(e, d, dt) {
+  const see = PL.pos.y > RADAR_Y && !(PL.cloak > 0); e.dish.rotation.y += dt * (see ? 2.6 : 1.1);
+  if (d < 2600 && see == !!e.blind) { e.blind = !see; if (!see && (G.nestN || 0) < G.t) { G.nestN = G.t + 12; G.note = { s: 'Bay thấp, ra đa mất dấu', t: 2.5 }; } }
+  if (see && e.mis < 0 && d < 3000 && incoming() < D().mis) { e.mis = 13 / D().aim; launch(T1.copy(e.pos).addScaledVector(UP, 20).clone(), v3(0, 1, 0), PL, true, 110, { coast: .7, dmg: 18 }); snd3('missile', e.pos, 1, 3500); }
+  if (d < 1700 && e.gun < 0 && !(PL.cloak > 0)) { e.gun = 1.2 / D().aim * (foes('nest') > 2 ? 1.45 : 1); flak(PL.pos); }
+  if (e.hp < e.max * .5 && Math.random() < dt * 14) puff(e.pos.x + rnd(-12, 12), e.pos.y, e.pos.z + rnd(-12, 12), 6, 14, 0, rnd(2, 3.5), 5, 24, SMOKE, .16, .13, .16, .7, .5, 6);
+  if (!G.over && PL.inv <= 0 && Math.hypot(PL.pos.x - e.pos.x, PL.pos.z - e.pos.z) < 40 && Math.abs(PL.pos.y - e.pos.y) < 26) { hurt(20); PL.inv = 1.2; PL.pos.y = e.pos.y + 34; damage(e, 60); }
+}
+function nestFall(e, dt) { // cháy một lúc rồi lún xuống trong khói
+  if (e.dt < 1) { e.dish.rotation.z = lerp(0, 1.2, e.dt); e.dish.position.y = 9 - e.dt * 5; } else if (e.dt > 6) e.m.position.y = e.pos.y - (e.dt - 6) * 24;
+  if ((e.e -= dt) < 0) { e.e = .09; puff(e.pos.x + rnd(-14, 14), e.pos.y + rnd(-8, 4), e.pos.z + rnd(-14, 14), rnd(4), 16, rnd(4), rnd(3, 5), 8, 38, Math.random() < .45 ? FIRE : SMOKE, .12, .10, .12, .9, .4, 6); } if (e.dt > 9) rm(e);
+}
 function foeArt() { // gọi sau khi có GEO, MAT
+  GEO.nest = nestGeo(); GEO.dish = dishGeo();
   GEO.guard = jetGeo({ c: ['#2f4a63', '#182836', '#5fd4f5', '#c9f2ff'], span: 7.6, sweep: 1.2, tail: 'II', w: 1.3, tipY: -.3 });
   GEO.night = jetGeo({ c: ['#2a1f4d', '#130d28', '#9a6bff', '#e6d8ff'], span: 7.4, sweep: 6.4, tail: 'V', w: .95, tipY: .2 });
   GEO.cap = new THREE.SphereGeometry(9, 26, 12, 0, 6.2832, 0, .95); GEO.cap.rotateX(-Math.PI / 2);

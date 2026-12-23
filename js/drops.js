@@ -7,7 +7,7 @@ const DROPS = {
   sp: { n: 'Nạp chiêu', c: [.9, 2.6, 5], h: '#8fe3ff', on() { PL.sw = Math.min(1, PL.sw + .5); } }
 };
 let drops = [];
-const DROPP = { drone: .04, jet: .16, ace: .3, bomber: .6, zep: .6, ship: .5 };
+const DROPP = { drone: .04, jet: .16, ace: .3, bomber: .6, zep: .6, ship: .5, nest: .5 };
 function maybeDrop(e) {
   if (e.par || G.free || !e.sc || drops.length > 3 || Math.random() > (DROPP[e.kind] || 0)) return; const h = hero();
   // Ưu tiên thứ người chơi đang thiếu
