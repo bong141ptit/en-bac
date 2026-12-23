@@ -43,7 +43,7 @@ const CAST = {
 const RADIO = { q: [], t: 0 };
 const talk = (who, text) => RADIO.q.push([who, text]);
 function clearRadio() { RADIO.q = []; RADIO.t = 0; $('radio').hidden = true; }
-function updateRadio(dt) {
+function updateRadio(dt) { if (CINE.ch && CINE.in > 0) return;
   if (RADIO.t > 0 && (RADIO.t -= dt) > 0) return;
   const el = $('radio'); if (RADIO.q.length && (G.msgT > .4 || !$('toast').hidden)) { el.hidden = true; return; } // chờ tiêu đề và thông báo tắt để khỏi chồng chữ
   const m = RADIO.q.shift();
@@ -170,6 +170,7 @@ let again = null; // thua giữa chừng: { k: chặng, t: giờ đã bay }, dù
 function startMission(i, mod) {
   const m = MIS[i]; clearRadio(); MI = { m, i, k: -1, s: null, t: 0, low: 1, ease: 1 - Math.min(.45, .15 * ((PROG.fail || {})[i] || 0)), rings: [], ally: null, det: 0, end: 0, win: false, why: '' };
   G.wave = i ? 1 + m.ch : 0; setDay(m.day, m.th ?? m.ch); SND.mood(1); heatMission(i); say(m.n, mod ? 'Thử thách: ' + MODS[mod].n : 'Nhiệm vụ ' + (i + 1), 3.5); SND.play('wave');
+  if (!again && !mod && !PROG.stars[i] && (!i || MIS[i - 1].ch != m.ch)) { CINE.ch = m.ch + 1; CINE.len = CINE.in = 3.8; PL.inv = 4.5; G.msgT += 3.4; }
   if (again) { const a = again; again = null; MI.k = a.k - 1; MI.t = a.t; MI.low = .45; const s = m.steps.slice(0, a.k).find(s => s.ally); if (s) MI.ally = makeAlly(s.ally, s.tough); G.sub = 'Bay tiếp từ chặng ' + (a.k + 1) + '/' + m.steps.length; }
   nextStep();
 }
@@ -189,7 +190,7 @@ function layRings(n) {
   const low = MI.s.low, arch = MI.s.arch, d = PL.f.clone().setY(0).normalize(), p = PL.pos.clone(); dropRings(); let y = p.y;
   for (let i = 0; i < n; i++) {
     let best = null; // thử vài hướng, chọn hướng không vướng đảo
-    for (let q = 0; q < 14; q++) { const a = d.clone().applyAxisAngle(UP, rnd(-.42, .42) * (1 + q * .22)), b = p.clone().addScaledVector(a, i ? 620 : 800); b.y = arch ? rnd(66, 100) : low ? rnd(70, 125) : clamp(y + rnd(-110, 110), 420, 1500); let ok = true; for (let t = .2; t <= 1.35; t += .19) { T1.copy(p).addScaledVector(a, 620 * t).setY(b.y); if (islandHit(T1, arch ? 215 : 95)) { ok = false; break; } } if (!best || ok) best = [a, b]; if (ok) break; }
+    for (let q = 0; q < 14; q++) { const a = d.clone().applyAxisAngle(UP, rnd(-.42, .42) * (i ? 1 + q * .22 : .3 + q * .15)), b = p.clone().addScaledVector(a, i ? 620 : CINE.ch && CINE.in > 0 ? 1650 : 950); b.y = arch ? rnd(66, 100) : low ? rnd(70, 125) : clamp(y + rnd(-110, 110), 420, 1500); let ok = true; for (let t = .2; t <= 1.35; t += .19) { T1.copy(p).addScaledVector(a, 620 * t).setY(b.y); if (islandHit(T1, arch ? 215 : 95)) { ok = false; break; } } if (!best || ok) best = [a, b]; if (ok) break; }
     d.copy(best[0]); p.copy(best[1]); y = p.y; const m = new THREE.Mesh(GEO.ring, MAT.ring.clone()); m.position.copy(p); m.quaternion.setFromUnitVectors(v3(0, 0, 1), d); scene.add(m); MI.rings.push({ p: p.clone(), d: d.clone(), m });
   }
   if (arch) { dropGates(); raceGates(MI.rings); }
@@ -214,7 +215,7 @@ function updateAlly(dt) {
 function hitAlly(n) { const a = MI && MI.ally; if (!a || a.gone || MI.end) return; a.hp -= n * D().dmg; a.hitT = G.t; if (!a.warn && a.hp < a.max * .4) { a.warn = 1; talk('lam', a.jet ? 'Máy bay ' + a.name + ' đang cháy! Kéo địch ra chỗ khác!' : 'Khí cầu sắp không chịu nổi nữa! Quay lại ngay!'); } }
 function updateMission(dt) {
   if (MI.race) return updateRace(dt); if (MI.rush && updateRush(dt)) return;
-  MI.t += MI.end ? 0 : dt; MI.low = Math.min(MI.low, PL.hp / hero().hp); updateAlly(dt);
+  if (CINE.ch && CINE.in > 0) return; MI.t += MI.end ? 0 : dt; MI.low = Math.min(MI.low, PL.hp / hero().hp); updateAlly(dt);
   if (MI.end) { if (MI.win) for (const m of missiles) if (m.foe) m.tgt = null; if ((MI.end -= dt) <= 0) finishMission(); return; }
   const s = MI.s; MI.c += dt;
   if (s.limit && MI.c > s.limit) return endMission(false, s.fail);

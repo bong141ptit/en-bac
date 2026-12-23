@@ -165,3 +165,4 @@ ol.hiscore{list-style:none;margin:0;padding:0;display:grid;gap:4px}.hiscore li{d
 @container (max-height:250px){#gain:not([hidden]){display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:2px 20px;text-align:left}#gPic{grid-row:1/5}#gPic canvas{width:210px}#gain>*{max-width:330px}#gain h2{font-size:26px}#gain .gb button{min-height:44px;font-size:16px}}
 @media (prefers-reduced-motion:no-preference){#gain:not([hidden]) #gPic canvas{animation:gainIn .55s cubic-bezier(.2,1.2,.4,1)}@keyframes gainIn{from{transform:scale(.4) rotate(-8deg);opacity:0}}}
 @container (max-height:330px) and (orientation:landscape){#diffs button{flex:1 1 auto;padding:4px 6px}}
+.cine #touch,.cine #radio,.cine #bPause,.cine #bFull{visibility:hidden}
