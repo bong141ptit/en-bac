@@ -67,7 +67,7 @@ const STICK = 58; inp.used = 0;
 const buzz = ms => { if (PAD.on && opt.vib) try { PAD.g.vibrationActuator?.playEffect('dual-rumble', { duration: ms * 2.5, strongMagnitude: .5, weakMagnitude: .7 }); } catch {} if (isTouch && opt.vib) try { navigator.vibrate?.(ms); } catch {} };
 // Cần lái hiện đúng chỗ ngón tay chạm; lúc nghỉ hiện mờ ở góc
 function drawStick() {
-  const j = inp.tj, near = H < 330 || (W < 560 && H <= 560), ix = near ? 72 : 84, x = j ? j.x : opt.left ? W - ix : ix, y = j ? j.y : H - (near ? 68 : 92); hx.save(); hx.globalAlpha = j ? .9 : .5; hx.fillStyle = 'rgb(40 16 44/.4)'; hx.strokeStyle = HC; hx.lineWidth = 2; hx.beginPath(); hx.arc(x, y, STICK, 0, 7); hx.fill(); hx.stroke(); hx.fillStyle = HC;
+  const j = inp.tj, near = H < 330 || (W < 560 && H <= 560), mini = !j && H < 250 ? .68 : 1, ix = mini < 1 ? 62 : near ? 72 : 84, x = j ? j.x : opt.left ? W - ix : ix, y = j ? j.y : H - (mini < 1 ? 44 : near ? 68 : 92); hx.save(); hx.translate(x, y); hx.scale(mini, mini); hx.translate(-x, -y); hx.globalAlpha = j ? .9 : .5; hx.fillStyle = 'rgb(40 16 44/.4)'; hx.strokeStyle = HC; hx.lineWidth = 2; hx.beginPath(); hx.arc(x, y, STICK, 0, 7); hx.fill(); hx.stroke(); hx.fillStyle = HC;
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, c = Math.cos(a), s = Math.sin(a); hx.beginPath(); hx.moveTo(x + c * 51, y + s * 51); hx.lineTo(x + c * 43 - s * 6, y + s * 43 + c * 6); hx.lineTo(x + c * 43 + s * 6, y + s * 43 - c * 6); hx.fill(); }
   hx.fillStyle = j ? '#ff7a52' : HC; hx.beginPath(); hx.arc(x + inp.tx * STICK * .8, y + inp.ty * STICK * .8, 24, 0, 7); hx.fill(); hx.restore(); if (!j && inp.used < 40 && H >= 330) txt('Kéo để lái', x, y - STICK - 12, 15, HC, 'center');
 }
