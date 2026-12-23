@@ -19,7 +19,7 @@ function calmFlock() { // đàn sếu xuất hiện phía trước, bay cắt ng
   const s = Math.random() < .5 ? -1 : 1; T1.copy(PL.f).setY(0).normalize(); CALM.d.copy(T1).applyAxisAngle(UP, s * .5); CALM.p.copy(PL.pos).addScaledVector(T1, 900).addScaledVector(T2.crossVectors(T1, UP), s * 260); CALM.p.y = clamp(PL.pos.y + rnd(-40, 90), 160, 1300); CALM.st = 'fly'; CALM.k = 0; CALM.t = 0; CALM.y = 0; CALM.v = 110;
 }
 function calmPod() { T1.copy(PL.f).setY(0).normalize().applyAxisAngle(UP, rnd(-.35, .35)); for (let q = 0; q < 6; q++) { CALM.pc.copy(PL.pos).addScaledVector(T1, 1100 + q * 170).setY(0); if (!islandHit(T2.copy(CALM.pc).setY(3), 160)) break; } CALM.pd.copy(T1).applyAxisAngle(UP, rnd(-.8, .8)); CALM.pg = 0; CALM.pod = Array.from({ length: 6 }, (_, i) => ({ x: (i % 3 - 1) * 26 + rnd(-4, 4), z: i * 18 + rnd(-4, 4), p: rnd(6.28), s: 1 })); }
-function startCalm() { if (!CALM.body) calmMake(); for (const m of [CALM.body, CALM.wing, CALM.fish]) m.visible = true; CALM.on = true; CALM.bow = 0; CALM.cd = 0; calmFlock(); calmPod(); CALM.p.addScaledVector(PL.f, 500); }
+function startCalm() { if (!CALM.body) calmMake(); for (const m of [CALM.body, CALM.wing, CALM.fish]) m.visible = true; CALM.on = true; CALM.bow = 0; CALM.bowM.material.uniforms.uA.value = .02; /* vẽ mờ ngay từ đầu để không khựng khi cầu vồng hiện */ CALM.cd = 0; calmFlock(); calmPod(); CALM.p.addScaledVector(PL.f, 500); }
 function updateCalm(dt) {
   if (!CALM.on) return; const C = CALM, o = C.o = C.o || new THREE.Object3D(), d = C.p.distanceTo(PL.pos), F = T1.copy(PL.f).setY(clamp(PL.f.y, -.5, .5)).normalize(); C.t += dt;
   if (C.st == 'with') { // nhập đàn: đàn bay chữ V ngay trước mũi, người chơi ở giữa hai cánh
