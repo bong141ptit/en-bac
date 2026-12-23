@@ -3,7 +3,7 @@
    Người chơi rơi thì Quạ được 2 điểm rồi bay lại sau hai giây. Dùng khung nhiệm vụ với MI.war; cấp trận nằm ở PROG.war = { lv, w: số trận thắng }. */
 const WR = { f: [], by: null }, WR_N = [['Sáo Nâu', 1], ['Vạc Đêm', 2], ['Cắt Nhỏ', 3], ['Diệc Xám', 4], ['Sẻ Đồng', 5]];
 const warOk = () => PROG.all || !!PROG.stars[7], warLv = () => clamp(Math.round(num((PROG.war || {}).lv, 1, 999, 1)), 1, 999);
-const warText = () => 'Trận ' + warLv() + ': cùng năm đồng đội đánh cả bầy Quạ, rơi thì bay lại';
+const warText = () => 'Trận ' + warLv() + ': năm đồng đội cùng bay, đánh cả bầy Quạ';
 function startWar() {
   clearRadio(); const lv = warLv(), d = DIFF[opt.diff], k = Math.min(lv - 1, 14); G.wave = Math.min(5, 1 + (lv >> 1)); G.dd = { ...d, hp: d.hp * (1.5 + .07 * k) * (1 + .3 * gearPow()), dmg: d.dmg * (1 + .04 * k), aim: d.aim * Math.min(1.5, 1 + .03 * k) };
   MI = { m: { n: 'Đại không chiến', ch: 0, par: 0, steps: [] }, i: null, war: lv, k: 0, s: {}, t: 0, low: 1, ease: 1, rings: [], ally: null, det: 0, end: 0, win: false, why: '', a: 0, b: 0, ta: 30 + Math.min(12, lv), tb: 20, mine: 0, save: 0, fell: 0, size: 10 + Math.min(3, lv >> 2), sp: 1.5, ev: 0, re: 0 };
