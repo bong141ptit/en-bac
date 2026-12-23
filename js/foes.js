@@ -21,6 +21,17 @@ function nightFly(e, d, dt) {
   const v = e.show <= 0; if (v == !!e.veil) return; e.veil = v; const [b, ...r] = e.m.children; b.material = v ? MAT.veil : MAT.dull; b.renderOrder = v ? 6 : 0; for (const x of r) x.visible = !v; if (v && PL.tgt === e) { PL.tgt = null; PL.lock = 0; }
   puff(e.pos.x, e.pos.y, e.pos.z, e.vel.x, e.vel.y, e.vel.z, .4, v ? 34 : 6, v ? 4 : 40, RING, 2.4, 1.4, 5, .7);
 }
+/* Vượt mặt: khi trước mũi đã trống một lúc mà địch còn ít, chiếc Quạ gần nhất đang ở phía sau sẽ lướt vượt lên trước để có cái mà đuổi. */
+const PASS = { dry: 0 };
+function passTick(dt) {
+  if (G.over || G.free || MI && (MI.end || MI.race || MI.rings.length)) { PASS.dry = 0; return; } let n = 0, front = false, b = null, bd = 2800;
+  for (const e of ents) { if (!alive(e) || e.dead || e.par || e.gold) continue; n++; const d = e.pos.distanceTo(PL.pos); if (e.ov > 0 || d < 3200 && inFront(e, .72)) front = true; if ((e.kind == 'jet' || e.kind == 'ace') && !(e.aim && e.aim.hp > 0) && d > 120 && d < bd) { bd = d; b = e; } }
+  if (front || !n || n > 5) { PASS.dry = 0; return; } if ((PASS.dry += dt) > 6.5 && b) { PASS.dry = 0; b.ov = 6; b.oz = Math.random() < .5 ? -1 : 1; }
+}
+function passFly(e, want, d, dt) { // trả về true khi đang vượt
+  if (!(e.ov > 0)) return false; e.ov -= dt; if (d > 330 && inFront(e, .86)) { e.ov = 0; e.st = 'brk'; e.t = 2.6; e.side.copy(PL.f).addScaledVector(PL.r, e.oz * .35).normalize(); return false; }
+  want.copy(PL.pos).addScaledVector(PL.f, 620).addScaledVector(PL.r, e.oz * 130).addScaledVector(PL.u, 45).sub(e.pos).normalize(); return true;
+}
 /* Trạm ra đa: mục tiêu trên đỉnh đảo đá. Pháo phòng không bắn khi ở gần; tên lửa chỉ phóng khi ra đa thấy mình, tức là bay trên 200 m. */
 const RADAR_Y = 200;
 function nestGeo() {
