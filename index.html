@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Én Bạc không chiến 3D</title>
-<meta name="claude:search" content="Game bắn máy bay 3D góc nhìn thứ ba chơi ngay trên trình duyệt: lái tiêm kích lượn tự do qua các tầng mây trên vịnh đảo đá lúc bình minh, bắn súng, phóng tên lửa đuổi, thả bẫy nhiệt và hạ pháo đài bay. Có buồng chứa máy bay 3D xoay ngắm được để chọn một trong sáu chiến cơ với tuyệt chiêu riêng, có kho linh kiện lắp vào máy bay để tăng chỉ số, chiến dịch 12 nhiệm vụ có cốt truyện, chế độ vô tận chọn thẻ sức mạnh, nhiệm vụ mỗi ngày, và chế độ bay ngắm cảnh tìm đèn trời. Kiểu Ace Combat, flight combat, dogfight. Chơi bằng chuột, bàn phím hoặc cảm ứng.">
+<meta name="claude:search" content="Game bắn máy bay 3D góc nhìn thứ ba chơi ngay trên trình duyệt: lái tiêm kích lượn tự do qua các tầng mây trên vịnh đảo đá lúc bình minh, bắn súng, phóng tên lửa đuổi, thả bẫy nhiệt và hạ pháo đài bay. Có buồng chứa máy bay 3D xoay ngắm được để chọn một trong sáu chiến cơ với tuyệt chiêu riêng, có kho linh kiện lắp vào máy bay để tăng chỉ số, thế giới mở là một vùng vịnh liền mạch không có danh sách nhiệm vụ, mỗi đảo giấu một câu chuyện, chiến dịch 30 nhiệm vụ, chế độ vô tận chọn thẻ sức mạnh, nhiệm vụ mỗi ngày, và chế độ bay ngắm cảnh tìm đèn trời. Kiểu Ace Combat, flight combat, dogfight. Chơi bằng chuột, bàn phím hoặc cảm ứng.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira:wght@500;700&display=swap">
@@ -37,9 +37,9 @@
       <button id="pickHero"><canvas id="curPic"></canvas><span>Chiến cơ<b id="curHero"></b></span><em>Đổi</em></button>
       <div id="diffs" class="seg" role="group" aria-label="Độ khó"></div>
       <button id="go" class="main"></button>
-      <button id="endless" class="sub">Vô tận</button>
-      <button id="free" class="sub">Bay ngắm cảnh</button>
-      <div class="chips"><button id="bRank"></button><span class="coin"></span><button id="bModes">Thử sức</button><button id="bDay">Hôm nay</button></div>
+      <button id="bCamp" class="sub">Nhiệm vụ</button>
+      <button id="bModes" class="sub">Chế độ khác</button>
+      <div class="chips"><button id="bRank"></button><span class="coin"></span><button id="bDay">Hôm nay</button></div>
       <p class="keys">Chuột để lái, chuột trái bắn, chuột phải phóng tên lửa đuổi. <kbd>Shift</kbd> tăng tốc, <kbd>F</kbd> bẫy nhiệt, <kbd>Q</kbd> <kbd>E</kbd> lộn vòng (ngóc mũi hết cỡ thì quay đầu), <kbd>R</kbd> tuyệt chiêu, <kbd>V</kbd> toàn màn hình.</p>
     </div>
   </section>
@@ -57,8 +57,8 @@
     <div class="box"><div id="pilL"></div></div>
   </section>
   <section id="modes" class="page" hidden>
-    <div class="ph"><button class="back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg>Quay lại</button><h2>Thử sức</h2><p><span class="coin"></span></p></div>
-    <div class="box"><div id="modeL"></div></div>
+    <div class="ph"><button class="back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg>Quay lại</button><h2>Chế độ khác</h2><p><span class="coin"></span></p></div>
+    <div class="box"><div id="modeT"><button type="button" id="endless" class="task"></button><button type="button" id="free" class="task"><span><b>Bay ngắm cảnh</b><small>Không có địch, theo mũi tên tới từng kỳ quan</small></span><em>Bay</em></button></div><h3>Thử sức</h3><div id="modeL"></div></div>
   </section>
   <section id="perk" class="ov" hidden><h2 id="perkT"></h2><p>Chọn một thẻ sức mạnh cho lượt này</p><div id="perks"></div></section>
   <div id="radio" hidden role="status"><svg viewBox="0 0 24 24" id="rI"><path d=""/></svg><p><b id="rN"></b><span id="rT"></span></p></div>
@@ -95,8 +95,12 @@
     <label>Hiện FPS <input id="o-fps" type="checkbox"></label>
     <p>Đồ họa</p><div id="quals" class="seg" role="group" aria-label="Chất lượng đồ họa"></div>
     <p class="keys"><kbd>W</kbd> <kbd>S</kbd> tăng, giảm ga. <kbd>A</kbd> <kbd>D</kbd> rẽ. Phím mũi tên lái thay chuột, <kbd>J</kbd> bắn, <kbd>Cách</kbd> tên lửa, <kbd>C</kbd> nhìn sau. Có tay cầm thì cắm vào là chơi: <kbd>RT</kbd> bắn, <kbd>LT</kbd> tăng tốc, <kbd>X</kbd> tên lửa, <kbd>B</kbd> bẫy nhiệt, <kbd>Y</kbd> tuyệt chiêu.</p>
+    <button id="bBook" class="sub">Sổ bay</button>
     <button id="bPhoto" class="sub">Chụp ảnh</button>
     <button id="quit" class="sub">Về sân bay</button>
+  </section>
+  <section id="owBook" class="ov" hidden aria-label="Sổ bay">
+    <div class="bk"><canvas id="owMap" aria-label="Bản đồ những nơi đã bay qua"></canvas><div><h2>Sổ bay</h2><ol id="owList"></ol></div></div><button id="owX" class="main">Gấp sổ</button>
   </section>
   <section id="photo" hidden aria-label="Chụp ảnh">
     <button id="pBack">Xong</button><button id="pSky">Đổi trời</button><button id="pSnap" aria-label="Chụp"><i></i></button>
@@ -125,7 +129,7 @@
 <script src="js/photo.js"></script><script src="js/replay.js"></script><script src="js/rank.js"></script>
 <script src="js/drops.js"></script><script src="js/season.js"></script>
 <script src="js/foes.js"></script><script src="js/dragon.js"></script><script src="js/gold.js"></script><script src="js/boss.js"></script><script src="js/rush.js"></script><script src="js/race.js"></script><script src="js/rival.js"></script><script src="js/patrol.js"></script><script src="js/events.js"></script><script src="js/skill.js"></script><script src="js/gates.js"></script><script src="js/isle.js"></script><script src="js/mastery.js"></script><script src="js/legend.js"></script><script src="js/storm.js"></script><script src="js/village.js"></script><script src="js/war.js"></script><script src="js/calm.js"></script><script src="js/mate.js"></script><script src="js/land.js"></script><script src="js/gorge.js"></script><script src="js/weave.js"></script>
-<script src="js/echo.js"></script>
+<script src="js/echo.js"></script><script src="js/open.js"></script><script src="js/tales.js"></script>
 <script src="js/twist.js"></script><script src="js/cause.js"></script><script src="js/chase.js"></script><script src="js/hunt.js"></script><script src="js/ring.js"></script>
 <script src="js/codex.js"></script><script src="js/arena.js"></script><script src="js/arms.js"></script><script src="js/skies.js"></script><script src="js/week.js"></script>
 <script src="js/hangar.js"></script>

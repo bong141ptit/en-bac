@@ -145,15 +145,17 @@ function updateIslands(p) {
   if (isl.off) { isl.list = []; return; }
   const Z = isl.SIZE, cx = Math.round(p.x / Z), cz = Math.round(p.z / Z); if (cx == isl.cx && cz == isl.cz) return;
   isl.cx = cx; isl.cz = cz; isl.list = []; const n = [0, 0, 0, 0], o = new THREE.Object3D(); let sh = 0;
-  for (let i = cx - 4; i <= cx + 4; i++) for (let j = cz - 4; j <= cz + 4; j++) {
-    if (hash(i, j, 1) > .62) continue; const k = 1 + hash(i, j, 2) * 5 | 0, X = (i + hash(i, j, 3) * .5 - .25) * Z, Y = (j + hash(i, j, 4) * .5 - .25) * Z;
-    for (let q = 0; q < k; q++) {
-      const a = hash(i, j, 10 + q) * 6.28, d = q ? 260 + hash(i, j, 20 + q) * 620 : 0, r = 90 + hash(i, j, 30 + q) * 170, h = 130 + hash(i, j, 40 + q) ** 1.600 * 430, v = hash(i, j, 50 + q) * 4 | 0;
-      if (n[v] >= 90 || sh >= 320) continue; const x = X + Math.cos(a) * d, z = Y + Math.sin(a) * d;
-      o.position.set(x, 0, z); o.rotation.y = a * 3; o.scale.set(r, h, r); o.updateMatrix(); n[v]++; const it = { x, z, r: r * .95, h, v, m: o.matrix.clone() }; isl.list.push(it);
-      o.position.y = .8; o.scale.set(r * 1.750, 1, r * 1.600); o.updateMatrix(); sh++; it.s = o.matrix.clone();
-    }
-  }
+  const put = (x, z, r, h, v, a = x + z) => {
+    if (n[v] >= 90 || sh >= 320) return;
+    o.position.set(x, 0, z); o.rotation.y = a * 3; o.scale.set(r, h, r); o.updateMatrix(); n[v]++; const it = { x, z, r: r * .95, h, v, m: o.matrix.clone() }; isl.list.push(it);
+    o.position.y = .8; o.scale.set(r * 1.750, 1, r * 1.600); o.updateMatrix(); sh++; it.s = o.matrix.clone();
+  }, open = typeof MI != 'undefined' && MI && MI.open; if (open) owRocks((x, z, r, h, v) => put(x, z, r, h, v, r));
+  for (let i = cx - 4; i <= cx + 4; i++) for (let j = cz - 4; j <= cz + 4; j++) open ? owCell(i, j, put) : islandCell(i, j, put);
+}
+// Các đảo trong một ô, tính ra từ toạ độ ô nên lúc nào quay lại cũng y như cũ. si, sj: ô lấy số ngẫu nhiên, khác i, j khi vịnh lặp lại
+function islandCell(i, j, put, si = i, sj = j) {
+  const Z = isl.SIZE, H = k => hash(si, sj, k); if (H(1) > .62) return; const k = 1 + H(2) * 5 | 0, X = (i + H(3) * .5 - .25) * Z, Y = (j + H(4) * .5 - .25) * Z;
+  for (let q = 0; q < k; q++) { const a = H(10 + q) * 6.28, d = q ? 260 + H(20 + q) * 620 : 0; put(X + Math.cos(a) * d, Y + Math.sin(a) * d, 90 + H(30 + q) * 170, 130 + H(40 + q) ** 1.600 * 430, H(50 + q) * 4 | 0, a); }
 }
 // Chỉ vẽ những đảo nằm trước ống kính
 function cullIslands(cam) {
@@ -161,7 +163,7 @@ function cullIslands(cam) {
   for (const s of isl.list) { const x = s.x - c.x, y = -c.y, z = s.z - c.z, r = s.r * 1.9 + s.h, t = x * d.x + y * d.y + z * d.z; if (t < -r || t + r * 1.6 < Math.hypot(x, y, z) * k) continue; isl.meshes[s.v].setMatrixAt(n[s.v]++, s.m); isl.shore.setMatrixAt(sh++, s.s); }
   isl.meshes.forEach((m, i) => { m.count = n[i]; m.instanceMatrix.needsUpdate = true; }); isl.shore.count = sh; isl.shore.instanceMatrix.needsUpdate = true;
 }
-function islandHit(p, pad = 0) { for (const s of isl.list) { if (p.y > s.h + pad) continue; const r = s.r * Math.pow(Math.max(0, 1 - Math.pow(clamp((p.y - pad) / s.h, 0, 1), 2.200)), .72) + pad; if ((p.x - s.x) ** 2 + (p.z - s.z) ** 2 < r * r) return s; } return G.free ? wonderHit(p, pad) : null; }
+function islandHit(p, pad = 0) { for (const s of isl.list) { if (p.y > s.h + pad) continue; const r = s.r * Math.pow(Math.max(0, 1 - Math.pow(clamp((p.y - pad) / s.h, 0, 1), 2.200)), .72) + pad; if ((p.x - s.x) ** 2 + (p.z - s.z) ** 2 < r * r) return s; } return G.free ? wonderHit(p, pad) : isl.hit ? isl.hit(p, pad) : null; }
 
 /* Sắp xếp xa trước gần sau theo giỏ, nhanh hơn sort */
 const BK = 512, bkN = new Int32Array(BK + 1);

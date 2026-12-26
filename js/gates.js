@@ -25,7 +25,7 @@ function dropGates() { if (MI && MI.gates) { for (const m of MI.gates) scene.rem
 function raceGates(L) { MI.gates = L.filter((_, i) => i % 2).map(o => { const m = new THREE.Mesh(sightGeo('gate'), gateMat()); m.position.copy(o.p).setY(0); m.rotation.y = Math.atan2(o.d.x, o.d.z); m.scale.setScalar(GT_S); scene.add(m); m.updateMatrixWorld(true); return m; }); MI.gb = { hit: 0 }; }
 function updateRaceGates(dt) { MI.gb.hit -= dt; for (const m of MI.gates) { const d = m.position.distanceTo(PL.pos); m.visible = d < 3200; if (d < 400) gateBump(m, m.worldToLocal(T1.copy(PL.pos)), MI.gb); } }
 function updateGate(dt) {
-  if (G.free || G.over || MI && (MI.race || MI.gorge || MI.end || MI.rings.length)) { if (GT.on) clearGate(); return; }
+  if (G.free || G.over || MI && (MI.race || MI.gorge || MI.open || MI.end || MI.rings.length)) { if (GT.on) clearGate(); return; }
   gateMesh(); GT.cd -= dt; GT.hit -= dt; const p = PL.pos;
   if (!GT.on || Math.hypot(p.x - GT.p.x, p.z - GT.p.z) > 4600) { if ((GT.look -= dt) < 0) { GT.look = 1; placeGate(); } if (!GT.on) return; }
   GT.ring.material.opacity = GT.cd > 0 ? .12 : .65 + .35 * Math.sin(G.t * 3);

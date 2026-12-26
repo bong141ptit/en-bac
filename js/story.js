@@ -11,7 +11,7 @@ const PROG = (() => {
   const p = Object.assign({ v: 1, coin: had ? 300 : 0, stars: {}, all: !!had, day: null, streak: 0, last: '', bestWave: 0 }, old);
   // Bản lưu hỏng hoặc bị sửa tay: mục nào sai kiểu thì bỏ riêng mục đó, phần còn lại giữ nguyên
   for (const k of ['coin', 'streak', 'bestWave']) p[k] = num(p[k], 0, 1e9, 0); for (const k of ['land', 'gorge']) if (p[k] != null) p[k] = num(p[k], 0, 1e6, 0); if (!isObj(p.stars)) p.stars = {}; if (p.rank != null) p.rank = num(p.rank, 0, 12, 0);
-  for (const k of ['tot', 'feat', 'hard', 'sight', 'race', 'seen', 'paint', 'mix', 'fail', 'tips', 'patrol', 'rush', 'day', 'mas', 'vil', 'hunt', 'boss', 'season', 'war', 'week', 'echo']) if (p[k] != null && !isObj(p[k])) delete p[k];
+  for (const k of ['tot', 'feat', 'hard', 'sight', 'race', 'seen', 'paint', 'mix', 'fail', 'tips', 'patrol', 'rush', 'day', 'mas', 'vil', 'hunt', 'boss', 'season', 'war', 'week', 'echo', 'open']) if (p[k] != null && !isObj(p[k])) delete p[k];
   for (const k of ['paints', 'trails', 'top']) if (p[k] != null && !Array.isArray(p[k])) delete p[k]; if (p.top) p.top = p.top.filter(x => isObj(x) && isFinite(x.s)); if (p.race) for (const k in p.race) if (!isObj(p.race[k]) || !isFinite(p.race[k].t)) delete p.race[k];
   return p;
 })();
@@ -272,14 +272,14 @@ function endMission(win, why = '') {
   if (MI.end || G.over) return; MI.end = win ? 4.2 : 3; MI.win = win; MI.why = why; clearRadio(); if (win) { SND.mood(0); SND.play('win'); say('Hoàn thành nhiệm vụ', '', 4); if (MI.m.fin) { setDay(1); G.white = .8; } PL.inv = 9; for (const m of missiles) if (m.foe) m.tgt = null; } else { say('Nhiệm vụ thất bại', why, 3); }
 }
 function missionGoal() {
-  if (MI.echo) return MI.end ? MI.m.n : echoGoal(); if (MI.war) return warGoal(); if (MI.cs) return csGoal(); if (MI.gorge) return gorgeGoal(); if (MI.land) return landGoal(); if (MI.race) return raceGoal(); if (MI.village) return MI.end ? 'Giữ làng chài' : MI.rest > 0 ? 'Đợt ' + MI.w + ' đã xong' : `Đợt ${MI.w}   Còn ${foes()}   Làng ${Math.ceil(100 * MI.ally.hp / MI.ally.max)}%`;
+  if (MI.open) return owGoal(); if (MI.echo) return MI.end ? MI.m.n : echoGoal(); if (MI.war) return warGoal(); if (MI.cs) return csGoal(); if (MI.gorge) return gorgeGoal(); if (MI.land) return landGoal(); if (MI.race) return raceGoal(); if (MI.village) return MI.end ? 'Giữ làng chài' : MI.rest > 0 ? 'Đợt ' + MI.w + ' đã xong' : `Đợt ${MI.w}   Còn ${foes()}   Làng ${Math.ceil(100 * MI.ally.hp / MI.ally.max)}%`;
   const s = MI.s; if (MI.end || !s) return MI.m.n;
   if (s.rings) return s.g + ' ' + (s.rings - MI.rings.length) + '/' + s.rings + (s.limit ? '  ' + clock(s.limit - MI.c) : '');
   if (s.dur) return s.g + ' ' + clock(s.dur - MI.c);
   if (s.king || s.fort || s.drag || s.isle || s.ring) return s.g; if (s.twin) return s.g + ': còn ' + foes('king');
   return s.g + ': còn ' + foes(s.only) + (s.limit ? '  ' + clock(s.limit - MI.c) : '');
 }
-function clearMission() { if (!MI) return; clearEcho(); clearGorge(); clearLand(); clearWar(); clearRace(); dropRings(); if (MI.ally && !MI.ally.gone) scene.remove(MI.ally.m); MI = null; clearRadio(); }
+function clearMission() { if (!MI) return; clearEcho(); clearOpen(); clearGorge(); clearLand(); clearWar(); clearRace(); dropRings(); if (MI.ally && !MI.ally.gone) scene.remove(MI.ally.m); MI = null; clearRadio(); }
 function finishMission() {
   if (MI.war) return finishWar(); if (MI.echo) return finishEcho();
   if (MI.gorge && !MI.cs) return finishGorge(); if (MI.land) return finishLand(); if (MI.race) return finishRace(); if (MI.rush) return finishRush(); if (MI.patrol) return finishPatrol(); if (MI.village) return finishVillage(); if (MI.hunt) return finishHunt(); if (MI.arena) return finishArena(); if (MI.week) return finishWeek();
@@ -373,7 +373,7 @@ function drawCamp() {
   $('mis' + selM).scrollIntoView({ block: 'nearest' });
 }
 function drawMenu() { seasonHello();
-  const i = nextMission(), n = starSum(), cp = store.get('cp'); $('go').innerHTML = `Chiến dịch<small>${n ? 'Nhiệm vụ ' + (i + 1) + ': ' + MIS[i].n : 'Bay chuyến đầu tiên'}</small>`; const run = cp && (cp.wave || cp.loop); $('endless').textContent = run ? 'Vô tận: tiếp đợt ' + (cp.loop * 6 + cp.wave + 1) : 'Vô tận';
+  const i = nextMission(), n = starSum(), cp = store.get('cp'); $('go').innerHTML = `Vịnh Thất Lạc<small>${openText()}</small>`; $('bCamp').textContent = n ? 'Nhiệm vụ ' + (i + 1) : 'Nhiệm vụ'; const run = cp && (cp.wave || cp.loop); $('endless').innerHTML = `<span><b>Vô tận</b><small>${run ? 'Bay tiếp từ đợt ' + (cp.loop * 6 + cp.wave + 1) : 'Từng đợt Quạ nối nhau, chọn thẻ sức mạnh giữa hai đợt'}</small></span><em>${run ? 'Tiếp' : 'Bay'}</em>`;
   const b = store.get('best', 0); $('best').textContent = n >= MIS.length * 3 ? 'Phi công huyền thoại của Vịnh Đèn Trời' : b ? `Kỷ lục vô tận ${vn(b)} điểm` : 'Giành lại bình minh trên Vịnh Đèn Trời'; drawCoin(); drawRankBtn();
 }
 function bindStory() {
